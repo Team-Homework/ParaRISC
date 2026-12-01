@@ -4,11 +4,18 @@ import chisel3._
 import chisel3.util._
 import scala.language.reflectiveCalls
 
+/** ROB 项的身份。`index` 定位槽位，`generation` 在每次分配该槽位时递增，
+  * 用于区分复用前后的指令并过滤延迟到达的旧完成事件。
+  */
 class RobTag(entries: Int, generationBits: Int) extends Bundle {
   val index = UInt(log2Ceil(entries).W)
   val generation = UInt(generationBits.W)
 }
 
+/** 分配握手时写入 ROB 的指令元数据。
+  * `predictedNext` 用于控制流指令退休时检查预测，`writesRd` 和 `rd` 描述目的寄存器，
+  * `isStore` 标记需要经过 LSQ 写入授权和完成确认的指令。
+  */
 class RobAllocation extends Bundle {
   val pc = UInt(32.W)
   val predictedNext = UInt(32.W)
@@ -18,6 +25,9 @@ class RobAllocation extends Bundle {
   val isStore = Bool()
 }
 
+/** 非 Store 指令的完成事件，由 `tag` 指定要更新的 ROB 项。
+  * `result` 是执行或 Load 的结果，`actualNext` 和 `taken` 供控制流指令退休时使用。
+  */
 class RobCompletion(entries: Int, generationBits: Int) extends Bundle {
   val tag = new RobTag(entries, generationBits)
   val result = UInt(32.W)
@@ -25,6 +35,10 @@ class RobCompletion(entries: Int, generationBits: Int) extends Bundle {
   val taken = Bool()
 }
 
+/** 队首指令已完成时提供的退休信息，退休握手后该项出队。
+  * `allocation.writesRd` 指示是否使用 `result` 更新架构寄存器，
+  * `actualNext` 和 `taken` 对控制流指令有意义。
+  */
 class RobRetirement(entries: Int, generationBits: Int) extends Bundle {
   val tag = new RobTag(entries, generationBits)
   val allocation = new RobAllocation
@@ -33,10 +47,10 @@ class RobRetirement(entries: Int, generationBits: Int) extends Bundle {
   val taken = Bool()
 }
 
-/** Single-allocation, single-retirement ROB with out-of-order completion.
-  * Stores request authorization at the head and retire after LSQ completion.
-  * A mispredicted control instruction redirects when it retires.
-  * Completion can arrive from the cycle after allocation (or store authorization).
+/** 每拍最多分配和退休各一项的 ROB。完成事件按 tag 写回，只有已完成的队首项可以退休。
+  * 普通完成最早在分配后的下一拍到达。Store 到达队首才向 LSQ 授权，授权握手后的下一拍
+  * 起可以接收对应的完成确认。控制流指令退休时若实际下一 PC 与预测不同，则同拍重定向、
+  * 阻止新分配，并在该时钟沿清除所有年轻项。
   */
 class ReorderBuffer(entries: Int, generationBits: Int = 8) extends Module {
   require(entries >= 2)
@@ -68,6 +82,7 @@ class ReorderBuffer(entries: Int, generationBits: Int = 8) extends Module {
   val generation = RegInit(VecInit(Seq.fill(entries)(0.U(generationBits.W))))
   val storeAuthorized = RegInit(false.B)
 
+  /** 环形指针前进一项，到达最后一个槽位后回到 0，也适用于非二次幂深度。 */
   def advance(index: UInt): UInt = Mux(index === (entries - 1).U, 0.U, index + 1.U)
 
   io.allocationTag.index := tail
