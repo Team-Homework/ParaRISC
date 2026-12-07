@@ -4,6 +4,8 @@ import chisel3._
 import chisel3.util._
 import scala.language.reflectiveCalls
 
+
+// 组合逻辑
 class Execute extends Module {
   // d 为decoder之后的具体信息，a，b为rs1，rs2中取出的数(不一定有效)，但是后续会将需要运算的两个数搬到a, b里
   // pc为当前指令的pc值, result为准备写进寄存器的值，next为下一跳 pc

@@ -21,21 +21,25 @@ object Generate {
           smoke = true
           rest = tail
         case _ => throw new IllegalArgumentException(
-          "Usage: Generate [--module top|decoder|adder|execute] [--out directory] [--smoke]")
+          "Usage: Generate [--module top|decoder|adder|execute|multiplier|muldiv] [--out directory] [--smoke]")
       }
     }
-    require(Set("top", "decoder", "adder", "execute")(module), s"Unknown module: $module")
+    require(Set("top", "decoder", "adder", "execute", "multiplier", "muldiv")(module), s"Unknown module: $module")
     require(!smoke || module == "top", "--smoke requires --module top")
     val topName = module match {
       case "decoder" => "Decoder"
       case "adder" => "Adder32"
       case "execute" => "Execute"
+      case "multiplier" => "Multiplier"
+      case "muldiv" => "MulDiv"
       case _ => "student_top"
     }
     val defaultOutput = module match {
       case "decoder" => "build/decoder/rtl"
       case "adder" => "build/adder/rtl"
       case "execute" => "build/execute/rtl"
+      case "multiplier" => "build/multiplier/rtl"
+      case "muldiv" => "build/muldiv/rtl"
       case _ => "verilog/generated"
     }
     val directory = Paths.get(output.getOrElse(defaultOutput)).toAbsolutePath.normalize()
@@ -45,6 +49,8 @@ object Generate {
         case "decoder" => new Decoder
         case "adder" => new Adder32
         case "execute" => new Execute
+        case "multiplier" => new Multiplier
+        case "muldiv" => new MulDiv
         case _ => if(smoke) new EnvironmentSmokeTop else new StudentTop
       },
       Array("--target-dir", directory.toString),
