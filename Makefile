@@ -37,7 +37,7 @@ ifneq ($(strip $(BLACKBOXES)),)
 $(error BLACKBOXES has been removed; instantiate sram_fakeram instead)
 endif
 
-.PHONY: code help rtl decoder adder execute multiplier muldiv rat source-operand env-check build run test perf synth clean
+.PHONY: code help rtl decoder adder execute multiplier muldiv rat source-operand operand-entry env-check build run test perf synth clean
 
 rtl:
 	$(MILL) --no-server chisel.run --out "$(RTL_DIR)"
@@ -63,6 +63,9 @@ rat:
 source-operand:
 	$(MILL) --no-server chisel.run --module source-operand --out "$(BUILD)/source-operand/rtl"
 
+operand-entry:
+	$(MILL) --no-server chisel.run --module operand-entry --out "$(BUILD)/operand-entry/rtl"
+
 # Custom filelists (including the isolated environment check) supply their RTL.
 ifeq ($(abspath $(FILELIST)),$(FRAMEWORK_DIR)/verilog/filelist.f)
 build synth: rtl
@@ -86,6 +89,7 @@ help:
 	@echo 'MulDiv: make muldiv (generate RTL)'
 	@echo 'RATEntry: make rat (generate RTL)'
 	@echo 'SourceOperand: make source-operand (generate RTL)'
+	@echo 'OperandEntry: make operand-entry (generate RTL)'
 	@echo 'Host prerequisites: Python 3.10+, GNU Make, G++ (C++17), and binutils. No Docker required.'
 	@echo 'Configure APPIMAGE or native VERILATOR/YOSYS/ABC/STA/ASAP7_LIB in config.mk.'
 	@echo 'make build [FILELIST=verilog/filelist.f BUILD=build JOBS=4]'

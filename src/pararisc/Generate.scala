@@ -21,10 +21,10 @@ object Generate {
           smoke = true
           rest = tail
         case _ => throw new IllegalArgumentException(
-          "Usage: Generate [--module top|decoder|adder|execute|multiplier|muldiv|rat|source-operand] [--out directory] [--smoke]")
+          "Usage: Generate [--module top|decoder|adder|execute|multiplier|muldiv|rat|source-operand|operand-entry] [--out directory] [--smoke]")
       }
     }
-    require(Set("top", "decoder", "adder", "execute", "multiplier", "muldiv", "rat", "source-operand")(module), s"Unknown module: $module")
+    require(Set("top", "decoder", "adder", "execute", "multiplier", "muldiv", "rat", "source-operand", "operand-entry")(module), s"Unknown module: $module")
     require(!smoke || module == "top", "--smoke requires --module top")
     val topName = module match {
       case "decoder" => "Decoder"
@@ -34,6 +34,7 @@ object Generate {
       case "muldiv" => "MulDiv"
       case "rat" => "RATEntry"
       case "source-operand" => "SourceOperand"
+      case "operand-entry" => "OperandEntry"
       case _ => "student_top"
     }
     val defaultOutput = module match {
@@ -44,6 +45,7 @@ object Generate {
       case "muldiv" => "build/muldiv/rtl"
       case "rat" => "build/rat/rtl"
       case "source-operand" => "build/source-operand/rtl"
+      case "operand-entry" => "build/operand-entry/rtl"
       case _ => "verilog/generated"
     }
     val directory = Paths.get(output.getOrElse(defaultOutput)).toAbsolutePath.normalize()
@@ -57,6 +59,7 @@ object Generate {
         case "muldiv" => new MulDiv
         case "rat" => new RATEntry
         case "source-operand" => new SourceOperand
+        case "operand-entry" => new OperandEntry
         case _ => if(smoke) new EnvironmentSmokeTop else new StudentTop
       },
       Array("--target-dir", directory.toString),
