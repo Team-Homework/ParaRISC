@@ -83,7 +83,7 @@ class RATEntry(
       // 下一状态rob_id
       val next_id = Mux(newWriter, io.dispatch.rob_id, rob_id)
       saved_rob_id(c) := next_id
-      // 下一状态
+      // 下一状态mapped
       saved_mapped(c) := (newWriter || mapped) && !(committing && next_id === io.checkpoint.heads(c))
     }
   }
