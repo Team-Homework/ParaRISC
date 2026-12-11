@@ -21,10 +21,10 @@ object Generate {
           smoke = true
           rest = tail
         case _ => throw new IllegalArgumentException(
-          "Usage: Generate [--module top|decoder|adder|execute|multiplier|muldiv|rat|source-operand|operand-entry|issue-choice] [--out directory] [--smoke]")
+          "Usage: Generate [--module top|decoder|adder|execute|multiplier|muldiv|rat|source-operand|operand-entry|issue-choice|local-logic] [--out directory] [--smoke]")
       }
     }
-    require(Set("top", "decoder", "adder", "execute", "multiplier", "muldiv", "rat", "source-operand", "operand-entry", "issue-choice")(module), s"Unknown module: $module")
+    require(Set("top", "decoder", "adder", "execute", "multiplier", "muldiv", "rat", "source-operand", "operand-entry", "issue-choice", "local-logic")(module), s"Unknown module: $module")
     require(!smoke || module == "top", "--smoke requires --module top")
     val topName = module match {
       case "decoder" => "Decoder"
@@ -36,6 +36,7 @@ object Generate {
       case "source-operand" => "SourceOperand"
       case "operand-entry" => "OperandEntry"
       case "issue-choice" => "IssueChoice"
+      case "local-logic" => "LocalLogic"
       case _ => "student_top"
     }
     val defaultOutput = module match {
@@ -48,28 +49,46 @@ object Generate {
       case "source-operand" => "build/source-operand/rtl"
       case "operand-entry" => "build/operand-entry/rtl"
       case "issue-choice" => "build/issue-choice/rtl"
+      case "local-logic" => "build/local-logic/rtl"
       case _ => "verilog/generated"
     }
     val directory = Paths.get(output.getOrElse(defaultOutput)).toAbsolutePath.normalize()
     Files.createDirectories(directory)
-    ChiselStage.emitSystemVerilogFile(
-      module match {
-        case "decoder" => new Decoder
-        case "adder" => new Adder32
-        case "execute" => new Execute
-        case "multiplier" => new Multiplier
-        case "muldiv" => new MulDiv
-        case "rat" => new RATEntry
-        case "source-operand" => new SourceOperand
-        case "operand-entry" => new OperandEntry
-        case "issue-choice" => new IssueChoice
-        case _ => if(smoke) new EnvironmentSmokeTop else new StudentTop
-      },
-      Array("--target-dir", directory.toString),
-      Array("--disable-all-randomization", "--strip-debug-info",
-        "--lowering-options=disallowLocalVariables,disallowPackedArrays")
-    )
-    // 保留生成器的文件列表，包含所有子模块。
-    println(s"Generated ${directory.resolve(s"$topName.sv")}")
+    val firtoolOpts = Array("--disable-all-randomization", "--strip-debug-info",
+      "--lowering-options=disallowLocalVariables,disallowPackedArrays")
+    if(module == "local-logic") {
+      val helpers: Seq[() => chisel3.RawModule] = Seq(
+        () => new LocalMask,
+        () => new LocalWord,
+        () => new LocalArchWord,
+        () => new LocalCounter,
+        () => new LocalAddress,
+        () => new LocalResultWord,
+        () => new LocalLoadValue
+      )
+      for(gen <- helpers) {
+        ChiselStage.emitSystemVerilogFile(gen(), Array("--target-dir", directory.toString), firtoolOpts)
+      }
+      println(s"Generated LocalLogic modules in $directory")
+    } else {
+      ChiselStage.emitSystemVerilogFile(
+        module match {
+          case "decoder" => new Decoder
+          case "adder" => new Adder32
+          case "execute" => new Execute
+          case "multiplier" => new Multiplier
+          case "muldiv" => new MulDiv
+          case "rat" => new RATEntry
+          case "source-operand" => new SourceOperand
+          case "operand-entry" => new OperandEntry
+          case "issue-choice" => new IssueChoice
+          case _ => if(smoke) new EnvironmentSmokeTop else new StudentTop
+        },
+        Array("--target-dir", directory.toString),
+        firtoolOpts
+      )
+      // 保留生成器的文件列表，包含所有子模块。
+      println(s"Generated ${directory.resolve(s"$topName.sv")}")
+    }
   }
 }
