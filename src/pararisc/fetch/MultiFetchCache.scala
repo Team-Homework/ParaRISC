@@ -1,5 +1,6 @@
 package pararisc.fetch
 
+import pararisc.Util
 import chisel3._
 import chisel3.util._
 import scala.language.reflectiveCalls
@@ -70,11 +71,9 @@ class MultiFetchCache(p: MultiFetchConfig) extends Module {
   val last = returning && received === (p.lineWords - 1).U
 
   val inst = io.mem.rsp.bits.data
-  val jalOffset = Util.sext(Cat(inst(31), inst(19, 12), inst(20), inst(30, 21), 0.U(1.W)))
-  val branchOffset = Util.sext(Cat(inst(31), inst(7), inst(30, 25), inst(11, 8), 0.U(1.W)))
   val incoming = Wire(new CachedInstruction)
   incoming.inst := inst
-  incoming.target := returnAddress + Mux(inst(6, 0) === "h6f".U, jalOffset, branchOffset)
+  incoming.target := returnAddress + Mux(inst(6, 0) === "h6f".U, Util.jumpOffset(inst), Util.branchOffset(inst))
   incoming.error := io.mem.rsp.bits.error
 
   when(io.miss) {

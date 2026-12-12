@@ -1,6 +1,6 @@
 # RAT 寄存器重命名表
 
-[实现入口](../../src/pararisc/RAT.scala) 为 `new RAT(RATConfig())`。一个实例维护全部 32 个架构寄存器的依赖关系。默认每拍最多分派两条、退休两条，提供四个组合源查询口和三个分支检查点。`make rat` 直接生成整表 `RAT.sv`。
+[实现入口](../../src/pararisc/RAT.scala) 为 `new RAT(BackendConfig())`。一个实例维护全部 32 个架构寄存器的依赖关系。默认每拍最多分派两条、退休两条，提供四个组合源查询口和三个分支检查点。`make rat` 直接生成整表 `RAT.sv`。
 
 RAT 只记录最近一个尚未退休的写者。以 `x5` 为例，`mapped=false` 时从已提交的 ARF 读数，`mapped=true` 时按 `tag` 查 ROB 或等待对应的写回。RAT 不存储寄存器数值，也不负责分配 ROB、PRF 或 IQ 的槽位。
 
@@ -58,17 +58,17 @@ RAT 没有反压端口，Core 需要先确认 ROB、IQ 和分支检查点等资�
 | `checkpoints` | `--checkpoints` | 3 | 1 到 ROB 深度，槽号至少 1 位 |
 
 分派、退休和检查点边界参考 `dual-issue-chisel/src/main/scala/tier3/Rename.scala` 及 `Core.scala`（ParaRisc `5018268`）。
-本实现采用 [RobTag](../../src/pararisc/ReorderBuffer.scala) 的 `index + generation`，并在 RAT 内记录检查点占用和年龄。
+本实现采用 [RobTag](../../src/pararisc/Common.scala) 的 `index + generation`，并在 RAT 内记录检查点占用和年龄。
 默认 tag 为 5 + 8 位。更宽的 tag 增加快照存储和退休比较逻辑，有限代际计数回绕之前仍需排空旧事务。
 
 独立 RAT 和 [RAT 与 ARF 的联合模块 Rename](arf.md) 共用 `RATPorts`。独立端口保持不变。
 `Rename` 在每个 `retire(i)` 中增加 32 位 `data`，并为每个源并行输出 `architectural(i)(s)`。
 恢复时仅清理推测映射，同拍获准退休的指令仍更新 ARF。
 
-现有 ROB 每拍只能分配和退休各一条，且在退休时重定向。
-接入该 ROB 时可使用 1/1 配置和 `flush`。双分派和提前恢复仍需后端提供对应的分派、退休和分支控制。
-[Operand](../../src/pararisc/Operand.scala) 的广播只携带 `rob_id`。集成时必须过滤代际不匹配的写回。
-对 `intraGroup=true` 的源，还要强制其初始状态为未就绪，防止误用刚复用的 ROB 槽中的旧数据。
+[ROB](rob.md) 与 Rename 使用同一组分派宽度、退休宽度和 tag 参数。分派写入对应各口的
+`allocate(i).fire`，退休清理对应 `retire(i).fire`。当前 ROB 在退休时重定向，集成时用 `flush` 清理年轻映射。
+RAT 支持的提前恢复还需要全局分支控制与 ROB、IQ 等模块配合。
+[Operand](operand.md) 使用完整 tag 匹配广播，并强制 `intraGroup` 源等待同组生产者。
 
 ## 生成与逐拍验证
 

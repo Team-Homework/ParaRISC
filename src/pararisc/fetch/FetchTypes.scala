@@ -40,20 +40,20 @@ class Sram(depth: Int, width: Int = 32, granularity: Int = 8)
   })
 }
 
-object Util {
-  def sext(x: UInt, width: Int = 32): UInt =
-    Cat(Fill(width - x.getWidth, x(x.getWidth - 1)), x)
+/** 后端每次消费完整的预测结果。故障包与普通指令保持相同的顺序。 */
+class MultiFetchPacket extends Bundle {
+  val pc = UInt(32.W)
+  val inst = UInt(32.W)
+  val next = UInt(32.W)
+  val history = UInt(2.W)
+  val fault = UInt(4.W)
+}
 
-  def select[T <: Data](selects: Seq[Bool], values: Seq[T]): T = {
-    val width = values.head.getWidth
-    val masked = selects.zip(values).map { case (s, v) =>
-      val word = Module(new LocalMask(width))
-      word.io.selected := s
-      word.io.word := v.asUInt
-      word.io.value
-    }
-    masked.reduce(_ | _).asTypeOf(values.head)
-  }
-  def choose[T <: Data](index: UInt, values: Seq[T]): T =
-    select(values.indices.map(i => index === i.U), values)
+/** 条件分支训练方向表，JALR 训练目标表。每拍最多更新一条。 */
+class Training extends Bundle {
+  val pc = UInt(32.W)
+  val target = UInt(32.W)
+  val taken = Bool()
+  val conditional = Bool()
+  val history = UInt(2.W)
 }

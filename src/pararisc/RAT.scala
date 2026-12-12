@@ -4,25 +4,6 @@ import chisel3._
 import chisel3.util._
 import scala.language.reflectiveCalls
 
-/** RAT 的端口数取决于分派和退休宽度，与执行端口数无关。 */
-case class RATConfig(
-    dispatchWidth: Int = 2,
-    commitWidth: Int = 2,
-    robEntries: Int = 32,
-    generationBits: Int = 8,
-    checkpoints: Int = 3
-) {
-  require(Set(1, 2)(dispatchWidth), "dispatchWidth must be 1 or 2")
-  require(Set(1, 2)(commitWidth), "commitWidth must be 1 or 2")
-  require(robEntries >= 2 && generationBits >= 1)
-  require(checkpoints >= 1 && checkpoints <= robEntries)
-  val checkpointBits = log2Ceil(checkpoints) max 1
-
-  // 每条指令的两个源按 rs1、rs2 排列，RAT 和 ARF 共用同一组读地址。
-  def sourceRegisters = Vec(dispatchWidth, Vec(2, UInt(5.W)))
-  def architecturalValues = Vec(dispatchWidth, Vec(2, UInt(32.W)))
-}
-
 /** valid 表示这条指令在本拍实际分派 / 退休。分支也占一个 lane，但可能不写 rd。 */
 class RegisterWrite extends Bundle {
   val valid = Bool()
@@ -32,26 +13,26 @@ class RegisterWrite extends Bundle {
   def writesRd: Bool = valid && writes && rd =/= 0.U
 }
 
-class RATUpdate(p: RATConfig) extends RegisterWrite {
-  val tag = new RobTag(p.robEntries, p.generationBits)
+class RATUpdate(p: BackendConfig) extends RegisterWrite {
+  val tag = new RobTag(p)
 }
 
-class RATMapping(p: RATConfig) extends Bundle {
+class RATMapping(p: BackendConfig) extends Bundle {
   val mapped = Bool()
-  val tag = new RobTag(p.robEntries, p.generationBits)
+  val tag = new RobTag(p)
 }
 
-class RATSource(p: RATConfig) extends RATMapping(p) {
+class RATSource(p: BackendConfig) extends RATMapping(p) {
   // 同组前一条刚分配的生产者尚未执行，不能沿用被复用的 ROB 槽位中的旧结果。
   val intraGroup = Bool()
 }
 
 /** 独立 RAT 和联合 Rename 共用的端口。联合模块的退休记录还携带写回数据。 */
-class RATPorts[T <: RATUpdate](p: RATConfig, retireType: T) extends Bundle {
+class RATPorts[T <: RATUpdate](p: BackendConfig, retireType: T) extends Bundle {
   val dispatch = Input(Vec(p.dispatchWidth, new RATUpdate(p)))
   val retire = Input(Vec(p.commitWidth, retireType))
   val rs = Input(p.sourceRegisters)
-  val sources = Output(Vec(p.dispatchWidth, Vec(2, new RATSource(p))))
+  val sources = Output(p.sources(new RATSource(p)))
 
   // Core 选择空闲槽和分支所在的 lane，每拍最多保存一个检查点。
   val save = Flipped(Valid(new Bundle {
@@ -67,7 +48,7 @@ class RATPorts[T <: RATUpdate](p: RATConfig, retireType: T) extends Bundle {
 /** 完整的寄存器重命名表。参考 tier3.Rename 的组内旁路和分支快照边界。
   * 源操作数查询为组合逻辑。分派写入、退休清理和分支恢复在上升沿生效。
   */
-class RAT(p: RATConfig = RATConfig()) extends Module {
+class RAT(p: BackendConfig = BackendConfig()) extends Module {
   val io = IO(new RATPorts(p, new RATUpdate(p)))
 
   val table = Reg(Vec(32, new RATMapping(p)))
@@ -139,7 +120,7 @@ class RAT(p: RATConfig = RATConfig()) extends Module {
     def retireFrom(entry: RATMapping): RATMapping = {
       val result = WireDefault(entry)
       val retiring = io.retire.map(t =>
-        t.writesRd && t.rd === r.U && t.tag.asUInt === entry.tag.asUInt).reduce(_ || _)
+        t.writesRd && t.rd === r.U && t.tag.matches(entry.tag)).reduce(_ || _)
       when(retiring) { result.mapped := false.B }
       result
     }

@@ -26,7 +26,7 @@
 
 ## 端口与时序
 
-两个模块共用 [RATConfig](../../src/pararisc/RAT.scala)。`dispatchWidth` 和 `commitWidth` 独立取 1 或 2，
+两个模块共用 [BackendConfig](../../src/pararisc/Common.scala)。`dispatchWidth` 和 `commitWidth` 独立取 1 或 2，
 默认均为 2，对应四个组合读口和两个同步写口。ROB 深度、代际位数与检查点数量只影响 RAT。
 
 | 端口 | 方向 | 含义 |
@@ -36,9 +36,9 @@
 | `retire(i)` | 输入 | `valid`、`writes` 各 1 位，`rd` 为 5 位，`data` 为 32 位。联合模块另带 `tag` |
 
 `Rename` 其余端口与 [RAT 的接口](rat.md#接口与上升沿行为) 一致。两个模块均无反压。
-上游只对实际退休的指令置 `valid`。例如，接现有单路 [ReorderBuffer](../../src/pararisc/ReorderBuffer.scala)
-时，`retire(0).valid` 应接 `rob.io.retire.fire`。从同一份 `bits` 取出 `allocation.writesRd`、
-`allocation.rd`、`tag` 和 `result`，依次驱动 `writes`、`rd`、`tag` 和 `data`。
+上游只对实际退休的指令置 `valid`。对 [ROB](rob.md) 的每一条退休通道，
+`retire(i).valid` 应接 `rob.io.retire(i).fire`。从同一份 `bits` 取出 `allocation.writesRd`、
+`allocation.rd`、`tag` 和 `data`，依次驱动 `writes`、`rd`、`tag` 和 `data`。
 未被接受的队首指令、执行完成广播和错误路径的结果都不能驱动退休写口。
 
 - **写入**。仅当 `valid && writes && rd =/= 0.U` 时更新目的行。
@@ -67,4 +67,4 @@ python3 tests/multi_rat/run.py
 每组先测复位、无效写、同址读写、WAW 和恢复等边界，再用固定种子模拟 10,000 拍按序退休。
 每拍在上升沿前后核对源值，沿后遍历 32 个寄存器。联合测试同时核对依赖和组内旁路。
 
-现有 ROB 每拍最多分配和退休各一条。联合模块尚未接入整机，双路读写的面积、扇出和时序需在集成后测量。
+联合模块尚未接入整机，双路读写的面积、扇出和时序需在集成后测量。

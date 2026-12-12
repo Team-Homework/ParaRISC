@@ -4,33 +4,23 @@ import chisel3._
 import chisel3.util._
 import scala.language.reflectiveCalls
 
-/** 从发射队列中按选出最老的发射 */
-class IssueChoice(
-  width: Int = 16,
-  entries: Int = 8
-) extends LocalLogic {
-  require(width > 0)
-  require(entries > 1)
-
+/** 按端口顺序各选一个最老的可发射槽位。调度器负责维护年龄和执行单元可用性。 */
+class IssueChoice(p: BackendConfig = BackendConfig()) extends Module {
   val io = IO(new Bundle {
-    val allowed = Input(UInt(entries.W))
-    val readyA = Input(UInt(entries.W))
-    val readyB = Input(UInt(entries.W))
-    val older = Input(Vec(entries, UInt(entries.W)))
-    val words = Input(Vec(entries, UInt(width.W)))
-    val fallback = Input(UInt(width.W))
-    val value = Output(UInt(width.W))
+    val ready = Input(UInt(p.iqEntries.W)) // 有效且两个源都就绪
+    val older = Input(Vec(p.iqEntries, UInt(p.iqEntries.W))) // older(i) 中置位的槽比 i 老
+    val allowed = Input(Vec(p.issueWidth, UInt(p.iqEntries.W)))
+    val grant = Output(Vec(p.issueWidth, UInt(p.iqEntries.W))) // 每口 one-hot，空闲为 0
   })
 
-  // 结构允许与双操作数就绪则允许发射
-  val eligible = io.allowed & io.readyA & io.readyB
-
-  // 挑出没有更老合格者的槽位
-  val picked = VecInit((0 until entries).map(i =>
-    eligible(i) && !(io.older(i) & eligible).orR
-  ))
-
-  // 有可发射的输出对应word，否则输出兜底值
-  val selected = Mux1H(picked, io.words)
-  io.value := Mux(eligible.orR, selected, io.fallback)
+  var remaining = io.ready
+  for (port <- 0 until p.issueWidth) {
+    val eligible = remaining & io.allowed(port)
+    val picked = VecInit(io.older.zipWithIndex.map { case (older, slot) =>
+      eligible(slot) && !(older & eligible).orR
+    }).asUInt
+    io.grant(port) := picked
+    remaining = remaining & ~picked
+    assert(PopCount(picked) === eligible.orR.asUInt, "Eligible slots require a unique oldest entry")
+  }
 }

@@ -14,38 +14,6 @@ abstract class LocalLogic extends Module {
   ))
 }
 
-/** 开关掩码 */
-class LocalMask(width: Int = 32) extends Module {
-  require(width > 0)
-
-  val io = IO(new Bundle {
-    val selected = Input(Bool())
-    val word = Input(UInt(width.W))
-    val value = Output(UInt(width.W))
-  })
-
-  io.value := io.word & Fill(width, io.selected)
-}
-
-/** 带写使能的寄存器 */
-class LocalWord(width: Int = 32) extends Module {
-  require(width > 0)
-
-  val io = IO(new Bundle {
-    val prepare = Input(Bool())
-    val data = Input(UInt(width.W))
-    val value = Output(UInt(width.W))
-  })
-
-  val value = Reg(UInt(width.W))
-
-  when(io.prepare) {
-    value := io.data
-  }
-
-  io.value := value
-}
-
 /** 单个已提交架构寄存器。x0 由 ARF 直接接零，只为 x1 至 x31 实例化。 */
 class LocalArchWord(index: Int = 1, commitWidth: Int = 2) extends LocalLogic {
   require(index >= 1 && index < 32)
@@ -65,84 +33,6 @@ class LocalArchWord(index: Int = 1, commitWidth: Int = 2) extends LocalLogic {
     }
   }
 
-  io.value := value
-}
-
-/** 用来记录当前rob_head */
-class LocalCounter(width: Int = 5) extends LocalLogic {
-  require(width > 0)
-
-  val io = IO(new Bundle {
-    val step = Input(Bool())
-    val clear = Input(Bool())
-    val value = Output(UInt(width.W))
-  })
-
-  val value = RegInit(0.U(width.W))
-
-  when(io.step) {
-    value := value + 1.U
-  }
-
-  when(io.clear) {
-    value := 0.U
-  }
-
-  io.value := value
-}
-
-/** 计算base + imm，结果下周期才拿到 */
-class LocalAddress extends LocalLogic {
-  val io = IO(new Bundle {
-    val prepare = Input(Bool())
-    val base = Input(UInt(32.W))
-    val immediate = Input(UInt(32.W))
-    val value = Output(UInt(32.W))
-  })
-
-  val value = Reg(UInt(32.W))
-  val adder = Module(new Adder32)
-
-  adder.io.a := io.base
-  adder.io.b := io.immediate
-  adder.io.cin := false.B
-
-  when(io.prepare) {
-    value := adder.io.sum
-  }
-
-  io.value := value
-}
-
-/** ROB 单表项寄存器，监听旁路是否命中，结果下周期才拿到 */
-class LocalResultWord(
-  index: Int = 0,
-  robEntries: Int = 32
-) extends LocalLogic {
-  require(robEntries > 1)
-  require(index >= 0 && index < robEntries)
-
-  val io = IO(new Bundle {
-    val completions = Input(Vec(3, new Completion(robEntries)))
-    val completed = Output(Bool())
-    val value = Output(UInt(32.W))
-  })
-
-  val value = Reg(UInt(32.W))
-
-  val match0 = io.completions(0).valid && io.completions(0).rob_id === index.U
-  val match1 = io.completions(1).valid && io.completions(1).rob_id === index.U
-  val match2 = io.completions(2).valid && io.completions(2).rob_id === index.U
-
-  when(match0) {
-    value := io.completions(0).data
-  }.elsewhen(match1) {
-    value := io.completions(1).data
-  }.elsewhen(match2) {
-    value := io.completions(2).data
-  }
-
-  io.completed := match0 || match1 || match2
   io.value := value
 }
 

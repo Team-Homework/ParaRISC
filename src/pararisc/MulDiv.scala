@@ -4,46 +4,29 @@ import chisel3._
 import chisel3.util._
 import scala.language.reflectiveCalls
 
-// fn  指令     含义
-// 000 MUL      乘积低 32 位
-// 001 MULH     有符号 × 有符号，取高 32 位
-// 010 MULHSU   有符号 × 无符号，取高 32 位
-// 011 MULHU    无符号 × 无符号，取高 32 位
-// 100 DIV      有符号除法，取商
-// 101 DIVU     无符号除法，取商
-// 110 REM      有符号除法，取余数
-// 111 REMU     无符号除法，取余数
-class MulDiv(robEntries: Int = 32) extends Module {
-  require(robEntries > 1)
-  private val robIdBits = log2Ceil(robEntries)
+class MulDivRequest(p: BackendConfig) extends Bundle {
+  val tag = new RobTag(p)
+  val a = UInt(32.W)
+  val b = UInt(32.W)
+  val fn = UInt(3.W)
+}
 
+/** 多个发射口共享一个多周期执行单元。按 funct3 顺序支持
+  * MUL、MULH、MULHSU、MULHU、DIV、DIVU、REM、REMU。
+  */
+class MulDiv(p: BackendConfig = BackendConfig()) extends Module {
   val io = IO(new Bundle {
-    val req = new Bundle {
-      val ready = Output(Bool())
-      val valid = Input(Bool())
-      val bits = new Bundle {
-        val rob_id = Input(UInt(robIdBits.W))
-        val a = Input(UInt(32.W))
-        val b = Input(UInt(32.W))
-        val fn = Input(UInt(3.W))
-      }
-    }
-    val rsp = new Bundle {
-      val valid = Output(Bool())
-      val bits = new Bundle {
-        val rob_id = Output(UInt(robIdBits.W))
-        val data = Output(UInt(32.W))
-      }
-    }
+    val req = Flipped(Decoupled(new MulDivRequest(p)))
+    val rsp = Valid(new Completion(p))
     val kill = Input(Bool())
-    val active_rob_id = Output(UInt(robIdBits.W))
+    val activeTag = Output(new RobTag(p))
   })
 
   // 乘法：idle -> mulSum -> mulFinish -> idle
   // 除法：idle -> divide (32 拍) -> divFinish -> idle
   val idle :: mulSum :: mulFinish :: divide :: divFinish :: Nil = Enum(5)
   val state = RegInit(idle)
-  val rob_id = Reg(UInt(robIdBits.W))
+  val tag = Reg(new RobTag(p))
   val fn = Reg(UInt(3.W))
 
   // 乘法数据寄存器
@@ -58,25 +41,24 @@ class MulDiv(robEntries: Int = 32) extends Module {
   val quotient = Reg(UInt(32.W))
   val divisor = Reg(UInt(32.W))
   val rem = Reg(UInt(32.W))
-  val count = Reg(UInt(6.W))
+  val count = Reg(UInt(5.W))
   val qnegative = Reg(Bool())
   val rnegative = Reg(Bool())
 
-  // 空闲时可接收乘法或除法请求
-  io.req.ready := state === idle
-  io.active_rob_id := rob_id
-  // 乘法或除法到达完成拍时输出有效结果
-  io.rsp.valid := state === mulFinish || state === divFinish
-  io.rsp.bits.rob_id := rob_id
-
+  // 恢复与完成同拍时也不能广播被撤销的结果。
+  val cancel = reset.asBool || io.kill
+  val finished = state === mulFinish || state === divFinish
+  io.req.ready := state === idle && !cancel
+  io.activeTag := tag
+  io.rsp.valid := finished && !cancel
+  io.rsp.bits.tag := tag
 
   val a = io.req.bits.a
   val b = io.req.bits.b
   val requestFn = io.req.bits.fn
 
-  // core发指令合法，按 fn(2) 分派到乘法或除法路径
-  when(io.req.valid && io.req.ready) {
-    rob_id := io.req.bits.rob_id
+  when(io.req.fire) {
+    tag := io.req.bits.tag
     fn := requestFn
 
     // idle -> mulSum || divide
@@ -109,8 +91,8 @@ class MulDiv(robEntries: Int = 32) extends Module {
 
   // mulSum -> mulFinish
   when(state === mulSum) {
-    // 交叉项先扩宽一位，用 +& 保留相加的进位，再左移对齐
-    product := Cat(high, low) + ((Cat(0.U(1.W), cross0) +& cross1) << 16)
+    // 用 +& 保留交叉项相加的进位，再左移对齐
+    product := Cat(high, low) + ((cross0 +& cross1) << 16)
     state := mulFinish
   }
 
@@ -129,18 +111,11 @@ class MulDiv(robEntries: Int = 32) extends Module {
     }
   }
 
-  when(state === mulFinish || state === divFinish) {
-    state := idle
-  }
+  when(finished || io.kill) { state := idle }
 
-  // 取消优先更新状态为 idle；若与完成拍重合，结果仍输出，由 Core 按恢复边界丢弃
-  when(io.kill) {
-    state := idle
-  }  
-  
   // 按当前完成状态与 fn 选择最终输出，并完成符号修正
   val mulData = Mux(fn === 0.U, product(31, 0), product(63, 32) - correction)
-  
+
   // 除法符号修正，最终输出结果
   val divQuotient = Mux(qnegative, (~quotient) + 1.U, quotient)
   val divRemainder = Mux(rnegative, (~rem) + 1.U, rem)

@@ -11,7 +11,7 @@ class ARFUpdate extends RegisterWrite {
 /** 已提交的 RV32 架构寄存器堆。组合读、同步写，不接分支恢复信号。
   * 读写同址时，上升沿前看到旧值，沿后看到退休值。
   */
-class ARF(p: RATConfig = RATConfig()) extends Module {
+class ARF(p: BackendConfig = BackendConfig()) extends Module {
   val io = IO(new Bundle {
     val retire = Input(Vec(p.commitWidth, new ARFUpdate))
     val rs = Input(p.sourceRegisters)
@@ -32,14 +32,14 @@ class ARF(p: RATConfig = RATConfig()) extends Module {
 }
 
 /** 一条实际退休的指令只产生一个事件。tag 用于解除依赖，data 用于更新架构值。 */
-class RenameRetirement(p: RATConfig) extends RATUpdate(p) {
+class RenameRetirement(p: BackendConfig) extends RATUpdate(p) {
   val data = UInt(32.W)
 }
 
 /** 重命名阶段并行查询 RAT 与 ARF。两个输出的 lane 和源编号完全对应。
   * mapped 时由下游选择 ROB / 写回数据，intraGroup 时必须等待同组生产者。
   */
-class Rename(p: RATConfig = RATConfig()) extends Module {
+class Rename(p: BackendConfig = BackendConfig()) extends Module {
   val io = IO(new RATPorts(p, new RenameRetirement(p)) {
     val architectural = Output(p.architecturalValues)
   })

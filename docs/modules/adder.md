@@ -55,15 +55,12 @@ p = ph && pl
 
 `Adder32` 和 `CarryPrefix` 继承 `pararisc.LocalLogic`，通过依赖内置的
 `firrtl.AttributeAnnotation` 保留 v110 的 `keep_hierarchy = 1` 属性。
-当前前端的 `pararisc.fetch.LocalLogic` 继续服务前端模块。
+
 
 ## 调用与生成
 
-在使用处通过 `Module(new Adder32)` 创建加法器，直接连接 `io.a`、`io.b`、
-`io.cin`，从 `io.sum` 读取结果。普通加法将 `cin` 接 0；减法将第二个输入
-取反并将 `cin` 接 1。每个实例对应一份加法电路。
-Execute 已完成独立执行模块，直接实例化三个 Adder32，分别处理 ALU 加减法、
-基址加偏移和 PC 加偏移，见 [Execute 说明](execute.md)。尚未接入完整 CPU。
+普通加法使用 `Adder32(a, b)`，减法使用 `Adder32(a, ~b, true.B)`。
+每个执行端口独立实例化三个加法器，分别处理 ALU 加减法、基址加偏移和 PC 加偏移，见 [Execute 说明](execute.md)。尚未接入完整 CPU。
 
 ```sh
 mill --no-server chisel.compile
@@ -77,7 +74,7 @@ RTL 位于 `build/adder/rtl/`，编译仿真时使用其中的 `filelist.f`，�
 `build/adder/tests/`。验证结论以该目录的实际运行日志为准；生成 RTL 不代表
 Execute 或完整 CPU 已通过验证，也不证明加法器的实际时序收益。
 
-2026-10-22 的本次验证：
+以下是 2026-10-22 的历史验证记录。
 
 - `mill --no-server chisel.compile` 和 `make adder` 通过。
 - Verilator 对当前生成的 RTL 完成 30,203 次检查，结果为

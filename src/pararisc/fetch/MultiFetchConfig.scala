@@ -21,7 +21,7 @@ case class MultiFetchConfig(
   require(icacheBytes > 0 && isPow2(icacheBytes) && icacheBytes / icacheWays / lineBytes >= 2)
   require(queueEntries >= 2 && isPow2(queueEntries))
   require(Seq(bhtEntries, btbEntries, historyEntries).forall(n => n >= 2 && isPow2(n)))
-  // 复用已有 FetchPacket 和 Training，二者均预留两位局部历史。
+  // 取指包与训练口均预留两位局部历史。
   require(historyBits >= 0 && historyBits <= 2 && historyBits < log2Ceil(bhtEntries))
 
   val countBits = log2Ceil(fetchWidth + 1)
@@ -37,10 +37,6 @@ object FetchFault {
   val align = 2.U(4.W)
   val range = 3.U(4.W)
   val bus = 4.U(4.W)
-}
-
-class MultiFetchPacket extends FetchPacket {
-  val fault = UInt(4.W)
 }
 
 /** 回填时计算直接跳转目标，命中时无需再串联立即数拼接和地址加法。 */

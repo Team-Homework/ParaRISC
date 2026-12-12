@@ -37,46 +37,21 @@ ifneq ($(strip $(BLACKBOXES)),)
 $(error BLACKBOXES has been removed; instantiate sram_fakeram instead)
 endif
 
-.PHONY: code help rtl decoder adder execute multiplier muldiv rat arf rename source-operand operand-entry issue-choice local-logic env-check build run test perf synth clean
+CHISEL_MODULES := decoder adder execute muldiv rob rat arf rename source-operand operand-entry issue-choice local-logic backend
+.PHONY: code help rtl frontend $(CHISEL_MODULES) env-check build run test perf synth clean
 
 rtl:
 	$(MILL) --no-server chisel.run --out "$(RTL_DIR)"
 
-decoder:
-	$(MILL) --no-server chisel.run --module decoder --out "$(BUILD)/decoder/rtl"
+frontend:
+	$(MILL) --no-server chisel.runMain pararisc.fetch.GenerateMultiFrontend --out "$(BUILD)/multi-frontend/rtl" $(FRONTEND_ARGS)
 
-adder:
-	$(MILL) --no-server chisel.run --module adder --out "$(BUILD)/adder/rtl"
-
-execute:
-	$(MILL) --no-server chisel.run --module execute --out "$(BUILD)/execute/rtl"
-
-multiplier:
-	$(MILL) --no-server chisel.run --module multiplier --out "$(BUILD)/multiplier/rtl"
-
-muldiv:
-	$(MILL) --no-server chisel.run --module muldiv --out "$(BUILD)/muldiv/rtl"
-
-rat:
-	$(MILL) --no-server chisel.run --module rat --out "$(BUILD)/rat/rtl" $(RAT_ARGS)
-
-arf:
-	$(MILL) --no-server chisel.run --module arf --out "$(BUILD)/arf/rtl" $(ARF_ARGS)
-
-rename:
-	$(MILL) --no-server chisel.run --module rename --out "$(BUILD)/rename/rtl" $(RENAME_ARGS)
-
-source-operand:
-	$(MILL) --no-server chisel.run --module source-operand --out "$(BUILD)/source-operand/rtl"
-
-operand-entry:
-	$(MILL) --no-server chisel.run --module operand-entry --out "$(BUILD)/operand-entry/rtl"
-
-issue-choice:
-	$(MILL) --no-server chisel.run --module issue-choice --out "$(BUILD)/issue-choice/rtl"
-
-local-logic:
-	$(MILL) --no-server chisel.run --module local-logic --out "$(BUILD)/local-logic/rtl"
+rat: MODULE_ARGS = $(RAT_ARGS)
+arf: MODULE_ARGS = $(ARF_ARGS)
+rename: MODULE_ARGS = $(RENAME_ARGS)
+$(filter-out rat arf rename adder,$(CHISEL_MODULES)): MODULE_ARGS = $(BACKEND_ARGS)
+$(CHISEL_MODULES):
+	$(MILL) --no-server chisel.run --module $@ --out "$(BUILD)/$@/rtl" $(MODULE_ARGS)
 
 # Custom filelists (including the isolated environment check) supply their RTL.
 ifeq ($(abspath $(FILELIST)),$(FRAMEWORK_DIR)/verilog/filelist.f)
@@ -94,18 +69,11 @@ code:
 
 help:
 	@echo 'Chisel: make rtl (generate Verilog); make env-check (isolated full toolchain check)'
-	@echo 'Decoder: make decoder (generate RTL)'
-	@echo 'Adder32: make adder (generate RTL)'
-	@echo 'Execute: make execute (generate RTL)'
-	@echo 'Multiplier: make multiplier (generate RTL)'
-	@echo 'MulDiv: make muldiv (generate RTL)'
-	@echo 'RAT: make rat [RAT_ARGS="--dispatch-width 2 --commit-width 2 --rob 32 --generation-bits 8 --checkpoints 3"]'
-	@echo 'ARF: make arf [ARF_ARGS="--dispatch-width 2 --commit-width 2"]'
+	@echo 'Chisel modules: $(CHISEL_MODULES)'
+	@echo 'Frontend: make frontend [FRONTEND_ARGS="--fetch-width 2 --icache-ways 1"]'
+	@echo 'Backend: make backend [BACKEND_ARGS="--dispatch-width 2 --commit-width 2 --issue-width 3 --rob 32 --iq-entries 8"]'
 	@echo 'Rename: make rename [RENAME_ARGS="--dispatch-width 2 --commit-width 2 --rob 32 --generation-bits 8 --checkpoints 3"]'
-	@echo 'SourceOperand: make source-operand (generate RTL)'
-	@echo 'OperandEntry: make operand-entry (generate RTL)'
-	@echo 'IssueChoice: make issue-choice (generate RTL)'
-	@echo 'LocalLogic: make local-logic (generate RTL)'
+	@echo 'RAT and ARF use RAT_ARGS and ARF_ARGS with the same options as Rename.'
 	@echo 'Host prerequisites: Python 3.10+, GNU Make, G++ (C++17), and binutils. No Docker required.'
 	@echo 'Configure APPIMAGE or native VERILATOR/YOSYS/ABC/STA/ASAP7_LIB in config.mk.'
 	@echo 'make build [FILELIST=verilog/filelist.f BUILD=build JOBS=4]'

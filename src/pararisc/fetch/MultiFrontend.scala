@@ -59,7 +59,8 @@ class MultiFrontend(p: MultiFetchConfig = MultiFetchConfig()) extends Module {
     packet.fault := fault
 
     val canPublish = if (lane == 0) active else {
-      accepted(0) && queue.io.in(0).fault === FetchFault.none && !predictor.io.taken(0)
+      val previous = lane - 1
+      accepted(previous) && queue.io.in(previous).fault === FetchFault.none && !predictor.io.taken(previous)
     }
     accepted(lane) := canPublish && queue.io.space > lane.U && (badAddress || word.valid)
     when(accepted(lane)) {

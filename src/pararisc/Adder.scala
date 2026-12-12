@@ -4,7 +4,7 @@ import chisel3._
 import chisel3.util._
 import scala.language.reflectiveCalls
 
-// 组合逻辑
+/** 组合相邻两段的进位产生与传播信号。 */
 class CarryPrefix extends LocalLogic {
   val io = IO(new Bundle {
     val gh = Input(Bool())
@@ -20,7 +20,17 @@ class CarryPrefix extends LocalLogic {
   io.p := io.ph && io.pl
 }
 
-// 组合逻辑
+/** 每次调用独立实例化一个前缀加法器。 */
+object Adder32 {
+  def apply(a: UInt, b: UInt, cin: Bool = false.B): UInt = {
+    val adder = Module(new Adder32)
+    adder.io.a := a
+    adder.io.b := b
+    adder.io.cin := cin
+    adder.io.sum
+  }
+}
+
 class Adder32 extends LocalLogic {
   val io = IO(new Bundle {
     val a = Input(UInt(32.W))
@@ -52,12 +62,12 @@ class Adder32 extends LocalLogic {
 
   // 距离依次为 1、2、4 组，累计低位各组的 G、P。
   var prefix = groupG.zip(groupP)
-  for(level <- 0 until 3) {
+  for (level <- 0 until 3) {
     val distance = 1 << level
     val previous = prefix
 
     prefix = (0 until 8).map { k =>
-      if(k < distance) {
+      if (k < distance) {
         previous(k)
       } else {
         val cell = Module(new CarryPrefix)

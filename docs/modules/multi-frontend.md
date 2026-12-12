@@ -2,12 +2,12 @@
 
 入口是 [MultiFrontend](../../src/pararisc/fetch/MultiFrontend.scala)。默认每拍最多取两条 RV32 指令，
 后端按程序顺序接收 0、1 或 2 条。取指宽度和后端的 issue width 可以独立配置。
-原来的 [单取指前端](../fetch.md) 和 `StudentTop` 均保留。当前可独立生成和仿真本模块。
+两种宽度都通过本模块独立生成和仿真，尚未接入 `StudentTop`。
 
 设计参考 ParaRisc 的 `dual-issue-chisel/src/main/scala/tier3/Frontend.scala`（`5018268`）
 及同版本 `Core.scala` 中的 `dispatch_count`。本实现沿用奇偶分组、回填时预计算目标、
 每条指令独立预测和按数量出队的设计。数据阵列采用课程单口同步 SRAM，接口使用
-当前工程的 `MemPort`、`FetchPacket` 和 `Training`，与参考电路存在时序差异。
+当前工程的 `MemPort`、`MultiFetchPacket` 和 `Training`，与参考电路存在时序差异。
 
 ## 先跟一对指令
 
@@ -56,8 +56,7 @@
   其他行可命中，若目标路刚写过则等待有效读。第二个 miss 需等上一行完成。
 - [MultiPredictor](../../src/pararisc/fetch/MultiPredictor.scala) 在两条指令上共享预测表。
   JAL 直接跳转，条件分支用二位饱和计数器，初值为弱不跳转。JALR 查带标签的 BTB，
-  未命中时预测顺序执行。采用参考多发射版的单训练口，未接入单发射版的 RAS，
-  `Training.call/ret` 在这里不参与预测。训练于上升沿写入，下一拍查询可见。
+  未命中时预测顺序执行。每拍最多接收一次训练，不使用 RAS。训练于上升沿写入，下一拍查询可见。
 
 ## 生成与验证
 
@@ -65,8 +64,8 @@
 
 ```sh
 mill --no-server chisel.compile
-mill --no-server chisel.runMain pararisc.fetch.GenerateMultiFrontend --out build/multi-frontend/dual
-mill --no-server chisel.runMain pararisc.fetch.GenerateMultiFrontend --out build/multi-frontend/single --fetch-width 1 --icache-ways 2
+make frontend
+make frontend BUILD=build/single FRONTEND_ARGS="--fetch-width 1 --icache-ways 2"
 python3 tests/multi_frontend/run.py
 ```
 
