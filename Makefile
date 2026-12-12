@@ -58,7 +58,7 @@ muldiv:
 	$(MILL) --no-server chisel.run --module muldiv --out "$(BUILD)/muldiv/rtl"
 
 rat:
-	$(MILL) --no-server chisel.run --module rat --out "$(BUILD)/rat/rtl"
+	$(MILL) --no-server chisel.run --module rat --out "$(BUILD)/rat/rtl" $(RAT_ARGS)
 
 source-operand:
 	$(MILL) --no-server chisel.run --module source-operand --out "$(BUILD)/source-operand/rtl"
@@ -93,7 +93,7 @@ help:
 	@echo 'Execute: make execute (generate RTL)'
 	@echo 'Multiplier: make multiplier (generate RTL)'
 	@echo 'MulDiv: make muldiv (generate RTL)'
-	@echo 'RATEntry: make rat (generate RTL)'
+	@echo 'RAT: make rat [RAT_ARGS="--dispatch-width 2 --commit-width 2 --rob 32 --generation-bits 8 --checkpoints 3"]'
 	@echo 'SourceOperand: make source-operand (generate RTL)'
 	@echo 'OperandEntry: make operand-entry (generate RTL)'
 	@echo 'IssueChoice: make issue-choice (generate RTL)'

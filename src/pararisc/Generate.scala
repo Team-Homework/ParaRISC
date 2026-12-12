@@ -8,6 +8,8 @@ object Generate {
     var output: Option[String] = None
     var module = "top"
     var smoke = false
+    val ratKeys = Set("--dispatch-width", "--commit-width", "--rob", "--generation-bits", "--checkpoints")
+    var ratOptions = Map.empty[String, Int]
     var rest = args.toList
     while(rest.nonEmpty) {
       rest match {
@@ -20,19 +22,35 @@ object Generate {
         case "--smoke" :: tail =>
           smoke = true
           rest = tail
+        case key :: value :: tail if ratKeys(key) =>
+          require(!ratOptions.contains(key), s"Duplicate option: $key")
+          ratOptions += key -> value.toInt
+          rest = tail
         case _ => throw new IllegalArgumentException(
-          "Usage: Generate [--module top|decoder|adder|execute|multiplier|muldiv|rat|source-operand|operand-entry|issue-choice|local-logic] [--out directory] [--smoke]")
+          "Usage: Generate [--module top|decoder|adder|execute|multiplier|muldiv|rat|source-operand|operand-entry|issue-choice|local-logic] [--out directory] [--smoke]" +
+            "\nRAT options: --dispatch-width N --commit-width N --rob N --generation-bits N --checkpoints N")
       }
     }
     require(Set("top", "decoder", "adder", "execute", "multiplier", "muldiv", "rat", "source-operand", "operand-entry", "issue-choice", "local-logic")(module), s"Unknown module: $module")
     require(!smoke || module == "top", "--smoke requires --module top")
+    require(ratOptions.isEmpty || module == "rat", "RAT parameters require --module rat")
+    lazy val ratConfig = {
+      val defaults = RATConfig()
+      RATConfig(
+        dispatchWidth = ratOptions.getOrElse("--dispatch-width", defaults.dispatchWidth),
+        commitWidth = ratOptions.getOrElse("--commit-width", defaults.commitWidth),
+        robEntries = ratOptions.getOrElse("--rob", defaults.robEntries),
+        generationBits = ratOptions.getOrElse("--generation-bits", defaults.generationBits),
+        checkpoints = ratOptions.getOrElse("--checkpoints", defaults.checkpoints)
+      )
+    }
     val topName = module match {
       case "decoder" => "Decoder"
       case "adder" => "Adder32"
       case "execute" => "Execute"
       case "multiplier" => "Multiplier"
       case "muldiv" => "MulDiv"
-      case "rat" => "RATEntry"
+      case "rat" => "RAT"
       case "source-operand" => "SourceOperand"
       case "operand-entry" => "OperandEntry"
       case "issue-choice" => "IssueChoice"
@@ -78,7 +96,7 @@ object Generate {
           case "execute" => new Execute
           case "multiplier" => new Multiplier
           case "muldiv" => new MulDiv
-          case "rat" => new RATEntry
+          case "rat" => new RAT(ratConfig)
           case "source-operand" => new SourceOperand
           case "operand-entry" => new OperandEntry
           case "issue-choice" => new IssueChoice
@@ -87,7 +105,13 @@ object Generate {
         Array("--target-dir", directory.toString),
         firtoolOpts
       )
-      // 保留生成器的文件列表，包含所有子模块。
+      // 不修改生成器的 filelist.f，另存 RAT 参数供仿真核对。
+      if(module == "rat") {
+        val fields = ratConfig.productElementNames.zip(ratConfig.productIterator).map { case (name, value) =>
+          s"""  "$name": $value"""
+        }
+        Files.writeString(directory.resolve("elaboration.json"), fields.mkString("{\n", ",\n", "\n}\n"))
+      }
       println(s"Generated ${directory.resolve(s"$topName.sv")}")
     }
   }

@@ -1,102 +1,81 @@
-# RAT 重命名表项（RATEntry）
+# RAT 寄存器重命名表
 
-`src/pararisc/RAT.scala` 实现单发射乱序核的寄存器重命名表项 `RATEntry`，负责维护**单个架构寄存器**（`x1～x31`，由上层各实例化 1 份；`x0` 恒为 0，不需要表项）当前的依赖关系，以及最多 4 个分支检查点的快照与早期恢复。模块继承 `LocalLogic`（保留 `keep_hierarchy = 1` 综合边界），尚未接入 `Core`。
+[实现入口](../../src/pararisc/RAT.scala) 为 `new RAT(RATConfig())`。一个实例维护全部 32 个架构寄存器的依赖关系。默认每拍最多分派两条、退休两条，提供四个组合源查询口和三个分支检查点。`make rat` 直接生成整表 `RAT.sv`。
 
-结构以 `single-issue-chisel v110` 冻结源码 `Rename.scala` 中的 `RenameEntry` 为基线。与参考源码的差异：
-- 模块命名为 `RATEntry`；端口按来源分组组织为 `dispatch`、`retire`、`checkpoint` 嵌套 `Bundle`，输出 `mapped` 和 `rob_id` 放顶层。
-- 参考源码中的 `tag` 字段统一命名为 `rob_id`。
-- 固定启用检查点早期恢复，不保留提交时全清分支。
+RAT 只记录最近一个尚未退休的写者。以 `x5` 为例，`mapped=false` 时从已提交的 ARF 读数，`mapped=true` 时按 `tag` 查 ROB 或等待对应的写回。RAT 不存储寄存器数值，也不负责分配 ROB、PRF 或 IQ 的槽位。
 
-## 接口
+## 先看一个会同时遇到 RAW 和 WAW 的例子
 
-构造参数：
-- `index`：对应架构寄存器编号，默认 `1`，要求 `1 <= index < 32`。
-- `robEntries`：ROB 容量，默认 `32`，要求大于 `1`；编号位宽 `R = log2Ceil(robEntries)`（默认 5 位）。
-- `checkpoints`：分支检查点槽数，默认 `4`，要求大于 `1`；槽编号位宽 `C = log2Ceil(checkpoints)`（默认 2 位）。
+假设分派前 `x5` 的写者是 A，以下两条指令同拍分派，新分配的 ROB tag 分别为 B、C。
 
-下表方向均相对 `RATEntry`；除表中端口外，`Module` 自带 `clock/reset`。
+```asm
+addi x5, x5, 1     # lane 0，读 A，写 B
+add  x5, x5, x5    # lane 1，两个源都读 B，写 C
+```
 
-| 端口 | 方向、位宽 | 来源 / 去向与含义 |
+| 时刻 | 读到的依赖 | 原因 |
 | --- | --- | --- |
-| `dispatch.valid` | 输入，1 位 | 来自 Core，表示本拍是否有效分派指令 |
-| `dispatch.writes` | 输入，1 位 | 来自 Decoder，表示当前指令是否写回寄存器 |
-| `dispatch.rd` | 输入，5 位 | 来自 Decoder，目标寄存器编号 |
-| `dispatch.rob_id` | 输入，R 位 | 来自 ROB（`tail`），分配给新指令的 ROB 编号 |
-| `retire.valid` | 输入，1 位 | 来自 Core，表示本拍 ROB 队头是否有效提交 |
-| `retire.writes` | 输入，1 位 | 来自 ROB（`head`），提交指令是否写寄存器 |
-| `retire.rd` | 输入，5 位 | 来自 ROB（`head`），提交指令的目标寄存器编号 |
-| `retire.rob_id` | 输入，R 位 | 来自 ROB（`head`），提交指令的 ROB 编号 |
-| `checkpoint.heads` | 输入，4×R 位 | 来自 Core，4 份提交编号副本（即 `retire.rob_id`），用于分散扇出 |
-| `checkpoint.valid` | 输入，4 位 | 来自 Core，各槽位占用状态（`0` 空闲可预写，`1` 已冻结） |
-| `checkpoint.free` | 输入，C 位 | 来自 Core，当前指定的空闲预写槽编号 |
-| `checkpoint.restore` | 输入，4 位 | 来自 Core，独热码，`squash` 时选中恢复的槽位 |
-| `checkpoint.squash` | 输入，1 位 | 来自 Core，分支预测错误触发的恢复信号（即分支 `flush`） |
-| `mapped` | 输出，1 位 | 去向 Core / 操作数读取，`0` 表示读 ARF，`1` 表示等 ROB |
-| `rob_id` | 输出，R 位 | 去向 Core / 操作数读取，最新写入该寄存器的指令编号 |
+| 上升沿前，lane 0 查询 | A | 源操作数读取本拍写入前的映射 |
+| 上升沿前，lane 1 查询 | B、B | 同组 RAW 旁路，两个 `intraGroup` 均为 1 |
+| 分派上升沿后 | C | 两条都写 `x5`，按程序顺序保留较年轻的 C |
+| A、B 退休后 | C | 退休必须同时匹配目的寄存器和当前完整 tag |
+| C 退休后 | 无映射 | C 的值已写入 ARF |
 
-## 实现思路
+如果 lane 1 因背压未能分派，只对 lane 0 置 `valid`，下一拍主表指向 B。
+如果 lane 0 是写链接寄存器的 JALR，保存 `lane=0` 的检查点会包含 B，排除 C。
+预测错误后恢复该快照即可保留 JALR 自己的结果。
 
-### 1. 内部寄存器与组合判断
+## 接口与上升沿行为
 
-- **主表寄存器**：`mapped`（1 位，复位为 `false.B`）与 `rob_id`（R 位）。
-- **4 份快照寄存器**：`saved_mapped(0..3)` 与 `saved_rob_id(0..3)`。
-- **2 个组合判断**：
-  - `newWriter = dispatch.writes && dispatch.rd === index.U`：本拍译码口指令打算写本寄存器（预写快照时直接用它，以涵盖分派分支/`JALR` 自身写 `rd` 且不引入暂停扇出）。
-  - `committing = retire.valid && retire.writes && retire.rd === index.U`：本拍队头正在把结果提交写回本寄存器。
+分派和退休分别按程序顺序排列，lane 0 最老。Core 用实际的握手结果驱动 `valid`。
+RAT 没有反压端口，Core 需要先确认 ROB、IQ 和分支检查点等资源可用。
 
-### 2. 主表更新（优先级：`retire` < `dispatch` < `squash`）
+| 接口 | 方向 | 语义 |
+| --- | --- | --- |
+| `dispatch(i)` | 输入 | `valid` 表示本拍接受该指令，`writes` 表示写寄存器。目的 `rd` 为 5 位，`tag` 为该指令新分配的 ROB 标识 |
+| `retire(i)` | 输入 | 同样的字段，表示本拍实际退休的指令。匹配的主表和所有快照映射都会清除 |
+| `rs(i)(s)` | 输入 | 每 lane 两个 5 位源编号，`s=0/1` 对应 rs1/rs2。未使用的源可接 0 |
+| `sources(i)(s)` | 输出 | `mapped`、`tag`、`intraGroup`。无映射时 tag 输出零，合法的全零 tag 仍由 `mapped` 区分 |
+| `save` | 输入 | `Valid`，每拍至多一条实际分派的分支。指定空闲的 `slot` 和分支所在的 `lane`，非写回分支也应保存 |
+| `release` | 输入 | 每个检查点一位。分支预测正确时释放对应槽，允许同拍重新分配该槽 |
+| `restore` | 输入 | `Valid`，指定预测错误的分支槽。恢复其快照，消费本槽并撤销所有更年轻的检查点 |
+| `checkpointValid` | 输出 | 各槽本拍开始时的有效位。Core 可以从有效位和本拍 `release` 推导可分配槽 |
+| `flush` | 输入 | 清除所有推测映射和检查点，用于不需要保留任何在途指令的恢复 |
 
-1. **提交（`retire`）**：当 `committing && mapped && rob_id === retire.rob_id` 时清 `mapped := false.B`。若主表早已指向更年轻的指令，则保留不动。
-2. **分派（`dispatch`）**：当 `dispatch.valid && newWriter` 时置 `mapped := true.B` 并更新 `rob_id := dispatch.rob_id`。同拍提交与分派命中同一寄存器时，分派胜出。
-3. **分支恢复（`squash`）**：`checkpoint.squash` 为 1 时优先级最高，用 `Mux1H` 按独热码 `checkpoint.restore` 取回对应槽的 `saved_rob_id` 与 `saved_mapped`；若恢复同拍恰好提交该指令（`committing && restored === retire.rob_id`），则直接清 `mapped` 为 `false.B`。
+- **正常周期**。查询看到沿前的状态及本组更老写者的旁路。退休与查询相遇时，仍可读取正在退休的 ROB 结果。上升沿先按退休 tag 清理旧映射，再依次应用分派写入。对 `x0` 的写入和旁路始终无效。
+- **保存与恢复**。检查点保存到分支自身为止的映射。恢复优先于分派和保存，同拍退休仍会清理恢复值。恢复槽必须有效。同步复位与 `flush` 优先级最高。复位、全清或恢复当拍查询均输出无依赖，Core 须禁止发布新指令。
+- **乱序释放**。每个槽记录保存时尚未解决的更老分支集合 `older`。释放槽时，同步从所有集合中移除该位。例如先存槽 0、再存槽 1，之后释放并重用槽 0，此时槽 0 比槽 1 年轻。恢复槽 1 时不能保留新槽 0。
+- **资源不足**。若同组有两条需要检查点的分支，Core 需将后一条留到下一拍。所有槽都满且无释放时，应在需要新检查点的分支处停止分派。
 
-### 3. 检查点快照更新
+## 参数与集成边界
 
-- **提交清理**：所有槽 `c` 只要满足 `committing && saved_rob_id(c) === checkpoint.heads(c)`，就将 `saved_mapped(c)` 清 `false.B`，避免冻结快照指向已提交出队的旧指令。
-- **空闲槽预写与冻结**：当 `!checkpoint.valid(c) && checkpoint.free === c.U` 时，预写本拍结束后的最新归属：
-  `next_id = Mux(newWriter, dispatch.rob_id, rob_id)`，
-  `saved_rob_id(c) := next_id`，
-  `saved_mapped(c) := (newWriter || mapped) && !(committing && next_id === checkpoint.heads(c))`。
-  当分支指令分派时，Core 在该拍看到的 `checkpoint.valid(c)` 仍为 `0`（允许本拍写入），并在同一个时钟上升沿将 `checkpoint.valid(c)` 置 `1`，下一拍起该槽自动冻结。
+| Scala 参数 | 命令行 | 默认 | 范围 |
+| --- | --- | --- | --- |
+| `dispatchWidth` | `--dispatch-width` | 2 | 1、2 |
+| `commitWidth` | `--commit-width` | 2 | 1、2，独立于分派宽度 |
+| `robEntries` | `--rob` | 32 | 至少 2，允许非二次幂 |
+| `generationBits` | `--generation-bits` | 8 | 至少 1 |
+| `checkpoints` | `--checkpoints` | 3 | 1 到 ROB 深度，槽号至少 1 位 |
 
-## 简单例子
+分派、退休和检查点边界参考 `dual-issue-chisel/src/main/scala/tier3/Rename.scala` 及 `Core.scala`（ParaRisc `5018268`）。
+本实现采用 [RobTag](../../src/pararisc/ReorderBuffer.scala) 的 `index + generation`，并在 RAT 内记录检查点占用和年龄。
+默认 tag 为 5 + 8 位。更宽的 tag 增加快照存储和退休比较逻辑，有限代际计数回绕之前仍需排空旧事务。
 
-以 `x1`（`RATEntry(index = 1)`）为例，初始主表 `mapped = 0`，0 号槽空闲（`checkpoint.valid = 0000`、`free = 0`）：
+当前仅验证独立模块。现有 ROB 每拍只能分配和退休各一条，且在退休时重定向。
+接入该 ROB 时可使用 1/1 配置和 `flush`。双分派和提前恢复仍需后端提供对应的分派、退休和分支控制。
+[Operand](../../src/pararisc/Operand.scala) 的广播只携带 `rob_id`。集成时必须过滤代际不匹配的写回。
+对 `intraGroup=true` 的源，还要强制其初始状态为未就绪，防止误用刚复用的 ROB 槽中的旧数据。
 
-1. **第 1 拍**：分派 `#3: DIV x1, x2, x3`（`newWriter = 1`）。上升沿后主表变为 `(1, #3)`，0 号槽预写为 `(1, #3)`。
-2. **第 2 拍**：分派 `#4: BEQ x4, x5, target`（不写 `x1`，Core 在本拍上升沿置 `checkpoint.valid(0) = 1`）。上升沿后主表仍为 `(1, #3)`，0 号槽锁死在 `(1, #3)`。
-3. **第 3 拍**：错路分派 `#5: ADD x1, x6, x7`（`newWriter = 1`）。上升沿后主表被改写为 `(1, #5)`，已锁住的 0 号槽保持 `(1, #3)` 不受影响。
-4. **第 4 拍**：`#4` 发现预测错误，Core 拉高 `checkpoint.squash = 1`、`checkpoint.restore = 0001`：
-   - 若 `#3` 尚未提交，上升沿后主表 1 拍恢复为 `(1, #3)`；
-   - 若 `#3` 恰好在本拍提交（`committing = 1` 且 `retire.rob_id = 3`），边界保护生效，上升沿后主表直接恢复为 `(0, #3)`，后续指令直接从 ARF 读取 `#3` 的结果。
-
-## 当前完成情况
-
-2026-12-09 已执行并通过：
+## 生成与逐拍验证
 
 ```sh
 mill --no-server chisel.compile
 make rat
+make rat BUILD=build/rat-small RAT_ARGS="--dispatch-width 1 --commit-width 1 --rob 7 --generation-bits 2 --checkpoints 1"
+python3 tests/multi_rat/run.py
 ```
 
-- 生成 RTL 位于 `build/rat/rtl/RATEntry.sv` 与 `build/rat/rtl/filelist.f`，已核对 `RATEntry` 模块带有 `(* keep_hierarchy = 1 *)` 综合属性。
-- Verilator 测试位于 `build/rat/tests/rat_test.cpp`（被 `build/` 规则忽略），开启 `-Wall --assert` **零警告**构建并运行通过，共完成 **1617 项检查**：
-  - 覆盖复位清零、无关 `rd` / 非写回 / 无效分派过滤、覆盖写与陈旧 `retire` 忽略、匹配 `retire` 清零；
-  - 覆盖同拍 `retire` 与 `dispatch` 优先级（分派胜出）；
-  - 覆盖 4 槽预写、冻结、`JAL/JALR` 自身写 `rd`、多分支切换、`squash + restore` 恢复及覆盖同拍 `dispatch`；
-  - 覆盖冻结期间老指令提交清理快照、同拍 `squash + retire` 边界、空闲槽预写同拍命中 `retire` 边界；
-  - 覆盖 1000 拍固定种子随机输入与 C++ 参考模型逐拍比对。
-
-复现命令：
-
-```sh
-verilator --cc --exe --build --assert -Wall \
-  --top-module RATEntry \
-  --Mdir /home/tangz/ParaRISC/build/rat/obj \
-  -o /home/tangz/ParaRISC/build/rat/test \
-  /home/tangz/ParaRISC/build/rat/rtl/RATEntry.sv \
-  /home/tangz/ParaRISC/build/rat/tests/rat_test.cpp
-/home/tangz/ParaRISC/build/rat/test
-```
-
-尚未完成项：未做与参考 RTL 的形式等价证明，未单独做综合面积与频率评估，尚未在 `Core` 中实例化 31 份 `RATEntry` 并集成评测。
+[生成器](../../src/pararisc/Generate.scala) 在 `$BUILD/rat/rtl/` 下写入 `RAT.sv`、`filelist.f` 和 `elaboration.json`。
+[回归脚本](../../tests/multi_rat/run.py) 使用独立临时目录，检查参数后启用 Verilator `-Wall --assert` 及 Chisel 断言层。
+[参考模型](../../tests/multi_rat/rat.cpp) 用按时间排序的快照列表跟踪年龄，在上升沿前检查源查询和旁路，沿后检查检查点有效位并遍历 32 个寄存器。
+四种分派和退休宽度组合各包含定向用例及 10,000 拍固定种子随机测试。
