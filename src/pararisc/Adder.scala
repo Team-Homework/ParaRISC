@@ -4,7 +4,7 @@ import chisel3._
 import chisel3.util._
 import scala.language.reflectiveCalls
 
-/** 合并高、低两段的进位信息。 */
+// 组合逻辑
 class CarryPrefix extends LocalLogic {
   val io = IO(new Bundle {
     val gh = Input(Bool())
@@ -20,7 +20,7 @@ class CarryPrefix extends LocalLogic {
   io.p := io.ph && io.pl
 }
 
-/** 32 位组合加法器，结果只保留低 32 位。 */
+// 组合逻辑
 class Adder32 extends LocalLogic {
   val io = IO(new Bundle {
     val a = Input(UInt(32.W))
