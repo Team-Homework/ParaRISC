@@ -30,16 +30,18 @@
 | `data` | 输入，W 位 | 待锁存数据 |
 | `value` | 输出，W 位 | 当前寄存值 |
 
-### 3. `LocalArchWord(index = 1)`（时序，继承 `LocalLogic`）
+### 3. `LocalArchWord(index = 1, commitWidth = 2)`（时序，继承 `LocalLogic`）
 
-单个已提交架构寄存器（ARF，由 `Core` 为 `x1～x31` 各实例化 1 份），复位为 `0`。
+[ARF](arf.md) 为 `x1` 至 `x31` 各实例化一行，`x0` 直接接零。每行同步复位为零，复位优先于写入。
+退休宽度可选 1 或 2。各行独立判断命中，同拍两路都写本行时保留较年轻的 lane 1 的值。
 
 | 端口 | 方向、位宽 | 含义 |
 | --- | --- | --- |
-| `commit` | 输入，1 位 | 来自 Core，ROB 队头本拍有效提交且写寄存器 |
-| `rd` | 输入，5 位 | 来自 ROB 队头，目标寄存器编号 |
-| `data` | 输入，32 位 | 来自 ROB 队头，提交写回结果 |
-| `value` | 输出，32 位 | 去向 `SourceOperand.architectural`，当前稳定值 |
+| `retire(i).valid` | 输入，1 位 | 本拍实际退休，lane 0 最老 |
+| `retire(i).writes` | 输入，1 位 | 该指令写架构寄存器 |
+| `retire(i).rd` | 输入，5 位 | 目的寄存器编号，非零且等于 `index` 才命中 |
+| `retire(i).data` | 输入，32 位 | 提交写回结果 |
+| `value` | 输出，32 位 | 本行当前值，写入在上升沿后可见 |
 
 ### 4. `LocalCounter(width = 5)`（时序，继承 `LocalLogic`）
 
@@ -88,7 +90,10 @@ ROB 单表项（编号 `index`）的 32 位结果槽，每拍监听 3 条写回�
 - **`LocalResultWord` 周期边界**：第 1 拍通道 0 广播 `(#0, 0x1234)` 时，`completed` 立即在当拍拉高为 `1`，而 `value` 在第 1 拍结束的时钟上升沿才更新为 `0x1234`（第 2 拍可见）。
 - **`LocalLoadValue` 字节对齐**：整字 `word = 0x1234_80ab`，`offset = 1`（右移 8 位后低字节为 `0x80`）：`fn = 000 (LB)` 输出 `0xffff_ff80`，`fn = 100 (LBU)` 输出 `0x0000_0080`。
 
-## 当前完成情况
+## 验证记录
+
+当前 `LocalArchWord` 的单路、双路退休接口由 `python3 tests/multi_arf/run.py` 随 ARF 和 Rename 一起验证。
+下方历史记录使用改动前的单路 `commit/rd/data` 接口。
 
 2026-12-11 已执行并通过：
 

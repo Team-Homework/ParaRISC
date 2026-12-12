@@ -27,13 +27,14 @@ object Generate {
           ratOptions += key -> value.toInt
           rest = tail
         case _ => throw new IllegalArgumentException(
-          "Usage: Generate [--module top|decoder|adder|execute|multiplier|muldiv|rat|source-operand|operand-entry|issue-choice|local-logic] [--out directory] [--smoke]" +
-            "\nRAT options: --dispatch-width N --commit-width N --rob N --generation-bits N --checkpoints N")
+          "Usage: Generate [--module top|decoder|adder|execute|multiplier|muldiv|rat|arf|rename|source-operand|operand-entry|issue-choice|local-logic] [--out directory] [--smoke]" +
+            "\nRAT/ARF/Rename options: --dispatch-width N --commit-width N --rob N --generation-bits N --checkpoints N")
       }
     }
-    require(Set("top", "decoder", "adder", "execute", "multiplier", "muldiv", "rat", "source-operand", "operand-entry", "issue-choice", "local-logic")(module), s"Unknown module: $module")
+    val registerModule = Set("rat", "arf", "rename")(module)
+    require(registerModule || Set("top", "decoder", "adder", "execute", "multiplier", "muldiv", "source-operand", "operand-entry", "issue-choice", "local-logic")(module), s"Unknown module: $module")
     require(!smoke || module == "top", "--smoke requires --module top")
-    require(ratOptions.isEmpty || module == "rat", "RAT parameters require --module rat")
+    require(ratOptions.isEmpty || registerModule, "Register parameters require --module rat, arf or rename")
     lazy val ratConfig = {
       val defaults = RATConfig()
       RATConfig(
@@ -51,6 +52,8 @@ object Generate {
       case "multiplier" => "Multiplier"
       case "muldiv" => "MulDiv"
       case "rat" => "RAT"
+      case "arf" => "ARF"
+      case "rename" => "Rename"
       case "source-operand" => "SourceOperand"
       case "operand-entry" => "OperandEntry"
       case "issue-choice" => "IssueChoice"
@@ -63,7 +66,7 @@ object Generate {
       case "execute" => "build/execute/rtl"
       case "multiplier" => "build/multiplier/rtl"
       case "muldiv" => "build/muldiv/rtl"
-      case "rat" => "build/rat/rtl"
+      case _ if registerModule => s"build/$module/rtl"
       case "source-operand" => "build/source-operand/rtl"
       case "operand-entry" => "build/operand-entry/rtl"
       case "issue-choice" => "build/issue-choice/rtl"
@@ -97,6 +100,8 @@ object Generate {
           case "multiplier" => new Multiplier
           case "muldiv" => new MulDiv
           case "rat" => new RAT(ratConfig)
+          case "arf" => new ARF(ratConfig)
+          case "rename" => new Rename(ratConfig)
           case "source-operand" => new SourceOperand
           case "operand-entry" => new OperandEntry
           case "issue-choice" => new IssueChoice
@@ -105,8 +110,8 @@ object Generate {
         Array("--target-dir", directory.toString),
         firtoolOpts
       )
-      // 不修改生成器的 filelist.f，另存 RAT 参数供仿真核对。
-      if(module == "rat") {
+      // 不修改生成器的 filelist.f，另存共享的 RATConfig 供仿真核对。
+      if(registerModule) {
         val fields = ratConfig.productElementNames.zip(ratConfig.productIterator).map { case (name, value) =>
           s"""  "$name": $value"""
         }

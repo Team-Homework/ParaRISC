@@ -46,21 +46,23 @@ class LocalWord(width: Int = 32) extends Module {
   io.value := value
 }
 
-/** 单个已提交架构寄存器（ARF） */
-class LocalArchWord(index: Int = 1) extends LocalLogic {
+/** 单个已提交架构寄存器。x0 由 ARF 直接接零，只为 x1 至 x31 实例化。 */
+class LocalArchWord(index: Int = 1, commitWidth: Int = 2) extends LocalLogic {
   require(index >= 1 && index < 32)
+  require(Set(1, 2)(commitWidth))
 
   val io = IO(new Bundle {
-    val commit = Input(Bool())
-    val rd = Input(UInt(5.W))
-    val data = Input(UInt(32.W))
+    val retire = Input(Vec(commitWidth, new ARFUpdate))
     val value = Output(UInt(32.W))
   })
 
   val value = RegInit(0.U(32.W))
 
-  when(io.commit && io.rd === index.U) {
-    value := io.data
+  // 按程序顺序连接写口。两路都命中本行时，Chisel 后连接优先，保留年轻指令的值。
+  for (writer <- io.retire) {
+    when(writer.writesRd && writer.rd === index.U) {
+      value := writer.data
+    }
   }
 
   io.value := value

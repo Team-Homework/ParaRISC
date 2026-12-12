@@ -17,16 +17,23 @@ case class RATConfig(
   require(robEntries >= 2 && generationBits >= 1)
   require(checkpoints >= 1 && checkpoints <= robEntries)
   val checkpointBits = log2Ceil(checkpoints) max 1
+
+  // 每条指令的两个源按 rs1、rs2 排列，RAT 和 ARF 共用同一组读地址。
+  def sourceRegisters = Vec(dispatchWidth, Vec(2, UInt(5.W)))
+  def architecturalValues = Vec(dispatchWidth, Vec(2, UInt(32.W)))
 }
 
 /** valid 表示这条指令在本拍实际分派 / 退休。分支也占一个 lane，但可能不写 rd。 */
-class RATUpdate(p: RATConfig) extends Bundle {
+class RegisterWrite extends Bundle {
   val valid = Bool()
   val writes = Bool()
   val rd = UInt(5.W)
-  val tag = new RobTag(p.robEntries, p.generationBits)
 
   def writesRd: Bool = valid && writes && rd =/= 0.U
+}
+
+class RATUpdate(p: RATConfig) extends RegisterWrite {
+  val tag = new RobTag(p.robEntries, p.generationBits)
 }
 
 class RATMapping(p: RATConfig) extends Bundle {
@@ -39,26 +46,29 @@ class RATSource(p: RATConfig) extends RATMapping(p) {
   val intraGroup = Bool()
 }
 
+/** 独立 RAT 和联合 Rename 共用的端口。联合模块的退休记录还携带写回数据。 */
+class RATPorts[T <: RATUpdate](p: RATConfig, retireType: T) extends Bundle {
+  val dispatch = Input(Vec(p.dispatchWidth, new RATUpdate(p)))
+  val retire = Input(Vec(p.commitWidth, retireType))
+  val rs = Input(p.sourceRegisters)
+  val sources = Output(Vec(p.dispatchWidth, Vec(2, new RATSource(p))))
+
+  // Core 选择空闲槽和分支所在的 lane，每拍最多保存一个检查点。
+  val save = Flipped(Valid(new Bundle {
+    val slot = UInt(p.checkpointBits.W)
+    val lane = UInt(1.W)
+  }))
+  val restore = Flipped(Valid(UInt(p.checkpointBits.W)))
+  val release = Input(UInt(p.checkpoints.W)) // 预测正确的分支释放对应槽
+  val checkpointValid = Output(UInt(p.checkpoints.W))
+  val flush = Input(Bool()) // 丢弃所有推测状态，例如在退休时重定向
+}
+
 /** 完整的寄存器重命名表。参考 tier3.Rename 的组内旁路和分支快照边界。
   * 源操作数查询为组合逻辑。分派写入、退休清理和分支恢复在上升沿生效。
   */
 class RAT(p: RATConfig = RATConfig()) extends Module {
-  val io = IO(new Bundle {
-    val dispatch = Input(Vec(p.dispatchWidth, new RATUpdate(p)))
-    val retire = Input(Vec(p.commitWidth, new RATUpdate(p)))
-    val rs = Input(Vec(p.dispatchWidth, Vec(2, UInt(5.W))))
-    val sources = Output(Vec(p.dispatchWidth, Vec(2, new RATSource(p))))
-
-    // Core 选择空闲槽和分支所在的 lane，每拍最多保存一个检查点。
-    val save = Flipped(Valid(new Bundle {
-      val slot = UInt(p.checkpointBits.W)
-      val lane = UInt(1.W)
-    }))
-    val restore = Flipped(Valid(UInt(p.checkpointBits.W)))
-    val release = Input(UInt(p.checkpoints.W)) // 预测正确的分支释放对应槽
-    val checkpointValid = Output(UInt(p.checkpoints.W))
-    val flush = Input(Bool()) // 丢弃所有推测状态，例如在退休时重定向
-  })
+  val io = IO(new RATPorts(p, new RATUpdate(p)))
 
   val table = Reg(Vec(32, new RATMapping(p)))
   val snapshots = Reg(Vec(p.checkpoints, Vec(32, new RATMapping(p))))

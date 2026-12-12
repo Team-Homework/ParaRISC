@@ -61,7 +61,11 @@ RAT 没有反压端口，Core 需要先确认 ROB、IQ 和分支检查点等资�
 本实现采用 [RobTag](../../src/pararisc/ReorderBuffer.scala) 的 `index + generation`，并在 RAT 内记录检查点占用和年龄。
 默认 tag 为 5 + 8 位。更宽的 tag 增加快照存储和退休比较逻辑，有限代际计数回绕之前仍需排空旧事务。
 
-当前仅验证独立模块。现有 ROB 每拍只能分配和退休各一条，且在退休时重定向。
+独立 RAT 和 [RAT 与 ARF 的联合模块 Rename](arf.md) 共用 `RATPorts`。独立端口保持不变。
+`Rename` 在每个 `retire(i)` 中增加 32 位 `data`，并为每个源并行输出 `architectural(i)(s)`。
+恢复时仅清理推测映射，同拍获准退休的指令仍更新 ARF。
+
+现有 ROB 每拍只能分配和退休各一条，且在退休时重定向。
 接入该 ROB 时可使用 1/1 配置和 `flush`。双分派和提前恢复仍需后端提供对应的分派、退休和分支控制。
 [Operand](../../src/pararisc/Operand.scala) 的广播只携带 `rob_id`。集成时必须过滤代际不匹配的写回。
 对 `intraGroup=true` 的源，还要强制其初始状态为未就绪，防止误用刚复用的 ROB 槽中的旧数据。
@@ -72,7 +76,9 @@ RAT 没有反压端口，Core 需要先确认 ROB、IQ 和分支检查点等资�
 mill --no-server chisel.compile
 make rat
 make rat BUILD=build/rat-small RAT_ARGS="--dispatch-width 1 --commit-width 1 --rob 7 --generation-bits 2 --checkpoints 1"
+make rename
 python3 tests/multi_rat/run.py
+python3 tests/multi_arf/run.py
 ```
 
 [生成器](../../src/pararisc/Generate.scala) 在 `$BUILD/rat/rtl/` 下写入 `RAT.sv`、`filelist.f` 和 `elaboration.json`。

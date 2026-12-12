@@ -37,7 +37,7 @@ ifneq ($(strip $(BLACKBOXES)),)
 $(error BLACKBOXES has been removed; instantiate sram_fakeram instead)
 endif
 
-.PHONY: code help rtl decoder adder execute multiplier muldiv rat source-operand operand-entry issue-choice local-logic env-check build run test perf synth clean
+.PHONY: code help rtl decoder adder execute multiplier muldiv rat arf rename source-operand operand-entry issue-choice local-logic env-check build run test perf synth clean
 
 rtl:
 	$(MILL) --no-server chisel.run --out "$(RTL_DIR)"
@@ -59,6 +59,12 @@ muldiv:
 
 rat:
 	$(MILL) --no-server chisel.run --module rat --out "$(BUILD)/rat/rtl" $(RAT_ARGS)
+
+arf:
+	$(MILL) --no-server chisel.run --module arf --out "$(BUILD)/arf/rtl" $(ARF_ARGS)
+
+rename:
+	$(MILL) --no-server chisel.run --module rename --out "$(BUILD)/rename/rtl" $(RENAME_ARGS)
 
 source-operand:
 	$(MILL) --no-server chisel.run --module source-operand --out "$(BUILD)/source-operand/rtl"
@@ -94,6 +100,8 @@ help:
 	@echo 'Multiplier: make multiplier (generate RTL)'
 	@echo 'MulDiv: make muldiv (generate RTL)'
 	@echo 'RAT: make rat [RAT_ARGS="--dispatch-width 2 --commit-width 2 --rob 32 --generation-bits 8 --checkpoints 3"]'
+	@echo 'ARF: make arf [ARF_ARGS="--dispatch-width 2 --commit-width 2"]'
+	@echo 'Rename: make rename [RENAME_ARGS="--dispatch-width 2 --commit-width 2 --rob 32 --generation-bits 8 --checkpoints 3"]'
 	@echo 'SourceOperand: make source-operand (generate RTL)'
 	@echo 'OperandEntry: make operand-entry (generate RTL)'
 	@echo 'IssueChoice: make issue-choice (generate RTL)'
