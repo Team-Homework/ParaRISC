@@ -90,7 +90,7 @@ static void testMDU() {
     tick(dut);
     dut.reset = 0;
     std::mt19937 rng(815);
-    auto run = [&](unsigned a, unsigned b, unsigned fn, int cancel = -1) {
+    auto run = [&](unsigned a, unsigned b, unsigned fn, int cancel = -1, bool reuse = false) {
         dut.io_req_valid = 1;
         dut.io_req_bits_a = a;
         dut.io_req_bits_b = b;
@@ -101,7 +101,7 @@ static void testMDU() {
         CHECK(dut.io_req_ready);
         tick(dut);
         dut.io_req_valid = 0;
-        unsigned delay = fn < 4 ? 1 : 32;
+        unsigned delay = fn < 4 ? 1 : (reuse ? 0 : 32);
         for (unsigned i = 0; i <= delay; ++i) {
             dut.io_kill = int(i) == cancel;
             dut.eval();
@@ -124,6 +124,17 @@ static void testMDU() {
         for (int i = 0; i < 200; ++i) run(rng(), rng(), fn);
         run(3, 7, fn, 0);
         run(3, 7, fn, fn < 4 ? 1 : 32);
+    }
+    // 完整结果可跨乘法复用，切换符号类型、输入或取消试除都不能错误命中。
+    for (unsigned b : {0u, 0xffffffffu, 17u}) {
+        run(0x80000000u, b, 4);
+        run(3, 9, 0);
+        run(0x80000000u, b, 6, -1, true);
+        run(0x80000000u, b, 7);
+        run(0x80000000u, b, 5, -1, true);
+        run(37, b, 7, 13);
+        run(37, b, 5);
+        run(37, b, 7, -1, true);
     }
     dut.final();
 }

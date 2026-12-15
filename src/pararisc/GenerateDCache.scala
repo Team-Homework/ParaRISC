@@ -1,13 +1,13 @@
 package pararisc
 
 import chisel3._
-import chisel3.util.{Decoupled, Valid}
+import chisel3.util.{Cat, Decoupled, Valid}
 import circt.stage.ChiselStage
 import java.nio.file.{Files, Paths}
-import pararisc.fetch.MultiFetchPacket
+import pararisc.fetch.{MultiFetchConfig, MultiFetchPacket}
 import scala.language.reflectiveCalls
 
-/** 单发射联测顶层。测试驱动代替尚未集成的分派和 IQ，分别指定分配与发射时刻。
+/** 串行访存协议测试。驱动直接指定分配与发射时刻，整机多发射通路另由 StudentTop 验证。
   * 地址、Load 结果、Store 授权和分支重定向都由真实模块产生。
   */
 class DCacheHarness(d: DCacheConfig, maxOutstanding: Int) extends Module {
@@ -44,7 +44,7 @@ class DCacheHarness(d: DCacheConfig, maxOutstanding: Int) extends Module {
   val decoder = Module(new Decoder(p))
   val execute = Module(new Execute(p))
   val rob = Module(new ReorderBuffer(p))
-  val memory = Module(new MemorySubsystem(p, d, maxOutstanding = maxOutstanding))
+  val memory = Module(new MemorySubsystem(p, d, MultiFetchConfig(fetchWidth = 1), maxOutstanding, posted = false))
   val op = io.issue.bits
   decoder.io.inst(0) := op.inst
   val decoded = decoder.io.d(0)
@@ -54,42 +54,68 @@ class DCacheHarness(d: DCacheConfig, maxOutstanding: Int) extends Module {
   execute.io.in(0).a := op.a
   execute.io.in(0).b := op.b
   val result = execute.io.out(0)
-  val req = memory.io.req
-  req.valid := io.issue.valid
-  io.issue.ready := req.ready
-  req.bits.addr := result.addr
-  req.bits.actualNext := result.actualNext
-  req.bits.tag := result.tag
-  req.bits.data := op.b
-  req.bits.fn := decoded.fn
-  req.bits.write := decoded.store
-  when(req.fire) { assert(decoded.load || decoded.store) }
+  // 联测直接驱动访存口，用 ROB 的实际授权模拟 Core 中的推测 Store Buffer。
+  val cpu = memory.io.cpu
+  val auth = rob.io.storeAuthorize
+  val allowed = auth.valid && auth.bits.matches(op.tag)
+  val loadReq = cpu.loadReq
+  val storeReq = cpu.storeReq
+  loadReq.valid := io.issue.valid && decoded.load
+  loadReq.bits.tag := result.tag
+  loadReq.bits.addr := result.addr
+  loadReq.bits.fn := decoded.fn
+  loadReq.bits.forwarded := 0.U.asTypeOf(loadReq.bits.forwarded)
+  storeReq.valid := io.issue.valid && decoded.store && allowed
+  storeReq.bits.tag := result.tag
+  storeReq.bits.addr := result.addr
+  storeReq.bits.data := (op.b << Cat(result.addr(1,0), 0.U(3.W)))(31,0)
+  storeReq.bits.mask := (Mux(decoded.fn === 0.U, 1.U(4.W),
+    Mux(decoded.fn === 1.U, 3.U(4.W), 15.U(4.W))) << result.addr(1,0))(3,0)
+  auth.ready := storeReq.fire
+  io.issue.ready := Mux(decoded.store, allowed && storeReq.ready, loadReq.ready)
+  val meta = Reg(Vec(p.robEntries, new Bundle {
+    val offset = UInt(2.W)
+    val fn = UInt(3.W)
+    val next = UInt(32.W)
+  }))
+  when(loadReq.fire) {
+    val info = meta(op.tag.index)
+    info.offset := result.addr(1,0)
+    info.fn := decoded.fn
+    info.next := result.actualNext
+  }
 
   rob.io.allocate(0) <> io.allocate
   io.allocationTag := rob.io.allocationTag(0)
   rob.io.lookup := 0.U.asTypeOf(rob.io.lookup)
   io.retire <> rob.io.retire(0)
-  memory.io.storeAuthorize <> rob.io.storeAuthorize
-  rob.io.storeComplete <> memory.io.storeComplete
-  io.authorize := rob.io.storeAuthorize.fire
-  io.storeComplete := memory.io.storeComplete
-  io.fault := memory.io.fault
+  rob.io.storeComplete <> cpu.storeRsp
+  io.authorize := auth.fire
+  io.storeComplete := cpu.storeRsp
+  io.fault := RegNext(memory.io.fault, 0.U.asTypeOf(memory.io.fault))
   io.redirect := rob.io.redirect
-  memory.io.redirect <> rob.io.redirect
+  memory.io.fetch.redirect <> rob.io.redirect
+  cpu.flush := rob.io.redirect.valid
 
-  // 只有一个完成口，分支占用该口时 Load 必须保持结果，除非被 redirect 撤销。
-  val load = memory.io.loadComplete
+  val load = cpu.loadRsp
+  val info = meta(load.bits.tag.index)
+  val format = Module(new LocalLoadValue)
+  format.io.word := load.bits.word
+  format.io.offset := info.offset
+  format.io.fn := info.fn
   load.ready := io.allowLoad && !io.branch.valid
   io.load.valid := load.valid
-  io.load.bits := load.bits
+  io.load.bits.tag := load.bits.tag
+  io.load.bits.data := format.io.value
+  io.load.bits.actualNext := info.next
+  io.load.bits.taken := false.B
   rob.io.complete(0).valid := io.branch.valid || load.fire
-  rob.io.complete(0).bits := Mux(io.branch.valid, io.branch.bits, load.bits)
+  rob.io.complete(0).bits := Mux(io.branch.valid, io.branch.bits, io.load.bits)
   io.writeback := rob.io.writebacks(0)
-
   memory.io.stop := io.stop
-  memory.io.train := 0.U.asTypeOf(memory.io.train)
-  memory.io.popCount := io.pop.asUInt
-  io.fetch := memory.io.fetch(0)
+  memory.io.fetch.train := 0.U.asTypeOf(memory.io.fetch.train)
+  memory.io.fetch.popCount := io.pop.asUInt
+  io.fetch := memory.io.fetch.packets(0)
   io.axi <> memory.io.axi
   io.idle := memory.io.idle
   io.dataIdle := memory.io.dataIdle
@@ -102,22 +128,33 @@ object GenerateDCache {
     require(args.length % 2 == 0, "Expected --name value pairs")
     val options = args.grouped(2).map(pair => pair(0) -> pair(1)).toMap
     require(options.size * 2 == args.length, "Duplicate option")
-    val keys = Set("--out", "--module", "--dcache-bytes", "--dcache-ways", "--line-bytes", "--max-outstanding")
+    val module = options.getOrElse("--module", "dcache")
+    val system = module == "memory" || module == "lsu"
+    val keys = Set("--out", "--module", "--dcache-bytes", "--dcache-ways", "--line-bytes",
+      "--max-outstanding", "--mshrs", "--load-slots", "--store-slots") ++
+      (if (system) Set("--rob", "--generation-bits") else Set.empty[String]) ++
+      (if (module == "memory") Set("--fetch-width", "--dispatch-width") else Set.empty[String])
     require(options.keySet.subsetOf(keys), s"Unknown options: ${options.keySet -- keys}")
     def n(key: String, default: Int): Int = options.get(key).fold(default)(_.toInt)
-    val defaults = DCacheConfig()
+    val defaults = if (system) StudentTop.dataCache else DCacheConfig()
+    val backend = StudentTop.backend
+    val rob = n("--rob", backend.robEntries)
+    val p = backend.copy(robEntries = rob, checkpoints = backend.checkpoints min rob,
+      dispatchWidth = n("--dispatch-width", backend.dispatchWidth),
+      generationBits = n("--generation-bits", backend.generationBits))
+    val f = StudentTop.frontend.copy(fetchWidth = n("--fetch-width", p.dispatchWidth))
     val d = DCacheConfig(n("--dcache-bytes", defaults.bytes), n("--dcache-ways", defaults.ways),
-      n("--line-bytes", defaults.lineBytes))
+      n("--line-bytes", defaults.lineBytes), n("--mshrs", defaults.mshrs),
+      n("--load-slots", defaults.loadSlots), n("--store-slots", defaults.storeSlots))
     val depth = n("--max-outstanding", Bus.DefaultOutstanding)
-    val module = options.getOrElse("--module", "dcache")
     require(module != "dcache" || !options.contains("--max-outstanding"),
       "--max-outstanding requires memory or harness, which instantiate Bus")
     val dir = Paths.get(options.getOrElse("--out", s"build/$module/rtl")).toAbsolutePath.normalize()
     Files.createDirectories(dir)
     def design: RawModule = module match {
       case "dcache" => new DCache(d)
-      case "memory" => new MemorySubsystem(
-        BackendConfig(dispatchWidth = 1, commitWidth = 1, issueWidth = 1), d, maxOutstanding = depth)
+      case "memory" => new MemorySubsystem(p, d, f, depth)
+      case "lsu" => new LoadStoreUnit(p, d, depth)
       case "harness" => new DCacheHarness(d, depth)
       case _ => throw new IllegalArgumentException(s"Unknown module: $module")
     }
@@ -126,7 +163,9 @@ object GenerateDCache {
       "--lowering-options=disallowLocalVariables,disallowPackedArrays"
     ))
     val fields = d.productElementNames.zip(d.productIterator).toList ++
-      (if (module == "dcache") Nil else List("maxOutstanding" -> depth))
+      (if (module == "dcache") Nil else List("maxOutstanding" -> depth)) ++
+      (if (system) List("robEntries" -> p.robEntries, "generationBits" -> p.generationBits) else Nil) ++
+      (if (module == "memory") List("fetchWidth" -> f.fetchWidth, "dispatchWidth" -> p.dispatchWidth) else Nil)
     Files.writeString(dir.resolve("elaboration.json"),
       fields.map { case (key, value) => s"""  "$key": $value""" }.mkString("{\n", ",\n", "\n}\n"))
   }

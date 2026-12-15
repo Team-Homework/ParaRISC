@@ -26,7 +26,7 @@ class RobRetirement(p: BackendConfig) extends RobCompletion(p) {
 /** 环形 ROB。分配、退休只接受从 lane 0 开始的连续前缀，完成可以乱序。
   * 读口和退休观察沿前状态。同拍完成由 writebacks 旁路，下一拍才可退休。
   */
-class ReorderBuffer(p: BackendConfig = BackendConfig()) extends Module {
+class ReorderBuffer(p: BackendConfig = BackendConfig(), posted: Boolean = false) extends Module {
   val io = IO(new Bundle {
     val allocate = Flipped(Vec(p.dispatchWidth, Decoupled(new RobAllocation)))
     val allocationTag = Output(Vec(p.dispatchWidth, new RobTag(p)))
@@ -34,6 +34,8 @@ class ReorderBuffer(p: BackendConfig = BackendConfig()) extends Module {
     val writebacks = Output(p.writebacks)
     val lookup = Input(p.sources(new RobTag(p)))
     val results = Output(p.sources(Valid(UInt(32.W))))
+    // 仅当写入不可撤销的 RAM 写队列时启用。MMIO 仍要等待独立完成响应。
+    val postable = if (posted) Some(Input(Bool())) else None
     val storeAuthorize = Decoupled(new RobTag(p))
     val storeComplete = Flipped(Valid(new RobTag(p)))
     val retire = Vec(p.commitWidth, Decoupled(new RobRetirement(p)))
@@ -47,6 +49,8 @@ class ReorderBuffer(p: BackendConfig = BackendConfig()) extends Module {
   val valid = RegInit(VecInit(Seq.fill(depth)(false.B)))
   val done = Reg(Vec(depth, Bool()))
   val allocation = Reg(Vec(depth, new RobAllocation))
+  // 完成时比较预测目标。退休级只读一位，避免将 32 位比较和全局 flush 串联。
+  val mispredicted = Reg(Vec(depth, Bool()))
   val result = Reg(Vec(depth, new RobCompletion(p)))
   // 重定向时保留各槽位代际。回绕到相同 tag 前上游仍须排空或取消旧工作。
   val generation = RegInit(VecInit(Seq.fill(depth)(0.U(p.generationBits.W))))
@@ -63,43 +67,56 @@ class ReorderBuffer(p: BackendConfig = BackendConfig()) extends Module {
     running && i < depth.U && valid(i) && generation(i) === tag.generation
   }
 
-  // 只有已完成的队首前缀可以退休。若其中一条需要重定向，保留它自己的提交。
-  io.redirect.valid := false.B
-  io.redirect.bits := 0.U
-  var mayRetire = running
-  for ((lane, i) <- io.retire.zipWithIndex) {
-    val slot = advance(head, i.U)
-    val meta = allocation(slot)
-    lane.valid := mayRetire && count > i.U && done(slot)
-    lane.bits.allocation := meta
-    lane.bits.tag.index := slot
-    lane.bits.tag.generation := generation(slot)
-    lane.bits.data := result(slot).data
-    lane.bits.actualNext := result(slot).actualNext
-    lane.bits.taken := result(slot).taken
-    val redirect = meta.isControl && !meta.isStore && meta.predictedNext =/= result(slot).actualNext
-    when(lane.fire) {
-      valid(slot) := false.B
-      when(redirect) {
-        io.redirect.valid := true.B
-        io.redirect.bits := result(slot).actualNext
-      }
-    }
-    mayRetire = lane.fire && !redirect
-  }
-
-  // Store 每次只授权队首一项，匹配确认后下一拍才可退休。等待退休期间不能重复授权。
+  // 每拍最多授权一条写。若 lane 0 可以退休且不会重定向，lane 1 的
+  // 普通 Store 也可在同一个沿进入不可撤销队列。不能跨越旧分支或其他写。
   val authorized = RegInit(false.B)
   val headStore = running && count =/= 0.U && allocation(head).isStore
-  io.storeAuthorize.valid := headStore && !authorized
-  io.storeAuthorize.bits.index := head
-  io.storeAuthorize.bits.generation := generation(head)
+  def redirects(i: UInt): Bool = mispredicted(i)
+  val firstDone = running && count =/= 0.U && done(head) && io.retire(0).ready
+  val next = advance(head, 1.U)
+  val mayPost = io.postable.getOrElse(false.B)
+  val secondStore = if (posted && p.commitWidth == 2) {
+    firstDone && !headStore && !redirects(head) && count > 1.U && allocation(next).isStore &&
+      io.retire(1).ready && mayPost
+  } else false.B
+  val storeIndex = Mux(secondStore, next, head)
+  io.storeAuthorize.valid := (headStore || secondStore) && !authorized
+  io.storeAuthorize.bits.index := storeIndex
+  io.storeAuthorize.bits.generation := generation(storeIndex)
+  val postedNow = io.storeAuthorize.fire && mayPost
   when(io.storeAuthorize.fire) { authorized := true.B }
   when(headStore && authorized && io.storeComplete.valid &&
       io.storeComplete.bits.matches(io.storeAuthorize.bits)) {
     done(head) := true.B
   }
   when(io.retire(0).fire) { authorized := false.B }
+
+  // 退休重定向只取决于沿前已完成的前缀，消除经由 Store READY 的组合反馈。
+  // 当第一条本拍才入写队列，后一条重定向分支留待下一拍单独退休。
+  io.redirect.valid := false.B
+  io.redirect.bits := 0.U
+  var mayRetire = running
+  var completedPrefix = running
+  for ((lane, i) <- io.retire.zipWithIndex) {
+    val slot = advance(head, i.U)
+    val redirect = redirects(slot)
+    val ready = done(slot) || (postedNow && storeIndex === slot)
+    lane.valid := mayRetire && count > i.U && ready && (!redirect || completedPrefix)
+    lane.bits.allocation := allocation(slot)
+    lane.bits.tag.index := slot
+    lane.bits.tag.generation := generation(slot)
+    lane.bits.data := result(slot).data
+    lane.bits.actualNext := result(slot).actualNext
+    lane.bits.taken := result(slot).taken
+    when(lane.fire) { valid(slot) := false.B }
+    val retiredDone = completedPrefix && count > i.U && done(slot) && lane.ready
+    when(retiredDone && redirect) {
+      io.redirect.valid := true.B
+      io.redirect.bits := result(slot).actualNext
+    }
+    completedPrefix = retiredDone && !redirect
+    mayRetire = lane.fire && !redirect
+  }
 
   // 本拍退休释放的槽位从下一拍可分配，避免与旧结果的最后一次读取冲突。
   var mayAllocate = running && !io.redirect.valid
@@ -112,6 +129,7 @@ class ReorderBuffer(p: BackendConfig = BackendConfig()) extends Module {
     when(lane.fire) {
       valid(slot) := true.B
       done(slot) := false.B
+      mispredicted(slot) := false.B
       allocation(slot) := lane.bits
       allocation(slot).writesRd := lane.bits.writesRd && lane.bits.rd =/= 0.U && !lane.bits.isStore
       generation(slot) := tag.generation
@@ -130,6 +148,7 @@ class ReorderBuffer(p: BackendConfig = BackendConfig()) extends Module {
       !done(slot) && !allocation(slot).isStore
     when(accept) {
       result(slot) := port.bits
+      mispredicted(slot) := allocation(slot).isControl && allocation(slot).predictedNext =/= port.bits.actualNext
       done(slot) := true.B
     }
     io.writebacks(i).valid := accept && allocation(slot).writesRd

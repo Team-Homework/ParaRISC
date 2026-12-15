@@ -45,6 +45,13 @@ class MulDiv(p: BackendConfig = BackendConfig()) extends Module {
   val qnegative = Reg(Bool())
   val rnegative = Reg(Bool())
 
+  // DIV 和 REM 共享一次试除。乘法不覆盖 quotient/rem，故只需保存输入和符号类型。
+  // 新试除在开始时撤销旧命中，完成时才发布，kill 不会留下部分商。
+  val cached = RegInit(false.B)
+  val dividendKey = Reg(UInt(32.W))
+  val divisorKey = Reg(UInt(32.W))
+  val unsignedKey = Reg(Bool())
+
   // 恢复与完成同拍时也不能广播被撤销的结果。
   val cancel = reset.asBool || io.kill
   val finished = state === mulFinish || state === divFinish
@@ -57,6 +64,8 @@ class MulDiv(p: BackendConfig = BackendConfig()) extends Module {
   val b = io.req.bits.b
   val requestFn = io.req.bits.fn
 
+  val reuse = cached && dividendKey === a && divisorKey === b && unsignedKey === requestFn(0)
+  when(state === divFinish && !cancel) { cached := true.B }
   when(io.req.fire) {
     tag := io.req.bits.tag
     fn := requestFn
@@ -72,7 +81,13 @@ class MulDiv(p: BackendConfig = BackendConfig()) extends Module {
         a(31) && (requestFn === 1.U || requestFn === 2.U), b, 0.U(32.W)
       ) + Mux(b(31) && requestFn === 1.U, a, 0.U(32.W))
       state := mulSum
+    }.elsewhen(reuse) {
+      state := divFinish
     }.otherwise {
+      cached := false.B
+      dividendKey := a
+      divisorKey := b
+      unsignedKey := requestFn(0)
       // 除法第一周期：转成无符号绝对值，并保存商和余数的最终符号
       val signed = !requestFn(0)
       val an = signed && a(31)

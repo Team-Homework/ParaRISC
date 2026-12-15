@@ -37,11 +37,15 @@ ifneq ($(strip $(BLACKBOXES)),)
 $(error BLACKBOXES has been removed; instantiate sram_fakeram instead)
 endif
 
-CHISEL_MODULES := decoder adder execute muldiv rob rat arf rename source-operand operand-entry issue-choice local-logic backend bus
+CHISEL_MODULES := decoder adder execute muldiv rob rat arf rename source-operand operand-entry issue-choice local-logic backend bus core
 .PHONY: code help rtl frontend $(CHISEL_MODULES) env-check build run test perf synth clean
 
 rtl:
-	$(MILL) --no-server chisel.run --out "$(RTL_DIR)"
+	$(MILL) --no-server chisel.run --out "$(RTL_DIR)" $(TOP_ARGS)
+
+.PHONY: memory lsu dcache
+memory lsu dcache:
+	$(MILL) --no-server chisel.runMain pararisc.GenerateDCache --module $@ --out "$(BUILD)/$@/rtl" $(MEMORY_ARGS)
 
 frontend:
 	$(MILL) --no-server chisel.runMain pararisc.fetch.GenerateMultiFrontend --out "$(BUILD)/multi-frontend/rtl" $(FRONTEND_ARGS)
@@ -71,6 +75,8 @@ code:
 help:
 	@echo 'Chisel: make rtl (generate Verilog); make env-check (isolated full toolchain check)'
 	@echo 'Chisel modules: $(CHISEL_MODULES)'
+	@echo 'CPU: make rtl [TOP_ARGS="--dispatch-width 2 --issue-width 3 --commit-width 2"]'
+	@echo 'Memory: make memory|lsu|dcache [MEMORY_ARGS="--dcache-ways 2 --mshrs 4"]'
 	@echo 'Frontend: make frontend [FRONTEND_ARGS="--fetch-width 2 --icache-ways 1"]'
 	@echo 'Bus: make bus [BUS_ARGS="--max-outstanding 16"]'
 	@echo 'Backend: make backend [BACKEND_ARGS="--dispatch-width 2 --commit-width 2 --issue-width 3 --rob 32 --iq-entries 8"]'

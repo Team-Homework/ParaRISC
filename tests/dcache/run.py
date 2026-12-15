@@ -1,4 +1,4 @@
-"""从工作树生成单发射联测顶层，使用课程 SRAM 模型和 Chisel 断言。"""
+"""从工作树生成串行访存协议联测顶层，使用课程 SRAM 模型和 Chisel 断言。"""
 
 import json
 from pathlib import Path
@@ -12,7 +12,7 @@ ROOT = HERE.parents[1]
 
 def run_case(directory, size, ways, line, depth):
     rtl = directory / "rtl"
-    options = [] if (size, ways, line, depth) == (1024, 1, 16, 16) else [
+    options = [
         "--dcache-bytes", str(size), "--dcache-ways", str(ways),
         "--line-bytes", str(line), "--max-outstanding", str(depth),
     ]
@@ -21,11 +21,11 @@ def run_case(directory, size, ways, line, depth):
         "--module", "harness", "--out", rtl, *options,
     ], cwd=ROOT, check=True)
     config = json.loads((rtl / "elaboration.json").read_text())
-    if config != dict(bytes=size, ways=ways, lineBytes=line, maxOutstanding=depth):
+    if config != dict(bytes=size, ways=ways, lineBytes=line, mshrs=4, loadSlots=8, storeSlots=8, maxOutstanding=depth):
         raise ValueError(f"Unexpected elaboration: {config}")
     modules = set((rtl / "filelist.f").read_text().splitlines())
     required = {"DCache", "MemorySubsystem", "Decoder", "Execute", "ReorderBuffer",
-                "MultiFrontend", "Bus", "DCacheHarness", "LocalLoadValue"}
+                "MultiFrontend", "Bus", "LoadStoreUnit", "StoreBuffer", "LoadQueue", "DCacheHarness", "LocalLoadValue"}
     if missing := {f"{name}.sv" for name in required} - modules:
         raise ValueError(f"Missing modules: {missing}")
 

@@ -23,7 +23,10 @@ object Generate {
 
     val params = options -- Set("--module", "--out")
     val allowed = module match {
-      case "top" | "adder" => Set.empty[String]
+      case "top" => backendKeys ++ Set("--max-outstanding", "--mshrs", "--load-slots", "--store-slots",
+        "--dcache-bytes", "--dcache-ways", "--line-bytes", "--icache-bytes", "--icache-ways",
+        "--fetch-width", "--fetch-queue", "--bht-entries", "--btb-entries", "--history-bits", "--posted")
+      case "adder" => Set.empty[String]
       case "bus" => Set("--max-outstanding")
       case name if registerModules(name) => registerKeys
       case _ => backendKeys
@@ -31,7 +34,7 @@ object Generate {
     require(params.keySet.subsetOf(allowed), s"Unsupported options for $module: ${params.keySet -- allowed}")
     def n(key: String, default: Int): Int = params.get(key).fold(default)(_.toInt)
     val maxOutstanding = n("--max-outstanding", Bus.DefaultOutstanding)
-    val defaults = BackendConfig()
+    val defaults = if (module == "top") StudentTop.backend else BackendConfig()
     val p = BackendConfig(
       dispatchWidth = n("--dispatch-width", defaults.dispatchWidth),
       commitWidth = n("--commit-width", defaults.commitWidth),
@@ -41,6 +44,18 @@ object Generate {
       issueWidth = n("--issue-width", defaults.issueWidth),
       iqEntries = n("--iq-entries", defaults.iqEntries)
     )
+
+    val base = StudentTop.dataCache
+    val d = DCacheConfig(n("--dcache-bytes", base.bytes), n("--dcache-ways", base.ways),
+      n("--line-bytes", base.lineBytes), n("--mshrs", base.mshrs),
+      n("--load-slots", base.loadSlots), n("--store-slots", base.storeSlots))
+    val f = StudentTop.frontend
+    val fetch = f.copy(fetchWidth = n("--fetch-width", p.dispatchWidth),
+      icacheBytes = n("--icache-bytes", f.icacheBytes), icacheWays = n("--icache-ways", f.icacheWays),
+      queueEntries = n("--fetch-queue", f.queueEntries), bhtEntries = n("--bht-entries", f.bhtEntries),
+      btbEntries = n("--btb-entries", f.btbEntries), historyBits = n("--history-bits", f.historyBits))
+    val posted = n("--posted", 1)
+    require(posted == 0 || posted == 1)
 
     // 用构造函数列表统一独立生成和批量回归，避免为每个模块重复维护目录和顶层名。
     val backend = Map[String, () => RawModule](
@@ -55,6 +70,7 @@ object Generate {
     val modules = backend ++ Map[String, () => RawModule](
       "adder" -> (() => new Adder32),
       "bus" -> (() => new Bus(maxOutstanding)),
+      "core" -> (() => new Core(p)),
       "rat" -> (() => new RAT(p)),
       "arf" -> (() => new ARF(p)),
       "rename" -> (() => new Rename(p))
@@ -62,12 +78,26 @@ object Generate {
 
     def emit(dir: Path, design: => RawModule): Unit = {
       Files.createDirectories(dir)
-      ChiselStage.emitSystemVerilogFile(design, Array("--target-dir", dir.toString), Array(
+      val flags = Array(
         "--disable-all-randomization", "--strip-debug-info",
         "--lowering-options=disallowLocalVariables,disallowPackedArrays"
-      ))
-      if (allowed.nonEmpty) {
+      )
+      if (module == "top" && !smoke) {
+        // 课程的 verilog/filelist.f 只引用 student_top.sv。整机打包为一份 RTL，
+        // 把仿真断言放回各自模块，避免 Yosys 对单独 bind 文件的跨层引用。
+        val rtl = ChiselStage.emitSystemVerilog(design, firtoolOpts =
+          flags ++ Array("--default-layer-specialization=enable"))
+        Files.writeString(dir.resolve("student_top.sv"), rtl)
+        Files.writeString(dir.resolve("filelist.f"), "student_top.sv\n")
+      } else {
+        ChiselStage.emitSystemVerilogFile(design, Array("--target-dir", dir.toString), flags)
+      }
+      if (allowed.nonEmpty && !smoke) {
         val config = if (module == "bus") Iterator("maxOutstanding" -> maxOutstanding)
+          else if (module == "top") p.productElementNames.zip(p.productIterator) ++
+            d.productElementNames.zip(d.productIterator) ++ fetch.productElementNames.zip(fetch.productIterator)
+              .map { case (k, v) => (if (k == "lineBytes") "icacheLineBytes" else k) -> v } ++
+            Iterator("maxOutstanding" -> maxOutstanding, "posted" -> posted)
           else p.productElementNames.zip(p.productIterator)
         val fields = config.filterNot { case (key, _) =>
           registerModules(module) && Set("issueWidth", "iqEntries")(key)
@@ -78,7 +108,7 @@ object Generate {
     }
 
     module match {
-      case "top" => emit(out, if (smoke) new EnvironmentSmokeTop else new StudentTop)
+      case "top" => emit(out, if (smoke) new EnvironmentSmokeTop else new StudentTop(p, d, fetch, maxOutstanding, posted == 1))
       case "backend" => for ((name, gen) <- backend) emit(out.resolve(name), gen())
       case "local-logic" =>
         emit(out.resolve("arch-word"), new LocalArchWord(commitWidth = p.commitWidth))

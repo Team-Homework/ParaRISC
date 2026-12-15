@@ -228,7 +228,7 @@ struct Sim {
         const auto m = misses, wb = broadcasts, ack = confirms, err = faults;
         Tag t = allocate(store);
         issue(t, addr, fn, store, data);
-        bool miss = d.io_miss;
+        bool miss = misses != m;
         if (!store && !miss) CHECK(d.io_load_valid); // N+1 命中
         for (unsigned n = 0; ; ++n) {
             CHECK(n < 500 && !d.io_fault_valid);
@@ -299,31 +299,31 @@ static void linesAndLanes(Sim &s) {
     CHECK(s.access(Base));
 }
 
-// 只让目标字通过 AR，强制其余读请求停顿。第一条可先退休，第二条必须等整行可读。
+// 首个缺失先取目标字。同一行的其他 Load 可以合并，不能重复发整行请求。
 static void criticalWord(Sim &s) {
     s.reset();
     auto &d = s.d;
+    const auto n = s.misses;
+    const auto reads = s.reads.size();
+    s.latency = 14;
     Tag first = s.allocate(false);
     s.issue(first, Base + 4, 2);
     s.waitFor([&] { return !s.responses.empty(); });
     s.ar = false;
     Tag second = s.allocate(false);
-    s.present(second, Base, 2, false);
+    s.issue(second, Base, 2);
     s.waitFor([&] { return d.io_load_valid; });
-    CHECK(d.io_load_bits_data == s.word(Base + 4) && !d.io_dataIdle && !d.io_issue_ready);
+    CHECK(d.io_load_bits_tag_index == first.index && d.io_load_bits_data == s.word(Base + 4));
     s.step();
     CHECK(d.io_retire_valid && d.io_retire_bits_tag_index == first.index);
-    for (int i = 0; i < 6; ++i) {
-        CHECK(!d.io_issue_ready && !d.io_load_valid);
-        s.step();
-    }
     s.ar = true;
-    s.waitFor([&] { return d.io_issue_ready; });
-    s.step();
-    d.io_issue_valid = 0;
-    CHECK(!d.io_miss && d.io_load_valid && d.io_load_bits_data == s.word(Base));
+    s.waitFor([&] { return d.io_load_valid; });
+    CHECK(d.io_load_bits_tag_index == second.index && d.io_load_bits_data == s.word(Base));
     s.step();
     CHECK(d.io_retire_valid && d.io_retire_bits_tag_index == second.index);
+    s.step();
+    s.waitFor([&] { return d.io_dataIdle; });
+    CHECK(s.misses == n + 1 && s.reads.size() == reads + LineWords);
 }
 
 static void recovery(Sim &s) {
@@ -348,7 +348,8 @@ static void recovery(Sim &s) {
     Tag fresh = s.allocate(false);
     CHECK(fresh.index == stale.index && fresh.generation != stale.generation);
     s.issue(fresh, Base + 4, 2);
-    CHECK(d.io_writeback_valid && d.io_writeback_bits_tag_generation == fresh.generation);
+    s.waitFor([&] { return d.io_writeback_valid; });
+    CHECK(d.io_writeback_bits_tag_generation == fresh.generation);
     CHECK(d.io_writeback_bits_data == s.word(Base + 4) && s.broadcasts == wb);
     s.step();
     CHECK(d.io_retire_valid);
@@ -365,7 +366,8 @@ static void recovery(Sim &s) {
     s.branch(branch);
     d.io_allowLoad = 1;
     s.step();
-    CHECK(s.broadcasts == wb + 1 && d.io_idle);
+    s.waitFor([&] { return d.io_idle; });
+    CHECK(s.broadcasts == wb + 1);
 
     // 让第一笔 R 握手与重定向同拍，错误响应也不应作为新路径的 fault 上报。
     auto faults = s.faults;
