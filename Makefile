@@ -37,7 +37,7 @@ ifneq ($(strip $(BLACKBOXES)),)
 $(error BLACKBOXES has been removed; instantiate sram_fakeram instead)
 endif
 
-CHISEL_MODULES := decoder adder execute muldiv rob rat arf rename source-operand operand-entry issue-choice local-logic backend
+CHISEL_MODULES := decoder adder execute muldiv rob rat arf rename source-operand operand-entry issue-choice local-logic backend bus
 .PHONY: code help rtl frontend $(CHISEL_MODULES) env-check build run test perf synth clean
 
 rtl:
@@ -49,7 +49,8 @@ frontend:
 rat: MODULE_ARGS = $(RAT_ARGS)
 arf: MODULE_ARGS = $(ARF_ARGS)
 rename: MODULE_ARGS = $(RENAME_ARGS)
-$(filter-out rat arf rename adder,$(CHISEL_MODULES)): MODULE_ARGS = $(BACKEND_ARGS)
+bus: MODULE_ARGS = $(BUS_ARGS)
+$(filter-out rat arf rename adder bus,$(CHISEL_MODULES)): MODULE_ARGS = $(BACKEND_ARGS)
 $(CHISEL_MODULES):
 	$(MILL) --no-server chisel.run --module $@ --out "$(BUILD)/$@/rtl" $(MODULE_ARGS)
 
@@ -71,6 +72,7 @@ help:
 	@echo 'Chisel: make rtl (generate Verilog); make env-check (isolated full toolchain check)'
 	@echo 'Chisel modules: $(CHISEL_MODULES)'
 	@echo 'Frontend: make frontend [FRONTEND_ARGS="--fetch-width 2 --icache-ways 1"]'
+	@echo 'Bus: make bus [BUS_ARGS="--max-outstanding 16"]'
 	@echo 'Backend: make backend [BACKEND_ARGS="--dispatch-width 2 --commit-width 2 --issue-width 3 --rob 32 --iq-entries 8"]'
 	@echo 'Rename: make rename [RENAME_ARGS="--dispatch-width 2 --commit-width 2 --rob 32 --generation-bits 8 --checkpoints 3"]'
 	@echo 'RAT and ARF use RAT_ARGS and ARF_ARGS with the same options as Rename.'

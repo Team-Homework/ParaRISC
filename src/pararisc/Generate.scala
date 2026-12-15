@@ -24,11 +24,13 @@ object Generate {
     val params = options -- Set("--module", "--out")
     val allowed = module match {
       case "top" | "adder" => Set.empty[String]
+      case "bus" => Set("--max-outstanding")
       case name if registerModules(name) => registerKeys
       case _ => backendKeys
     }
     require(params.keySet.subsetOf(allowed), s"Unsupported options for $module: ${params.keySet -- allowed}")
     def n(key: String, default: Int): Int = params.get(key).fold(default)(_.toInt)
+    val maxOutstanding = n("--max-outstanding", Bus.DefaultOutstanding)
     val defaults = BackendConfig()
     val p = BackendConfig(
       dispatchWidth = n("--dispatch-width", defaults.dispatchWidth),
@@ -52,6 +54,7 @@ object Generate {
     )
     val modules = backend ++ Map[String, () => RawModule](
       "adder" -> (() => new Adder32),
+      "bus" -> (() => new Bus(maxOutstanding)),
       "rat" -> (() => new RAT(p)),
       "arf" -> (() => new ARF(p)),
       "rename" -> (() => new Rename(p))
@@ -64,7 +67,9 @@ object Generate {
         "--lowering-options=disallowLocalVariables,disallowPackedArrays"
       ))
       if (allowed.nonEmpty) {
-        val fields = p.productElementNames.zip(p.productIterator).filterNot { case (key, _) =>
+        val config = if (module == "bus") Iterator("maxOutstanding" -> maxOutstanding)
+          else p.productElementNames.zip(p.productIterator)
+        val fields = config.filterNot { case (key, _) =>
           registerModules(module) && Set("issueWidth", "iqEntries")(key)
         }.map { case (key, value) => s"""  "$key": $value""" }
         Files.writeString(dir.resolve("elaboration.json"), fields.mkString("{\n", ",\n", "\n}\n"))
