@@ -1,13 +1,17 @@
 # Core 多发射乱序执行核心
 
-[Core](../../src/pararisc/Core.scala) 将译码、重命名、操作数收集、发射队列、乱序执行、Store Buffer 和重排序缓冲串接起来，实现单核内部的 **2 路分派、3 路发射、2 路按序提交** RV32IM 处理器核心（参数由 `BackendConfig` 控制）。
+[Core](../../src/pararisc/Core.scala) 是参数化的 RV32IM 乱序核心。整机默认 **双分派、三发射、双退休**。
+分派、发射和退休操作的指令可以来自不同周期。例如，两个整数口和一个访存口可以在同一拍
+发射三条已经就绪的指令，即使这一拍前端只送来了两条。三种宽度由 `BackendConfig` 分别配置。
 
 ## 1. 模块职责
 
-- **分派与重命名**：接收取指前端最多 2 条指令，按前缀顺序完成译码、`Rename`（含同组依赖旁路 `intraGroup`）、`SourceOperand` 操作数收集、`ReorderBuffer` 分配与 Store Buffer 占槽。
-- **发射队列与乱序调度**：维护由 `iqEntries` 指定深度的发射队列（整机默认 10 项）、`OperandEntry` 写回唤醒以及精确的指令间年龄矩阵（`iqOlder`）和 Store 依赖掩码（`iqOlderStores`），交给 `IssueChoice` 每拍最多挑选 3 条指令发射。
-- **执行与写回**：在发射与执行之间隔一拍流水寄存器避免组合环；端口 0/1 执行整数算术、逻辑、移位与分支，端口 2 负责 Load / Store / `MulDiv`；Load 将可前递的字节随请求交给 [LSU](lsu.md)，由已授权写队列和 D-Cache 补齐。
-- **按序提交、分支冲刷与停机**：由 `ReorderBuffer` 按序退休并更新 `ARF` 与 `RAT`；Store 经 ROB 授权进入有序写队列；分支或跳转预测失败时通过 `redirect` 清空推测状态并训练前端分支预测器；向 `0x80000000` 提交 Store 后置位 `halted`。
+| 阶段 | 默认整机每拍做什么 | 读代码时关注的信号 |
+| --- | --- | --- |
+| 分派 | 按程序顺序接收至多两条指令，为它们分配 ROB 和 IQ 槽。Store 还要占用推测写槽 | `allocate.fire`、`slot.iqMask`、`popCount` |
+| 发射 | 从 10 项 IQ 中选择至多三条指令，先检查操作数和执行口，再按年龄选择 | `iqReadyBits`、`iqOlder`、`iqOlderStores`、`grant` |
+| 执行 | 端口 0、1 处理整数运算和分支，端口 2 处理访存和乘除。执行寄存器隔开发射逻辑与写回唤醒路径 | `execReq`、`execHold`、`rob.io.complete` |
+| 退休 | ROB 按序退休至多两条指令，更新 ARF 与 RAT，授权 Store，遇误预测时清空推测状态 | `retire`、`storeAuthorize`、`redirect` |
 
 ## 2. 接口说明
 
@@ -29,22 +33,30 @@
 1. **分派与占槽**
    - 每个 lane 的 `DispatchSlot` 在本拍组合计算。只有 lane 0 的 `allocate.fire` 成立，lane 1 才能分派。
      `Rename` 通过 `intraGroup` 标记同组写后读依赖。
-   - `iqMask` 选出本条指令占用的 IQ 空位，未被接收时为零。操作数和指令信息共用这一掩码。
-     本拍释放的 IQ 和 Store 空位从下一拍起可用。
+   - `slot.iqMask` 选出本条指令占用的 IQ 空位，未被接收时为零。每个空位只选择一次分派来源
+     `incoming`，指令信息和两个操作数都来自这个 lane。本拍释放的 IQ 和 Store 空位从下一拍起可用。
    - 上升沿写入 `iqOlder` 时，保留仍在队中的指令，再加上同组更老的 `olderInGroup`。
      `olderStores` 同样包含同组较早分派的 Store，排除本拍已退休的写。
-2. **发射与执行流水边界**：
-   - `OperandEntry` 监听 `ROB.io.writebacks(0..2)`，与 `iqValid` 一起给出就绪掩码；Load 在还有未执行完的更老 Store（`unresolvedOlderStore`）时不参与发射，保证不会读到未计算地址的旧写；
-   - `IssueChoice` 选出各口最老的合格槽位后，在时钟上升沿锁存进执行级寄存器 `execValid / execReq`，从而彻底断开 `IssueChoice -> Execute -> ROB.complete -> OperandEntry` 之间的组合环。
+2. **从 IQ 到执行级**
+   - 可以沿着 `slot.entry → iq(i) → issued` 追踪一条指令。等待发射期间，
+     `IssueEntry` 中的完整 ROB tag、译码结果、PC 和 Store 槽号保持不变。
+     发射时，前三项随两个操作数进入 `execReq(port)`，访存口另将 Store 槽号锁存到 `execStoreIdx`。
+   - 两个 `OperandEntry` 监听 ROB 写回，允许在写回当拍唤醒。年龄矩阵和 Store 依赖随旧指令离队而更新。
+   - 默认配置下，端口 0、1 共用 `integerCandidates`。端口 2 用 `lastPortCandidates`，
+     只选 Load、Store 和乘除。即使两个源都就绪，Load 仍要等依赖的 Store 算出地址和数据，
+     乘除要等 `mulDiv.io.req.ready`。改为单发射或双发射时，最后一口也能接收整数指令。
+   - `IssueChoice` 给每个端口选择最老的合格项。`grant` 只是选择结果。
+     只有执行口未停顿，才在上升沿锁存新请求并从 IQ 移除该项。
 3. **访存与完成**
-   - Store 分派时把 ROB 的完整 tag 写入 `storeBuffer(slot.storeIndex).tag`。执行时用 `execStoreIdx`
+   - Store 分派时把 ROB 的完整 tag 写入 `storeBuffer(slot.entry.storeIndex).tag`。执行时用 `execStoreIdx`
      定位同一项，填入 `addr`、`data`、`mask` 并置位 `sbExecuted`。此时不会产生外部写。
    - Load 在执行级按字节选择比自己老且最近的 Store。LSU 接收请求时保存前递快照和完整 tag。
      数据返回时，Core 依据保存的偏移和 funct3 通过 `LocalLoadValue` 完成截取与符号扩展。
-   - 三发射时，整数口与访存口的候选互斥，访存选择可以和整数选择并行进行。
-     乘除单元占用完成口 1 时暂停该口原有的整数运算。双发射时乘除使用完成口 0。
+   - 三发射时乘除使用完成口 1，双发射时使用完成口 0。
      单发射时若乘除与 Load 同拍返回，LoadQueue 保持结果到下一次握手。
-   - `execHold` 时保留执行寄存器，不消耗新选中的 IQ 项。分支恢复优先于全部执行口。
+   - 例如，默认配置下端口 1 正在执行 ADD，若较早发出的 MUL 恰好返回，完成口 1 写回 MUL 自己的 tag 和结果。
+     `execHold(1)` 保留 ADD，端口 1 本拍新选中的指令也留在 IQ。下一拍没有冲突时 ADD 才写回。
+     若同时发生分支恢复，冲刷优先于上述所有操作。
 4. **退休与恢复**
    - `ReorderBuffer` 在指令完成时比较预测地址和实际地址，将误预测标志保存至退休。
      退休遇到误预测时提交该指令并重定向，撤销所有更年轻的工作。

@@ -7,13 +7,13 @@
 | --- | ---: | ---: |
 | 正确性 | 全部通过 | 19/19 |
 | IPC 几何平均 | ≥ 1.0985 | 1.12122587 |
-| 含 SRAM 总面积 | ≤ 36,000 μm² | 17,054.985 μm² |
-| 估算 Fmax | ≥ 500 MHz | 534.45 MHz |
+| 含 SRAM 总面积 | ≤ 36,000 μm² | 17,092.164 μm² |
+| 估算 Fmax | ≥ 500 MHz | 533.06 MHz |
 
 ## 来源与复现
 
-最初整机联调的父版本是 `8b06b7e` 和 `61eefce`。本轮以已发布的 `f95b507` 为重构基线，
-文末列出[相同参数下的对比](#结构重构前后)。
+最初整机联调的父版本是 `8b06b7e` 和 `61eefce`。第一次[结构重构](#结构重构前后)以 `f95b507` 为基线。
+这次[前端与队列重构](#前端与队列重构)从已发布的 `e2c7894` 开始，保持默认配置不变。
 根目录 [build.mill](../../build.mill) 读取 `src/` 下的 Scala，
 由 [Generate](../../src/pararisc/Generate.scala) 生成 `student_top`。
 下列命令从仓库根目录运行，使用 Mill 1.1.2、Scala 2.13.18、Chisel 7.7.0、firtool 1.139.0，
@@ -28,7 +28,7 @@ python3 tests/lsu/run.py
 python3 tests/multi_backend/run.py
 python3 tests/multi_rat/run.py
 python3 tests/multi_arf/run.py
-python3 tests/memory_system/run.py --profile all --jobs 3
+python3 tests/memory_system/run.py --profile all --jobs 2
 python3 tests/memory_system/run.py --full --synth --jobs 3 --testcases testcases
 ```
 
@@ -40,14 +40,14 @@ python3 tests/memory_system/run.py --full --synth --jobs 3 --testcases testcases
 ```sh
 out=$(mktemp -d)
 make rtl RTL_DIR="$out/rtl"
-make build FILELIST="$out/rtl/filelist.f" BUILD="$out/simulation" JOBS=3
+make build FILELIST="$out/rtl/filelist.f" BUILD="$out/simulation" JOBS=2
 make test SIM="$out/simulation/sim" TESTCASES=testcases LATENCY=10 MAX_CYCLES=20000000
 make perf SIM="$out/simulation/sim" TESTCASES=testcases LATENCY=10 MAX_CYCLES=20000000
 make synth FILELIST="$out/rtl/filelist.f" SYNTH_OUT="$out/synth" MODE=opt
 ```
 
 分数对应干净源码的 `student_top.sv`，SHA-256 为
-`d53b6861d49038b800b1a55731d4f7a85abb1dddcfe911fb45a19ab46baeb172`。
+`d73443383240dc34336ab6de9946de3a60271fe7e49b1eeaf2f13a48a28b2085`。
 `filelist.f` 仅列出该文件，SRAM 模型由课程框架提供。
 `correctness_pi` 实测 12,886,886 拍，`correctness_tak` 实测 1,140,716 拍。
 二者都超过根 Makefile 的默认 100 万拍上限。复测显式给出 2,000 万拍预算，保持内存延迟为 10 拍。
@@ -129,20 +129,20 @@ make synth FILELIST="$out/rtl/filelist.f" SYNTH_OUT="$out/synth" MODE=opt
 | --- | ---: | ---: | ---: | ---: |
 | 重构前 `f95b507` | 1.12122587 | 17,230.397 | 531.95 | +0.1202 |
 | 第一版，按 lane 依次更新分派临时变量 | 1.12122587 | 17,200.522 | 542.37 | +0.1571 |
-| **提交版**，从同组更老指令直接计算依赖 | **1.12122587** | **17,054.985** | **534.45** | **+0.1298** |
+| `e2c7894`，从同组更老指令直接计算依赖 | 1.12122587 | 17,054.985 | 534.45 | +0.1298 |
 
-第一版频率最高。提交版去掉了 6 个循环中反复赋值的 Scala 变量，便于沿着
+第一版频率最高。`e2c7894` 去掉了 6 个循环中反复赋值的 Scala 变量，便于沿着
 [`DispatchSlot`](core.md#3-简单实现思路) 追踪一条指令占用的 IQ 槽和依赖的 Store。
 这一版保留了 34.45 MHz 的频率余量，面积比重构前减少 175.412 μm²。
 组合逻辑占 9,440.798 μm²，时序单元和 SRAM 分别占 5,539.525 和 2,074.662 μm²。
 最小周期 1.8711 ns，关键路径为 `_259494_/QN → _246192_/D`。
 面积和时序是综合估计值，不能据此断定某个 Scala 写法在其他配置下也会更快。
 
-另用同一份提交版 RTL 跑了保留层次的 `MODE=diagnose`。总面积 17,646.335 μm²，
+另用 `e2c7894` 的 RTL 跑了保留层次的 `MODE=diagnose`。总面积 17,646.335 μm²，
 估算频率 346.65 MHz，关键路径为 `core/rob/_59143_/QN → core/_40423_/D`。
 该模式便于定位跨模块路径，评分采用上表展平优化后的结果。
 
-本轮分别检查了生成结果和运行行为。
+当时分别检查了生成结果和运行行为。
 
 - 重构前 RTL 的 SHA-256 为 `3ce84740d49bbc869d7483899d46b8e61a41ae9518770f081f50bee159c14267`。
   默认整机的 63 个模块中，仅 Core、RAT、ReorderBuffer、MulDiv、DCache 和 LoadStoreUnit 的内容改变。
@@ -156,3 +156,37 @@ make synth FILELIST="$out/rtl/filelist.f" SYNTH_OUT="$out/synth" MODE=opt
 - 在干净目录运行 `PATH=/usr/bin:/bin make`，该路径能找到系统 Verilator，找不到 Mill。
   默认入口读取 `verilog/filelist.f` 编译出 `code`。指定 `SIM=./code` 重跑课程用例，
   19 项正确性与 6 项性能的周期数都与从 Scala 生成的版本一致。以上是本地复测结果。
+
+## 前端与队列重构
+
+本轮用 `e2c7894` 的干净源码重新生成并复测基线。生成的 RTL 与该提交中的文件逐字节相同，
+SHA-256 为 `d53b6861d49038b800b1a55731d4f7a85abb1dddcfe911fb45a19ab46baeb172`。
+下表四组均为双取指、双分派、三发射、双退休，采用相同的 10 拍内存延迟与 2 ns 目标周期。
+每组都通过 19 项正确性和 6 项性能测试。25 项周期数逐项一致，6 项动态指令数也一致。
+
+| 实现 | IPC 几何平均 | 含 SRAM 面积 μm² | Fmax MHz | 建立时间裕量 ns |
+| --- | ---: | ---: | ---: | ---: |
+| 基线 `e2c7894` | 1.12122587 | 17,054.985 | 534.45 | +0.1298 |
+| 第一版，分别归并 IQ、Load、Store 和 BTB 的表项字段 | 1.12122587 | 17,108.858 | 529.47 | +0.1118 |
+| 第二版，合并取指包选择，集中保存受阻的 Load 结果 | 1.12122587 | 17,212.492 | 526.48 | +0.1010 |
+| **提交版**，共用整数口候选掩码，简化取指推进与 Load 有效条件 | **1.12122587** | **17,092.164** | **533.06** | **+0.1241** |
+
+提交版相对基线增加 37.179 μm²，估算频率降低 1.39 MHz，仍高于加分门槛 33.06 MHz。
+没有新增流水级。阅读时可分别沿着 [IQ 分派与发射](core.md#3-简单实现思路)、
+[两条指令的取指时序](multi-frontend.md#先跟一对指令) 和 [Load 完成口仲裁](lsu.md#读返回如何使用同一个完成口)
+跟踪请求从接收到释放的过程。
+
+- 评分用 `MODE=opt` 的组合逻辑、时序单元和 SRAM 面积依次为 9,477.977、5,539.525、2,074.662 μm²。
+  最小周期 1.8760 ns，关键路径为 `_258940_/QN → _257399_/D`。
+- 相同 RTL 用 `MODE=diagnose` 保留层次后，面积 17,674.081 μm²，频率 354.82 MHz，
+  关键路径为 `core/rob/_59306_/QN → core/_40100_/D`。这个模式仅用于分析。
+- 默认整机的 63 个模块中，只有 Core、LoadQueue、StoreBuffer、StoreForward、MultiFrontend、
+  MultiFetchCache 和 MultiPredictor 的内容改变。端口声明、顶层接线和生成参数保持一致。
+- 用 Yosys 在 `SYNTHESIS` 条件下比较新旧模块。将对应的寄存器当前值、端口输入和子模块返回值设为相同，
+  检查端口输出、发往子模块的信号和下一拍寄存器值。三种整机配置各检查上述七个模块，另在四种独立
+  前端配置下检查后三个模块，共 33 项通过。该检查覆盖模块的单拍逻辑，整机另用仿真验证。
+- 前端、LSU、DCache、Bus、后端、RAT 和 ARF（含 Rename）七组回归均通过。
+  三种整机配置各通过 1、10、20、65 拍延迟下的定向测试，共 12 次。
+- 在没有 Mill 和旧构建产物的干净目录运行 `PATH=/usr/bin:/bin make`，
+  系统 Verilator 根据 `verilog/filelist.f` 构建出 `code`。以 `SIM=./code` 重跑课程测试，
+  19 项正确性和 6 项性能全部通过，逐项周期数与直接从 Scala 生成的版本一致。

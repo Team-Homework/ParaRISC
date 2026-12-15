@@ -4,6 +4,16 @@ import chisel3._
 import chisel3.util._
 import scala.language.reflectiveCalls
 
+/** 一个等待回填的 Load。请求握手时保存目的和前递字节，回填只更新后面三个字段。 */
+private[pararisc] class LoadMiss(p: BackendConfig) extends Bundle {
+  val tag = new RobTag(p)
+  val wordAddress = UInt(30.W)
+  val forwarded = new StoreBytes
+  val data = UInt(32.W)
+  val error = Bool()
+  val ready = Bool()
+}
+
 /** 命中走一拍旁路，缺失用独立槽位记录字地址、原始 ROB tag 和前递快照。
   * 同一个回填字可以同时唤醒多条 Load。已就绪的结果可乱序送回唯一的 LSU 完成口。
   */
@@ -18,55 +28,58 @@ class LoadQueue(p: BackendConfig, d: DCacheConfig) extends Module {
     val fault = Valid(new RobTag(p))
     val empty = Output(Bool())
   })
-  val n = d.loadSlots
-  val valid = RegInit(VecInit(Seq.fill(n)(false.B)))
-  val ready = Reg(Vec(n, Bool()))
-  val failed = Reg(Vec(n, Bool()))
-  val tags = Reg(Vec(n, new RobTag(p)))
-  val addresses = Reg(Vec(n, UInt(30.W)))
-  val forwarded = Reg(Vec(n, new StoreBytes))
-  val words = Reg(Vec(n, UInt(32.W)))
   val clear = reset.asBool || io.flush
+  val valid = RegInit(VecInit(Seq.fill(d.loadSlots)(false.B)))
+  val misses = Reg(Vec(d.loadSlots, new LoadMiss(p)))
   val free = PriorityEncoderOH(~valid.asUInt)
-  val done = PriorityEncoderOH(ready.asUInt & valid.asUInt)
+  val done = PriorityEncoderOH(VecInit(misses.map(_.ready)).asUInt & valid.asUInt)
 
-  // 若完成口本拍不能接收，先保存选中的结果，后续到达的命中不能改变它。
-  val held = RegInit(false.B)
-  val saved = Reg(new CoreLoadRsp(p))
-  val fast = RegNext(io.push.fire && io.hit, false.B)
-  val fastReq = RegEnable(io.push.bits, io.push.fire && io.hit)
-  val completing = !clear && !held
-  val pick = completing && !fast && done.orR
-  val fail = pick && Mux1H(done, failed)
-  val bypass = Mux(fast, fastReq.forwarded, Mux1H(done, forwarded))
+  // 命中只占用下一拍的完成口。若本拍结果会被反压，不能再接收命中，仍可分配缺失槽。
+  val resultFree = !io.result.valid || io.result.ready
+  io.push.ready := !clear && Mux(io.hit, resultFree, free.orR)
+  val acceptHit = io.push.fire && io.hit
+  val acceptMiss = io.push.fire && !io.hit
+  val hitValid = RegNext(acceptHit, false.B)
+  val hitReq = RegEnable(io.push.bits, acceptHit)
+
+  // 完成优先级为已锁存结果、上拍命中、已回填的缺失。取出缺失后即可释放原槽。
+  val held = Reg(Valid(new CoreLoadRsp(p)))
+  val takeMiss = !clear && !held.valid && !hitValid && done.orR
+  val miss = Mux1H(done, misses)
+  val missReady = done.orR && !miss.error
+  val bypass = Mux(hitValid, hitReq.forwarded, miss.forwarded)
   val selected = Wire(new CoreLoadRsp(p))
-  selected.tag := Mux(fast, fastReq.tag, Mux1H(done, tags))
-  selected.word := bypass.overlay(Mux(fast, io.word, Mux1H(done, words)))
-  io.fault.valid := fail
+  selected.tag := Mux(hitValid, hitReq.tag, miss.tag)
+  selected.word := bypass.overlay(Mux(hitValid, io.word, miss.data))
+
+  // 出错的回填只报错，不向 ROB 写回。成功结果遇反压时，连同原始 tag 一起锁存。
+  io.fault.valid := takeMiss && miss.error
   io.fault.bits := selected.tag
-  io.result.valid := !clear && (held || fast || (pick && !fail))
-  io.result.bits := Mux(held, saved, selected)
+  io.result.valid := !clear && (held.valid || hitValid || missReady)
+  io.result.bits := Mux(held.valid, held.bits, selected)
   when(clear || io.result.ready) {
-    held := false.B
-  }.elsewhen(io.result.valid && !held) {
-    saved := selected
-    held := true.B
+    held.valid := false.B
+  }.elsewhen(io.result.valid && !held.valid) {
+    held.bits := selected
+    held.valid := true.B
   }
-  io.push.ready := !clear && Mux(io.hit, !io.result.valid || io.result.ready, free.orR)
-  io.empty := !valid.asUInt.orR && !held && !fast
-  for (i <- 0 until n) {
-    when(clear || (pick && done(i))) {
+  io.empty := !valid.asUInt.orR && !held.valid && !hitValid
+
+  // 回填按对齐字地址广播。等待同一个字的 Load 各自保留握手时的前递快照。
+  for ((entry, i) <- misses.zipWithIndex) {
+    val matchesFill = io.fill.valid && entry.wordAddress === io.fill.bits.addr(31, 2)
+    when(clear || (takeMiss && done(i))) {
       valid(i) := false.B
-    }.elsewhen(io.push.fire && !io.hit && free(i)) {
+    }.elsewhen(acceptMiss && free(i)) {
       valid(i) := true.B
-      ready(i) := false.B
-      addresses(i) := io.push.bits.addr(31, 2)
-      tags(i) := io.push.bits.tag
-      forwarded(i) := io.push.bits.forwarded
-    }.elsewhen(io.fill.valid && valid(i) && !ready(i) && addresses(i) === io.fill.bits.addr(31, 2)) {
-      words(i) := io.fill.bits.data
-      failed(i) := io.fill.bits.error
-      ready(i) := true.B
+      entry.ready := false.B
+      entry.wordAddress := io.push.bits.addr(31, 2)
+      entry.tag := io.push.bits.tag
+      entry.forwarded := io.push.bits.forwarded
+    }.elsewhen(valid(i) && !entry.ready && matchesFill) {
+      entry.data := io.fill.bits.data
+      entry.error := io.fill.bits.error
+      entry.ready := true.B
     }
   }
 }

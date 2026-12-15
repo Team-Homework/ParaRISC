@@ -20,31 +20,35 @@ class StoreBuffer(p: BackendConfig, d: DCacheConfig, posted: Boolean) extends Mo
     val sameLine = Output(Bool())
     val empty = Output(Bool())
   })
-  val n = d.storeSlots
-  val width = log2Ceil(n)
+  // 三个指针独立前进，入队、发出和确认可以同拍发生。槽数为 2 的幂，自然截断即回绕。
+  val width = log2Ceil(d.storeSlots)
   val head = RegInit(0.U(width.W))
   val send = RegInit(0.U(width.W))
   val tail = RegInit(0.U(width.W))
-  val live = RegInit(VecInit(Seq.fill(n)(false.B)))
-  val unsent = RegInit(VecInit(Seq.fill(n)(false.B)))
-  val rows = Reg(Vec(n, new WriteWord))
-  val tags = Reg(Vec(n, new RobTag(p)))
+  val live = RegInit(VecInit(Seq.fill(d.storeSlots)(false.B)))
+  val unsent = RegInit(VecInit(Seq.fill(d.storeSlots)(false.B)))
+  val entries = Reg(Vec(d.storeSlots, new CoreStoreReq(p)))
+  val oldest = entries(head)
   io.empty := !live.asUInt.orR
+
+  // 入队时保留完整请求。对缓存只发送写数据、地址和掩码，tag 留给完成与报错。
   io.push.ready := !reset.asBool && !live(tail)
-  io.issue.valid := !reset.asBool && unsent(send)
-  io.issue.bits := rows(send)
-  io.oldest := rows(head)
   when(io.push.fire) {
-    rows(tail) := io.push.bits
-    tags(tail) := io.push.bits.tag
+    entries(tail) := io.push.bits
     live(tail) := true.B
     unsent(tail) := true.B
     tail := tail + 1.U
   }
+
+  io.issue.valid := !reset.asBool && unsent(send)
+  io.issue.bits := entries(send)
   when(io.issue.fire) {
     unsent(send) := false.B
     send := send + 1.U
   }
+
+  // 写已发出仍需给较年轻的 Load 前递，直到最老一笔写的 B 响应到达才清 live。
+  io.oldest := oldest
   when(io.ack.valid) {
     assert(live(head) && !unsent(head))
     live(head) := false.B
@@ -52,21 +56,24 @@ class StoreBuffer(p: BackendConfig, d: DCacheConfig, posted: Boolean) extends Mo
   }
 
   // 缓冲 RAM 写可在入队时退休，下一拍回送接收通知。严格写和 MMIO 必须等 B。
-  def early(addr: UInt): Bool = posted.B && addr(31, 28) === 0.U
-  val accepted = RegNext(io.push.fire && early(io.push.bits.addr), false.B)
-  val saved = RegEnable(io.push.bits.tag, io.push.fire)
-  val confirmed = io.ack.valid && !io.ack.bits && !early(rows(head).addr)
-  io.complete.valid := !reset.asBool && (accepted || confirmed)
-  io.complete.bits := Mux(accepted, saved, tags(head))
+  def canPost(addr: UInt): Bool = posted.B && addr(31, 28) === 0.U
+  val postedAck = RegNext(io.push.fire && canPost(io.push.bits.addr), false.B)
+  val postedTag = RegEnable(io.push.bits.tag, io.push.fire)
+  val strictAck = io.ack.valid && !io.ack.bits && !canPost(oldest.addr)
+  io.complete.valid := !reset.asBool && (postedAck || strictAck)
+  io.complete.bits := Mux(postedAck, postedTag, oldest.tag)
   io.fault.valid := io.ack.valid && io.ack.bits
-  io.fault.bits := tags(head)
-  assert(!(accepted && confirmed))
+  io.fault.bits := oldest.tag
+  assert(!(postedAck && strictAck))
 
-  val bypass = Module(new StoreForward(n))
+  // 前递比较字地址，阻止同一行启动新缺失时则比较行地址。
+  val bypass = Module(new StoreForward(d.storeSlots))
   bypass.io.head := head
-  bypass.io.rows := rows
+  for ((row, entry) <- bypass.io.rows.zip(entries)) row := entry
   bypass.io.addr := io.lookup
   bypass.io.live := live.asUInt
   io.bytes := bypass.io.bytes
-  io.sameLine := rows.zip(live).map { case (s, v) => v && d.line(s.addr) === d.line(io.lookup) }.reduce(_ || _)
+  io.sameLine := entries.zip(live).map { case (entry, valid) =>
+    valid && d.line(entry.addr) === d.line(io.lookup)
+  }.reduce(_ || _)
 }

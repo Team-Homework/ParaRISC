@@ -30,51 +30,57 @@ class MultiFrontend(p: MultiFetchConfig = MultiFetchConfig()) extends Module {
   queue.io.popCount := io.popCount
   io.out := queue.io.out
 
-  // pc 是上拍送入同步 SRAM 的地址。停顿时继续读同一个 PC，命中时为下一拍选址。
+  // 1. 本拍查询上拍送入 SRAM 的 PC。非法 PC 生成故障包，不分配缓存缺失。
   val pc = cache.io.pc
-  val nextPc = WireDefault(pc)
   val blocked = RegInit(false.B)
   val active = !reset.asBool && !io.stop && !io.redirect.valid && !blocked
-  val misaligned = pc(1, 0) =/= 0.U
-  val outOfRange = pc(31, 28) =/= 0.U
+  val misaligned = pc(1, 0).orR
+  val outOfRange = pc(31, 28).orR
   val badAddress = misaligned || outOfRange
   cache.io.allowMiss := active && queue.io.space =/= 0.U && !badAddress
 
-  // 只有前一条真正入队、没有故障且预测顺序执行，才允许发布后一条。
-  // 多条同时入队时，最后一条的预测决定下一次取指地址。
-  val accepted = Wire(Vec(p.fetchWidth, Bool()))
-  for (lane <- 0 until p.fetchWidth) {
-    val word = cache.io.words(lane)
-    val packet = queue.io.in(lane)
+  // 2. 各 lane 并行生成候选包。故障包保留出错 PC，后端不会看到原指令。
+  val packets = queue.io.in
+  for ((packet, lane) <- packets.zipWithIndex) {
+    val word = cache.io.words(lane).bits
     val lanePc = pc + (4 * lane).U
     predictor.io.pc(lane) := lanePc
-    predictor.io.words(lane) := word.bits
-    val fault = Mux(misaligned, FetchFault.align, Mux(outOfRange, FetchFault.range,
-      Mux(word.bits.error, FetchFault.bus, FetchFault.none)))
-    val failed = fault =/= FetchFault.none
+    predictor.io.words(lane) := word
+    val failed = badAddress || word.error
     packet.pc := lanePc
-    packet.inst := Mux(failed, 0.U, word.bits.inst)
+    packet.inst := Mux(failed, 0.U, word.inst)
     packet.history := predictor.io.history(lane)
     packet.next := Mux(failed, lanePc, predictor.io.next(lane))
-    packet.fault := fault
+    packet.fault := MuxCase(FetchFault.none, Seq(
+      misaligned -> FetchFault.align,
+      outOfRange -> FetchFault.range,
+      word.error -> FetchFault.bus
+    ))
+  }
 
-    val canPublish = if (lane == 0) active else {
-      val previous = lane - 1
-      accepted(previous) && queue.io.in(previous).fault === FetchFault.none && !predictor.io.taken(previous)
-    }
-    accepted(lane) := canPublish && queue.io.space > lane.U && (badAddress || word.valid)
-    when(accepted(lane)) {
-      nextPc := packet.next
-      // 每次故障只入队一次。若来自错误路径，之后的 redirect 会解除阻塞。
-      when(failed) { blocked := true.B }
-    }
+  // 3. 只能接收连续前缀。前一条没有入队、发生故障或预测跳转都会截断本组。
+  val accepted = Wire(Vec(p.fetchWidth, Bool()))
+  val sequential = Wire(Vec(p.fetchWidth, Bool()))
+  for ((packet, lane) <- packets.zipWithIndex) {
+    val enabled = if (lane == 0) active else sequential(lane - 1)
+    val available = badAddress || cache.io.words(lane).valid
+    accepted(lane) := enabled && queue.io.space > lane.U && available
+    sequential(lane) := accepted(lane) && packet.fault === FetchFault.none && !predictor.io.taken(lane)
   }
   queue.io.pushCount := PopCount(accepted)
 
-  // redirect 同拍屏蔽旧输出并清空队列，已有回填继续交给 cache 排空。
+  // 4. 最后一条入队的指令决定下一次选址。整组停顿时重读 PC，重定向始终优先。
+  val advancing = accepted.head // 连续前缀非空时一定包含 lane 0
+  val last = PriorityMux(accepted.reverse, packets.reverse)
+  cache.io.lookupPc := MuxCase(pc, Seq(
+    io.redirect.valid -> io.redirect.bits,
+    advancing -> last.next
+  ))
+
+  // 故障会截断前缀，故障包必然是最后一条。重定向清空旧队列，缓存继续收完回填。
   when(io.redirect.valid) {
-    nextPc := io.redirect.bits
     blocked := false.B
+  }.elsewhen(advancing && last.fault =/= FetchFault.none) {
+    blocked := true.B
   }
-  cache.io.lookupPc := nextPc
 }
