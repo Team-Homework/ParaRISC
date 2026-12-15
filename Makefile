@@ -22,7 +22,6 @@ MODE ?= opt
 CLOCK_PERIOD_NS ?= 2.0
 ABC_DRIVING_CELL ?= INVx1_ASAP7_75t_R
 ABC_LOAD_FF ?= 5.0
-FILELIST ?= verilog/filelist.f
 PROGRAM ?= program.bin
 EXPECTED ?=
 Case ?=
@@ -38,10 +37,15 @@ $(error BLACKBOXES has been removed; instantiate sram_fakeram instead)
 endif
 
 CHISEL_MODULES := decoder adder execute muldiv rob rat arf rename source-operand operand-entry issue-choice local-logic backend bus core
-.PHONY: code help rtl frontend $(CHISEL_MODULES) env-check build run test perf synth clean
+.PHONY: code help rtl check-rtl frontend $(CHISEL_MODULES) env-check build run test perf synth clean
 
 rtl:
 	$(MILL) --no-server chisel.run --out "$(RTL_DIR)" $(TOP_ARGS)
+
+# Compare both files without overwriting the reviewed OJ submission.
+check-rtl: rtl
+	cmp verilog/filelist.f "$(RTL_DIR)/filelist.f"
+	cmp verilog/student_top.sv "$(RTL_DIR)/student_top.sv"
 
 .PHONY: memory lsu dcache
 memory lsu dcache:
@@ -58,22 +62,34 @@ $(filter-out rat arf rename adder bus,$(CHISEL_MODULES)): MODULE_ARGS = $(BACKEN
 $(CHISEL_MODULES):
 	$(MILL) --no-server chisel.run --module $@ --out "$(BUILD)/$@/rtl" $(MODULE_ARGS)
 
-# Custom filelists (including the isolated environment check) supply their RTL.
-ifeq ($(abspath $(FILELIST)),$(FRAMEWORK_DIR)/verilog/filelist.f)
+# An explicit FILELIST always supplies its own RTL. Local development builds
+# regenerate when Mill is available. TOP_ARGS must never silently use a snapshot.
+ifeq ($(origin FILELIST),undefined)
+ifneq ($(strip $(TOP_ARGS) $(shell command -v "$(MILL)" 2>/dev/null)),)
 build synth: rtl
+build synth: FILELIST = $(RTL_DIR)/filelist.f
 endif
+endif
+FILELIST ?= verilog/filelist.f
 
 env-check:
 	"$(PYTHON)" "$(FRAMEWORK_DIR)/tools/check_env.py" --mill "$(MILL)"
 
-# OJ always builds RTL and collects ./code. SIM affects local run/test/perf only.
+# Plain make / make code pins the submitted RTL even on a developer machine.
+# Explicit TOP_ARGS instead request a fresh parameterized build.
+# Prefer the judge's Verilator over extracting the bundled AppImage in its sandbox.
+ifeq ($(APPIMAGE),$(FRAMEWORK_DIR)/cpu2026-tools-x86_64.AppImage)
+code: APPIMAGE := $(if $(shell command -v verilator 2>/dev/null),,$(APPIMAGE))
+endif
 code:
 	rm -f -- code
-	$(MAKE) --no-print-directory -f "$(FRAMEWORK_DIR)/Makefile" build CONFIG="$(CONFIG)"
+	$(MAKE) --no-print-directory -f "$(FRAMEWORK_DIR)/Makefile" build CONFIG="$(CONFIG)" APPIMAGE="$(APPIMAGE)" \
+		$(if $(strip $(TOP_ARGS)),,FILELIST="$(FILELIST)")
 	cp -- "$(BUILD)/sim" code
 
 help:
 	@echo 'Chisel: make rtl (generate Verilog); make env-check (isolated full toolchain check)'
+	@echo 'Release: make check-rtl (compare current Chisel output with verilog/student_top.sv)'
 	@echo 'Chisel modules: $(CHISEL_MODULES)'
 	@echo 'CPU: make rtl [TOP_ARGS="--dispatch-width 2 --issue-width 3 --commit-width 2"]'
 	@echo 'Memory: make memory|lsu|dcache [MEMORY_ARGS="--dcache-ways 2 --mshrs 4"]'
@@ -92,7 +108,7 @@ help:
 	@echo '  ABC constraints: ABC_DRIVING_CELL=INVx1_ASAP7_75t_R ABC_LOAD_FF=5.0'
 	@echo '  Outputs: SYNTH_OUT/MODE/ (SYNTH_OUT defaults to build/synth)'
 	@echo 'make clean  (removes BUILD, SYNTH_OUT and code)'
-	@echo 'make / make code: compile RTL and produce ./code for OJ'
+	@echo 'make / make code: compile checked-in RTL with Verilator and produce ./code for OJ'
 
 build:
 	"$(PYTHON)" "$(FRAMEWORK_DIR)/scripts/build.py" --filelist "$(FILELIST)" --out "$(BUILD)" --jobs $(JOBS) \
