@@ -37,7 +37,7 @@ ifneq ($(strip $(BLACKBOXES)),)
 $(error BLACKBOXES has been removed; instantiate sram_fakeram instead)
 endif
 
-CHISEL_MODULES := decoder adder execute muldiv rob rat arf rename source-operand operand-entry issue-choice local-logic backend bus
+CHISEL_MODULES := decoder adder execute muldiv rob rat arf rename source-operand operand-entry issue-choice local-logic backend bus core
 .PHONY: code help rtl frontend $(CHISEL_MODULES) env-check build run test perf synth clean
 
 rtl:

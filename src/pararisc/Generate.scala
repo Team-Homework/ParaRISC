@@ -55,6 +55,7 @@ object Generate {
     val modules = backend ++ Map[String, () => RawModule](
       "adder" -> (() => new Adder32),
       "bus" -> (() => new Bus(maxOutstanding)),
+      "core" -> (() => new Core(p)),
       "rat" -> (() => new RAT(p)),
       "arf" -> (() => new ARF(p)),
       "rename" -> (() => new Rename(p))
