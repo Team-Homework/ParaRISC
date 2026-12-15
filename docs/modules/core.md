@@ -14,7 +14,7 @@
 | 端口组 | 信号名 | 方向 | 位宽 | 含义与对接模块 |
 | --- | --- | --- | --- | --- |
 | `io.fetch` | `packets(0..1)` | Input | `Valid(MultiFetchPacket)` | 来自前端 `MultiFrontend.io.out`，包含 `pc/inst/next/history/fault` |
-| `io.fetch` | `popCount` | Output | `2`（`countBits`） | 通知前端本拍实际收走的指令数（`0/1/2`） |
+| `io.fetch` | `popCount` | Output | `log2Ceil(dispatchWidth + 1)` | 本拍 ROB 实际接收的指令数，默认可取 `0/1/2` |
 | `io.fetch` | `redirect` | Output | `Valid(UInt(32))` | 预测失败时的正确跳转目标，送往前端 `redirect` |
 | `io.fetch` | `train` | Output | `Valid(Training)` | 退休条件分支或 `JALR` 时训练前端预测器 |
 | `io.mem` | `loadReq` | Output | `Decoupled(CoreLoadReq)` | 发往 DCache / LoadQueue 的读请求（带 `RobTag`、地址、`fn`、前递数据和掩码） |
@@ -26,15 +26,19 @@
 
 ## 3. 简单实现思路
 
-1. **分派级（当前周期组合逻辑 + 上升沿分配）**：
-   - 先用编码器在未占用（`!iqValid`）的槽位里找出最多 2 个空位，同时检查 Store Buffer 是否有足够空位；
-   - 按前缀顺序决定 lane 0、lane 1 是否有效分派，并由 `Rename` 检测同拍 `lane 0 -> lane 1` 写后读依赖（`intraGroup`）；
-   - 时钟上升沿将指令信息写入 `iqValid / iqDecoded / iqTag / iqPc`，新入队指令的 `iqOlder` 设为所有仍在队中的更老槽位（lane 1 还要加上 lane 0）。
+1. **分派与占槽**
+   - 每个 lane 的 `DispatchSlot` 在本拍组合计算。只有 lane 0 的 `allocate.fire` 成立，lane 1 才能分派。
+     `Rename` 通过 `intraGroup` 标记同组写后读依赖。
+   - `iqMask` 选出本条指令占用的 IQ 空位，未被接收时为零。操作数和指令信息共用这一掩码。
+     本拍释放的 IQ 和 Store 空位从下一拍起可用。
+   - 上升沿写入 `iqOlder` 时，保留仍在队中的指令，再加上同组更老的 `olderInGroup`。
+     `olderStores` 同样包含同组较早分派的 Store，排除本拍已退休的写。
 2. **发射与执行流水边界**：
    - `OperandEntry` 监听 `ROB.io.writebacks(0..2)`，与 `iqValid` 一起给出就绪掩码；Load 在还有未执行完的更老 Store（`unresolvedOlderStore`）时不参与发射，保证不会读到未计算地址的旧写；
    - `IssueChoice` 选出各口最老的合格槽位后，在时钟上升沿锁存进执行级寄存器 `execValid / execReq`，从而彻底断开 `IssueChoice -> Execute -> ROB.complete -> OperandEntry` 之间的组合环。
 3. **访存与完成**
-   - Store 在执行级写入 `sbAddr / sbData / sbMask` 并置位 `sbExecuted`，此时不会产生外部写。
+   - Store 分派时把 ROB 的完整 tag 写入 `storeBuffer(slot.storeIndex).tag`。执行时用 `execStoreIdx`
+     定位同一项，填入 `addr`、`data`、`mask` 并置位 `sbExecuted`。此时不会产生外部写。
    - Load 在执行级按字节选择比自己老且最近的 Store。LSU 接收请求时保存前递快照和完整 tag。
      数据返回时，Core 依据保存的偏移和 funct3 通过 `LocalLoadValue` 完成截取与符号扩展。
    - 三发射时，整数口与访存口的候选互斥，访存选择可以和整数选择并行进行。
@@ -44,8 +48,8 @@
 4. **退休与恢复**
    - `ReorderBuffer` 在指令完成时比较预测地址和实际地址，将误预测标志保存至退休。
      退休遇到误预测时提交该指令并重定向，撤销所有更年轻的工作。
-   - 每拍最多授权一次 Store。对齐队首推测写的 index 和 generation，并检查地址、数据已准备好。
-     `storeAuthorize.fire` 和 `storeReq.fire` 是同一个接收事件。
+   - 每拍最多授权一次 Store。队首 `headStore` 的 index 和 generation 都与授权 tag 匹配，
+     且该项有效、已执行时，Core 才能把整项交给 LSU。`storeAuthorize.fire` 和 `storeReq.fire` 是同一个接收事件。
    - 整机默认启用 `posted`。普通 RAM 写进入不可撤销队列即可同拍退休。若第 0 路是已完成且不会重定向的非 Store，
      第 1 路也可用此次授权。任一路退休 Store 都会弹出推测队首。后一拍的入队通知不会触发重复退休。
    - 若第 0 路刚刚入队退休，第 1 路需要重定向，则该重定向留到下一拍。这样全局冲刷信号不依赖写队列的 ready。

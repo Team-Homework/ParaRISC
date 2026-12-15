@@ -294,7 +294,7 @@ module RAT(
   reg  [4:0] table_31_tag_index;
   reg  [1:0] table_31_tag_generation;
   wire       clear = reset | io_flush;
-  wire       _afterFirst_T_150 = io_dispatch_0_valid & io_dispatch_0_writes;
+  wire       _afterLane_T_300 = io_dispatch_0_valid & io_dispatch_0_writes;
   reg        casez_tmp;
   always_comb begin
     casez (io_rs_0_0)
@@ -712,7 +712,7 @@ module RAT(
   end // always_comb
   wire       io_sources_0_1_mapped_0 = ~clear & (|io_rs_0_1) & casez_tmp_2;
   wire       bypass_2 =
-    _afterFirst_T_150 & (|io_dispatch_0_rd) & io_dispatch_0_rd == io_rs_1_0;
+    _afterLane_T_300 & (|io_dispatch_0_rd) & io_dispatch_0_rd == io_rs_1_0;
   reg        casez_tmp_5;
   always_comb begin
     casez (io_rs_1_0)
@@ -922,7 +922,7 @@ module RAT(
   end // always_comb
   wire       io_sources_1_0_mapped_0 = ~clear & (|io_rs_1_0) & (bypass_2 | casez_tmp_5);
   wire       bypass_3 =
-    _afterFirst_T_150 & (|io_dispatch_0_rd) & io_dispatch_0_rd == io_rs_1_1;
+    _afterLane_T_300 & (|io_dispatch_0_rd) & io_dispatch_0_rd == io_rs_1_1;
   reg        casez_tmp_8;
   always_comb begin
     casez (io_rs_1_1)
@@ -1133,135 +1133,135 @@ module RAT(
   wire       io_sources_1_1_mapped_0 = ~clear & (|io_rs_1_1) & (bypass_3 | casez_tmp_8);
   wire       _cleaned_old_retiring_T_1656 = io_retire_0_valid & io_retire_0_writes;
   wire       _cleaned_old_retiring_T_1665 = io_retire_1_valid & io_retire_1_writes;
-  wire       _afterFirst_T_4 =
-    _afterFirst_T_150 & (|io_dispatch_0_rd) & io_dispatch_0_rd == 5'h1;
-  wire       _afterAll_T_150 = io_dispatch_1_valid & io_dispatch_1_writes;
-  wire       _afterAll_T_4 =
-    _afterAll_T_150 & (|io_dispatch_1_rd) & io_dispatch_1_rd == 5'h1;
-  wire       _afterFirst_T_9 =
-    _afterFirst_T_150 & (|io_dispatch_0_rd) & io_dispatch_0_rd == 5'h2;
-  wire       _afterAll_T_9 =
-    _afterAll_T_150 & (|io_dispatch_1_rd) & io_dispatch_1_rd == 5'h2;
-  wire       _afterFirst_T_14 =
-    _afterFirst_T_150 & (|io_dispatch_0_rd) & io_dispatch_0_rd == 5'h3;
-  wire       _afterAll_T_14 =
-    _afterAll_T_150 & (|io_dispatch_1_rd) & io_dispatch_1_rd == 5'h3;
-  wire       _afterFirst_T_19 =
-    _afterFirst_T_150 & (|io_dispatch_0_rd) & io_dispatch_0_rd == 5'h4;
-  wire       _afterAll_T_19 =
-    _afterAll_T_150 & (|io_dispatch_1_rd) & io_dispatch_1_rd == 5'h4;
-  wire       _afterFirst_T_24 =
-    _afterFirst_T_150 & (|io_dispatch_0_rd) & io_dispatch_0_rd == 5'h5;
-  wire       _afterAll_T_24 =
-    _afterAll_T_150 & (|io_dispatch_1_rd) & io_dispatch_1_rd == 5'h5;
-  wire       _afterFirst_T_29 =
-    _afterFirst_T_150 & (|io_dispatch_0_rd) & io_dispatch_0_rd == 5'h6;
-  wire       _afterAll_T_29 =
-    _afterAll_T_150 & (|io_dispatch_1_rd) & io_dispatch_1_rd == 5'h6;
-  wire       _afterFirst_T_34 =
-    _afterFirst_T_150 & (|io_dispatch_0_rd) & io_dispatch_0_rd == 5'h7;
-  wire       _afterAll_T_34 =
-    _afterAll_T_150 & (|io_dispatch_1_rd) & io_dispatch_1_rd == 5'h7;
-  wire       _afterFirst_T_39 =
-    _afterFirst_T_150 & (|io_dispatch_0_rd) & io_dispatch_0_rd == 5'h8;
-  wire       _afterAll_T_39 =
-    _afterAll_T_150 & (|io_dispatch_1_rd) & io_dispatch_1_rd == 5'h8;
-  wire       _afterFirst_T_44 =
-    _afterFirst_T_150 & (|io_dispatch_0_rd) & io_dispatch_0_rd == 5'h9;
-  wire       _afterAll_T_44 =
-    _afterAll_T_150 & (|io_dispatch_1_rd) & io_dispatch_1_rd == 5'h9;
-  wire       _afterFirst_T_49 =
-    _afterFirst_T_150 & (|io_dispatch_0_rd) & io_dispatch_0_rd == 5'hA;
-  wire       _afterAll_T_49 =
-    _afterAll_T_150 & (|io_dispatch_1_rd) & io_dispatch_1_rd == 5'hA;
-  wire       _afterFirst_T_54 =
-    _afterFirst_T_150 & (|io_dispatch_0_rd) & io_dispatch_0_rd == 5'hB;
-  wire       _afterAll_T_54 =
-    _afterAll_T_150 & (|io_dispatch_1_rd) & io_dispatch_1_rd == 5'hB;
-  wire       _afterFirst_T_59 =
-    _afterFirst_T_150 & (|io_dispatch_0_rd) & io_dispatch_0_rd == 5'hC;
-  wire       _afterAll_T_59 =
-    _afterAll_T_150 & (|io_dispatch_1_rd) & io_dispatch_1_rd == 5'hC;
-  wire       _afterFirst_T_64 =
-    _afterFirst_T_150 & (|io_dispatch_0_rd) & io_dispatch_0_rd == 5'hD;
-  wire       _afterAll_T_64 =
-    _afterAll_T_150 & (|io_dispatch_1_rd) & io_dispatch_1_rd == 5'hD;
-  wire       _afterFirst_T_69 =
-    _afterFirst_T_150 & (|io_dispatch_0_rd) & io_dispatch_0_rd == 5'hE;
-  wire       _afterAll_T_69 =
-    _afterAll_T_150 & (|io_dispatch_1_rd) & io_dispatch_1_rd == 5'hE;
-  wire       _afterFirst_T_74 =
-    _afterFirst_T_150 & (|io_dispatch_0_rd) & io_dispatch_0_rd == 5'hF;
-  wire       _afterAll_T_74 =
-    _afterAll_T_150 & (|io_dispatch_1_rd) & io_dispatch_1_rd == 5'hF;
-  wire       _afterFirst_T_79 =
-    _afterFirst_T_150 & (|io_dispatch_0_rd) & io_dispatch_0_rd == 5'h10;
-  wire       _afterAll_T_79 =
-    _afterAll_T_150 & (|io_dispatch_1_rd) & io_dispatch_1_rd == 5'h10;
-  wire       _afterFirst_T_84 =
-    _afterFirst_T_150 & (|io_dispatch_0_rd) & io_dispatch_0_rd == 5'h11;
-  wire       _afterAll_T_84 =
-    _afterAll_T_150 & (|io_dispatch_1_rd) & io_dispatch_1_rd == 5'h11;
-  wire       _afterFirst_T_89 =
-    _afterFirst_T_150 & (|io_dispatch_0_rd) & io_dispatch_0_rd == 5'h12;
-  wire       _afterAll_T_89 =
-    _afterAll_T_150 & (|io_dispatch_1_rd) & io_dispatch_1_rd == 5'h12;
-  wire       _afterFirst_T_94 =
-    _afterFirst_T_150 & (|io_dispatch_0_rd) & io_dispatch_0_rd == 5'h13;
-  wire       _afterAll_T_94 =
-    _afterAll_T_150 & (|io_dispatch_1_rd) & io_dispatch_1_rd == 5'h13;
-  wire       _afterFirst_T_99 =
-    _afterFirst_T_150 & (|io_dispatch_0_rd) & io_dispatch_0_rd == 5'h14;
-  wire       _afterAll_T_99 =
-    _afterAll_T_150 & (|io_dispatch_1_rd) & io_dispatch_1_rd == 5'h14;
-  wire       _afterFirst_T_104 =
-    _afterFirst_T_150 & (|io_dispatch_0_rd) & io_dispatch_0_rd == 5'h15;
-  wire       _afterAll_T_104 =
-    _afterAll_T_150 & (|io_dispatch_1_rd) & io_dispatch_1_rd == 5'h15;
-  wire       _afterFirst_T_109 =
-    _afterFirst_T_150 & (|io_dispatch_0_rd) & io_dispatch_0_rd == 5'h16;
-  wire       _afterAll_T_109 =
-    _afterAll_T_150 & (|io_dispatch_1_rd) & io_dispatch_1_rd == 5'h16;
-  wire       _afterFirst_T_114 =
-    _afterFirst_T_150 & (|io_dispatch_0_rd) & io_dispatch_0_rd == 5'h17;
-  wire       _afterAll_T_114 =
-    _afterAll_T_150 & (|io_dispatch_1_rd) & io_dispatch_1_rd == 5'h17;
-  wire       _afterFirst_T_119 =
-    _afterFirst_T_150 & (|io_dispatch_0_rd) & io_dispatch_0_rd == 5'h18;
-  wire       _afterAll_T_119 =
-    _afterAll_T_150 & (|io_dispatch_1_rd) & io_dispatch_1_rd == 5'h18;
-  wire       _afterFirst_T_124 =
-    _afterFirst_T_150 & (|io_dispatch_0_rd) & io_dispatch_0_rd == 5'h19;
-  wire       _afterAll_T_124 =
-    _afterAll_T_150 & (|io_dispatch_1_rd) & io_dispatch_1_rd == 5'h19;
-  wire       _afterFirst_T_129 =
-    _afterFirst_T_150 & (|io_dispatch_0_rd) & io_dispatch_0_rd == 5'h1A;
-  wire       _afterAll_T_129 =
-    _afterAll_T_150 & (|io_dispatch_1_rd) & io_dispatch_1_rd == 5'h1A;
-  wire       _afterFirst_T_134 =
-    _afterFirst_T_150 & (|io_dispatch_0_rd) & io_dispatch_0_rd == 5'h1B;
-  wire       _afterAll_T_134 =
-    _afterAll_T_150 & (|io_dispatch_1_rd) & io_dispatch_1_rd == 5'h1B;
-  wire       _afterFirst_T_139 =
-    _afterFirst_T_150 & (|io_dispatch_0_rd) & io_dispatch_0_rd == 5'h1C;
-  wire       _afterAll_T_139 =
-    _afterAll_T_150 & (|io_dispatch_1_rd) & io_dispatch_1_rd == 5'h1C;
-  wire       _afterFirst_T_144 =
-    _afterFirst_T_150 & (|io_dispatch_0_rd) & io_dispatch_0_rd == 5'h1D;
-  wire       _afterAll_T_144 =
-    _afterAll_T_150 & (|io_dispatch_1_rd) & io_dispatch_1_rd == 5'h1D;
-  wire       _afterFirst_T_149 =
-    _afterFirst_T_150 & (|io_dispatch_0_rd) & io_dispatch_0_rd == 5'h1E;
-  wire       _afterAll_T_149 =
-    _afterAll_T_150 & (|io_dispatch_1_rd) & io_dispatch_1_rd == 5'h1E;
-  wire       _afterFirst_T_154 =
-    _afterFirst_T_150 & (|io_dispatch_0_rd) & (&io_dispatch_0_rd);
-  wire       _afterAll_T_154 =
-    _afterAll_T_150 & (|io_dispatch_1_rd) & (&io_dispatch_1_rd);
+  wire       _afterLane_T_4 =
+    _afterLane_T_300 & (|io_dispatch_0_rd) & io_dispatch_0_rd == 5'h1;
+  wire       _afterLane_T_305 = io_dispatch_1_valid & io_dispatch_1_writes;
+  wire       _afterLane_T_9 =
+    _afterLane_T_305 & (|io_dispatch_1_rd) & io_dispatch_1_rd == 5'h1;
+  wire       _afterLane_T_14 =
+    _afterLane_T_300 & (|io_dispatch_0_rd) & io_dispatch_0_rd == 5'h2;
+  wire       _afterLane_T_19 =
+    _afterLane_T_305 & (|io_dispatch_1_rd) & io_dispatch_1_rd == 5'h2;
+  wire       _afterLane_T_24 =
+    _afterLane_T_300 & (|io_dispatch_0_rd) & io_dispatch_0_rd == 5'h3;
+  wire       _afterLane_T_29 =
+    _afterLane_T_305 & (|io_dispatch_1_rd) & io_dispatch_1_rd == 5'h3;
+  wire       _afterLane_T_34 =
+    _afterLane_T_300 & (|io_dispatch_0_rd) & io_dispatch_0_rd == 5'h4;
+  wire       _afterLane_T_39 =
+    _afterLane_T_305 & (|io_dispatch_1_rd) & io_dispatch_1_rd == 5'h4;
+  wire       _afterLane_T_44 =
+    _afterLane_T_300 & (|io_dispatch_0_rd) & io_dispatch_0_rd == 5'h5;
+  wire       _afterLane_T_49 =
+    _afterLane_T_305 & (|io_dispatch_1_rd) & io_dispatch_1_rd == 5'h5;
+  wire       _afterLane_T_54 =
+    _afterLane_T_300 & (|io_dispatch_0_rd) & io_dispatch_0_rd == 5'h6;
+  wire       _afterLane_T_59 =
+    _afterLane_T_305 & (|io_dispatch_1_rd) & io_dispatch_1_rd == 5'h6;
+  wire       _afterLane_T_64 =
+    _afterLane_T_300 & (|io_dispatch_0_rd) & io_dispatch_0_rd == 5'h7;
+  wire       _afterLane_T_69 =
+    _afterLane_T_305 & (|io_dispatch_1_rd) & io_dispatch_1_rd == 5'h7;
+  wire       _afterLane_T_74 =
+    _afterLane_T_300 & (|io_dispatch_0_rd) & io_dispatch_0_rd == 5'h8;
+  wire       _afterLane_T_79 =
+    _afterLane_T_305 & (|io_dispatch_1_rd) & io_dispatch_1_rd == 5'h8;
+  wire       _afterLane_T_84 =
+    _afterLane_T_300 & (|io_dispatch_0_rd) & io_dispatch_0_rd == 5'h9;
+  wire       _afterLane_T_89 =
+    _afterLane_T_305 & (|io_dispatch_1_rd) & io_dispatch_1_rd == 5'h9;
+  wire       _afterLane_T_94 =
+    _afterLane_T_300 & (|io_dispatch_0_rd) & io_dispatch_0_rd == 5'hA;
+  wire       _afterLane_T_99 =
+    _afterLane_T_305 & (|io_dispatch_1_rd) & io_dispatch_1_rd == 5'hA;
+  wire       _afterLane_T_104 =
+    _afterLane_T_300 & (|io_dispatch_0_rd) & io_dispatch_0_rd == 5'hB;
+  wire       _afterLane_T_109 =
+    _afterLane_T_305 & (|io_dispatch_1_rd) & io_dispatch_1_rd == 5'hB;
+  wire       _afterLane_T_114 =
+    _afterLane_T_300 & (|io_dispatch_0_rd) & io_dispatch_0_rd == 5'hC;
+  wire       _afterLane_T_119 =
+    _afterLane_T_305 & (|io_dispatch_1_rd) & io_dispatch_1_rd == 5'hC;
+  wire       _afterLane_T_124 =
+    _afterLane_T_300 & (|io_dispatch_0_rd) & io_dispatch_0_rd == 5'hD;
+  wire       _afterLane_T_129 =
+    _afterLane_T_305 & (|io_dispatch_1_rd) & io_dispatch_1_rd == 5'hD;
+  wire       _afterLane_T_134 =
+    _afterLane_T_300 & (|io_dispatch_0_rd) & io_dispatch_0_rd == 5'hE;
+  wire       _afterLane_T_139 =
+    _afterLane_T_305 & (|io_dispatch_1_rd) & io_dispatch_1_rd == 5'hE;
+  wire       _afterLane_T_144 =
+    _afterLane_T_300 & (|io_dispatch_0_rd) & io_dispatch_0_rd == 5'hF;
+  wire       _afterLane_T_149 =
+    _afterLane_T_305 & (|io_dispatch_1_rd) & io_dispatch_1_rd == 5'hF;
+  wire       _afterLane_T_154 =
+    _afterLane_T_300 & (|io_dispatch_0_rd) & io_dispatch_0_rd == 5'h10;
+  wire       _afterLane_T_159 =
+    _afterLane_T_305 & (|io_dispatch_1_rd) & io_dispatch_1_rd == 5'h10;
+  wire       _afterLane_T_164 =
+    _afterLane_T_300 & (|io_dispatch_0_rd) & io_dispatch_0_rd == 5'h11;
+  wire       _afterLane_T_169 =
+    _afterLane_T_305 & (|io_dispatch_1_rd) & io_dispatch_1_rd == 5'h11;
+  wire       _afterLane_T_174 =
+    _afterLane_T_300 & (|io_dispatch_0_rd) & io_dispatch_0_rd == 5'h12;
+  wire       _afterLane_T_179 =
+    _afterLane_T_305 & (|io_dispatch_1_rd) & io_dispatch_1_rd == 5'h12;
+  wire       _afterLane_T_184 =
+    _afterLane_T_300 & (|io_dispatch_0_rd) & io_dispatch_0_rd == 5'h13;
+  wire       _afterLane_T_189 =
+    _afterLane_T_305 & (|io_dispatch_1_rd) & io_dispatch_1_rd == 5'h13;
+  wire       _afterLane_T_194 =
+    _afterLane_T_300 & (|io_dispatch_0_rd) & io_dispatch_0_rd == 5'h14;
+  wire       _afterLane_T_199 =
+    _afterLane_T_305 & (|io_dispatch_1_rd) & io_dispatch_1_rd == 5'h14;
+  wire       _afterLane_T_204 =
+    _afterLane_T_300 & (|io_dispatch_0_rd) & io_dispatch_0_rd == 5'h15;
+  wire       _afterLane_T_209 =
+    _afterLane_T_305 & (|io_dispatch_1_rd) & io_dispatch_1_rd == 5'h15;
+  wire       _afterLane_T_214 =
+    _afterLane_T_300 & (|io_dispatch_0_rd) & io_dispatch_0_rd == 5'h16;
+  wire       _afterLane_T_219 =
+    _afterLane_T_305 & (|io_dispatch_1_rd) & io_dispatch_1_rd == 5'h16;
+  wire       _afterLane_T_224 =
+    _afterLane_T_300 & (|io_dispatch_0_rd) & io_dispatch_0_rd == 5'h17;
+  wire       _afterLane_T_229 =
+    _afterLane_T_305 & (|io_dispatch_1_rd) & io_dispatch_1_rd == 5'h17;
+  wire       _afterLane_T_234 =
+    _afterLane_T_300 & (|io_dispatch_0_rd) & io_dispatch_0_rd == 5'h18;
+  wire       _afterLane_T_239 =
+    _afterLane_T_305 & (|io_dispatch_1_rd) & io_dispatch_1_rd == 5'h18;
+  wire       _afterLane_T_244 =
+    _afterLane_T_300 & (|io_dispatch_0_rd) & io_dispatch_0_rd == 5'h19;
+  wire       _afterLane_T_249 =
+    _afterLane_T_305 & (|io_dispatch_1_rd) & io_dispatch_1_rd == 5'h19;
+  wire       _afterLane_T_254 =
+    _afterLane_T_300 & (|io_dispatch_0_rd) & io_dispatch_0_rd == 5'h1A;
+  wire       _afterLane_T_259 =
+    _afterLane_T_305 & (|io_dispatch_1_rd) & io_dispatch_1_rd == 5'h1A;
+  wire       _afterLane_T_264 =
+    _afterLane_T_300 & (|io_dispatch_0_rd) & io_dispatch_0_rd == 5'h1B;
+  wire       _afterLane_T_269 =
+    _afterLane_T_305 & (|io_dispatch_1_rd) & io_dispatch_1_rd == 5'h1B;
+  wire       _afterLane_T_274 =
+    _afterLane_T_300 & (|io_dispatch_0_rd) & io_dispatch_0_rd == 5'h1C;
+  wire       _afterLane_T_279 =
+    _afterLane_T_305 & (|io_dispatch_1_rd) & io_dispatch_1_rd == 5'h1C;
+  wire       _afterLane_T_284 =
+    _afterLane_T_300 & (|io_dispatch_0_rd) & io_dispatch_0_rd == 5'h1D;
+  wire       _afterLane_T_289 =
+    _afterLane_T_305 & (|io_dispatch_1_rd) & io_dispatch_1_rd == 5'h1D;
+  wire       _afterLane_T_294 =
+    _afterLane_T_300 & (|io_dispatch_0_rd) & io_dispatch_0_rd == 5'h1E;
+  wire       _afterLane_T_299 =
+    _afterLane_T_305 & (|io_dispatch_1_rd) & io_dispatch_1_rd == 5'h1E;
+  wire       _afterLane_T_304 =
+    _afterLane_T_300 & (|io_dispatch_0_rd) & (&io_dispatch_0_rd);
+  wire       _afterLane_T_309 =
+    _afterLane_T_305 & (|io_dispatch_1_rd) & (&io_dispatch_1_rd);
   always @(posedge clock) begin
     table_1_mapped <=
       ~clear
-      & (_afterAll_T_4 | _afterFirst_T_4
+      & (_afterLane_T_9 | _afterLane_T_4
          | ~(_cleaned_old_retiring_T_1656 & (|io_retire_0_rd) & io_retire_0_rd == 5'h1
              & io_retire_0_tag_index == table_1_tag_index
              & io_retire_0_tag_generation == table_1_tag_generation
@@ -1269,258 +1269,258 @@ module RAT(
              & io_retire_1_tag_index == table_1_tag_index
              & io_retire_1_tag_generation == table_1_tag_generation) & table_1_mapped);
     if (~clear) begin
-      if (_afterAll_T_4) begin
+      if (_afterLane_T_9) begin
         table_1_tag_index <= io_dispatch_1_tag_index;
         table_1_tag_generation <= io_dispatch_1_tag_generation;
       end
-      else if (_afterFirst_T_4) begin
+      else if (_afterLane_T_4) begin
         table_1_tag_index <= io_dispatch_0_tag_index;
         table_1_tag_generation <= io_dispatch_0_tag_generation;
       end
-      if (_afterAll_T_9) begin
+      if (_afterLane_T_19) begin
         table_2_tag_index <= io_dispatch_1_tag_index;
         table_2_tag_generation <= io_dispatch_1_tag_generation;
       end
-      else if (_afterFirst_T_9) begin
+      else if (_afterLane_T_14) begin
         table_2_tag_index <= io_dispatch_0_tag_index;
         table_2_tag_generation <= io_dispatch_0_tag_generation;
       end
-      if (_afterAll_T_14) begin
+      if (_afterLane_T_29) begin
         table_3_tag_index <= io_dispatch_1_tag_index;
         table_3_tag_generation <= io_dispatch_1_tag_generation;
       end
-      else if (_afterFirst_T_14) begin
+      else if (_afterLane_T_24) begin
         table_3_tag_index <= io_dispatch_0_tag_index;
         table_3_tag_generation <= io_dispatch_0_tag_generation;
       end
-      if (_afterAll_T_19) begin
+      if (_afterLane_T_39) begin
         table_4_tag_index <= io_dispatch_1_tag_index;
         table_4_tag_generation <= io_dispatch_1_tag_generation;
       end
-      else if (_afterFirst_T_19) begin
+      else if (_afterLane_T_34) begin
         table_4_tag_index <= io_dispatch_0_tag_index;
         table_4_tag_generation <= io_dispatch_0_tag_generation;
       end
-      if (_afterAll_T_24) begin
+      if (_afterLane_T_49) begin
         table_5_tag_index <= io_dispatch_1_tag_index;
         table_5_tag_generation <= io_dispatch_1_tag_generation;
       end
-      else if (_afterFirst_T_24) begin
+      else if (_afterLane_T_44) begin
         table_5_tag_index <= io_dispatch_0_tag_index;
         table_5_tag_generation <= io_dispatch_0_tag_generation;
       end
-      if (_afterAll_T_29) begin
+      if (_afterLane_T_59) begin
         table_6_tag_index <= io_dispatch_1_tag_index;
         table_6_tag_generation <= io_dispatch_1_tag_generation;
       end
-      else if (_afterFirst_T_29) begin
+      else if (_afterLane_T_54) begin
         table_6_tag_index <= io_dispatch_0_tag_index;
         table_6_tag_generation <= io_dispatch_0_tag_generation;
       end
-      if (_afterAll_T_34) begin
+      if (_afterLane_T_69) begin
         table_7_tag_index <= io_dispatch_1_tag_index;
         table_7_tag_generation <= io_dispatch_1_tag_generation;
       end
-      else if (_afterFirst_T_34) begin
+      else if (_afterLane_T_64) begin
         table_7_tag_index <= io_dispatch_0_tag_index;
         table_7_tag_generation <= io_dispatch_0_tag_generation;
       end
-      if (_afterAll_T_39) begin
+      if (_afterLane_T_79) begin
         table_8_tag_index <= io_dispatch_1_tag_index;
         table_8_tag_generation <= io_dispatch_1_tag_generation;
       end
-      else if (_afterFirst_T_39) begin
+      else if (_afterLane_T_74) begin
         table_8_tag_index <= io_dispatch_0_tag_index;
         table_8_tag_generation <= io_dispatch_0_tag_generation;
       end
-      if (_afterAll_T_44) begin
+      if (_afterLane_T_89) begin
         table_9_tag_index <= io_dispatch_1_tag_index;
         table_9_tag_generation <= io_dispatch_1_tag_generation;
       end
-      else if (_afterFirst_T_44) begin
+      else if (_afterLane_T_84) begin
         table_9_tag_index <= io_dispatch_0_tag_index;
         table_9_tag_generation <= io_dispatch_0_tag_generation;
       end
-      if (_afterAll_T_49) begin
+      if (_afterLane_T_99) begin
         table_10_tag_index <= io_dispatch_1_tag_index;
         table_10_tag_generation <= io_dispatch_1_tag_generation;
       end
-      else if (_afterFirst_T_49) begin
+      else if (_afterLane_T_94) begin
         table_10_tag_index <= io_dispatch_0_tag_index;
         table_10_tag_generation <= io_dispatch_0_tag_generation;
       end
-      if (_afterAll_T_54) begin
+      if (_afterLane_T_109) begin
         table_11_tag_index <= io_dispatch_1_tag_index;
         table_11_tag_generation <= io_dispatch_1_tag_generation;
       end
-      else if (_afterFirst_T_54) begin
+      else if (_afterLane_T_104) begin
         table_11_tag_index <= io_dispatch_0_tag_index;
         table_11_tag_generation <= io_dispatch_0_tag_generation;
       end
-      if (_afterAll_T_59) begin
+      if (_afterLane_T_119) begin
         table_12_tag_index <= io_dispatch_1_tag_index;
         table_12_tag_generation <= io_dispatch_1_tag_generation;
       end
-      else if (_afterFirst_T_59) begin
+      else if (_afterLane_T_114) begin
         table_12_tag_index <= io_dispatch_0_tag_index;
         table_12_tag_generation <= io_dispatch_0_tag_generation;
       end
-      if (_afterAll_T_64) begin
+      if (_afterLane_T_129) begin
         table_13_tag_index <= io_dispatch_1_tag_index;
         table_13_tag_generation <= io_dispatch_1_tag_generation;
       end
-      else if (_afterFirst_T_64) begin
+      else if (_afterLane_T_124) begin
         table_13_tag_index <= io_dispatch_0_tag_index;
         table_13_tag_generation <= io_dispatch_0_tag_generation;
       end
-      if (_afterAll_T_69) begin
+      if (_afterLane_T_139) begin
         table_14_tag_index <= io_dispatch_1_tag_index;
         table_14_tag_generation <= io_dispatch_1_tag_generation;
       end
-      else if (_afterFirst_T_69) begin
+      else if (_afterLane_T_134) begin
         table_14_tag_index <= io_dispatch_0_tag_index;
         table_14_tag_generation <= io_dispatch_0_tag_generation;
       end
-      if (_afterAll_T_74) begin
+      if (_afterLane_T_149) begin
         table_15_tag_index <= io_dispatch_1_tag_index;
         table_15_tag_generation <= io_dispatch_1_tag_generation;
       end
-      else if (_afterFirst_T_74) begin
+      else if (_afterLane_T_144) begin
         table_15_tag_index <= io_dispatch_0_tag_index;
         table_15_tag_generation <= io_dispatch_0_tag_generation;
       end
-      if (_afterAll_T_79) begin
+      if (_afterLane_T_159) begin
         table_16_tag_index <= io_dispatch_1_tag_index;
         table_16_tag_generation <= io_dispatch_1_tag_generation;
       end
-      else if (_afterFirst_T_79) begin
+      else if (_afterLane_T_154) begin
         table_16_tag_index <= io_dispatch_0_tag_index;
         table_16_tag_generation <= io_dispatch_0_tag_generation;
       end
-      if (_afterAll_T_84) begin
+      if (_afterLane_T_169) begin
         table_17_tag_index <= io_dispatch_1_tag_index;
         table_17_tag_generation <= io_dispatch_1_tag_generation;
       end
-      else if (_afterFirst_T_84) begin
+      else if (_afterLane_T_164) begin
         table_17_tag_index <= io_dispatch_0_tag_index;
         table_17_tag_generation <= io_dispatch_0_tag_generation;
       end
-      if (_afterAll_T_89) begin
+      if (_afterLane_T_179) begin
         table_18_tag_index <= io_dispatch_1_tag_index;
         table_18_tag_generation <= io_dispatch_1_tag_generation;
       end
-      else if (_afterFirst_T_89) begin
+      else if (_afterLane_T_174) begin
         table_18_tag_index <= io_dispatch_0_tag_index;
         table_18_tag_generation <= io_dispatch_0_tag_generation;
       end
-      if (_afterAll_T_94) begin
+      if (_afterLane_T_189) begin
         table_19_tag_index <= io_dispatch_1_tag_index;
         table_19_tag_generation <= io_dispatch_1_tag_generation;
       end
-      else if (_afterFirst_T_94) begin
+      else if (_afterLane_T_184) begin
         table_19_tag_index <= io_dispatch_0_tag_index;
         table_19_tag_generation <= io_dispatch_0_tag_generation;
       end
-      if (_afterAll_T_99) begin
+      if (_afterLane_T_199) begin
         table_20_tag_index <= io_dispatch_1_tag_index;
         table_20_tag_generation <= io_dispatch_1_tag_generation;
       end
-      else if (_afterFirst_T_99) begin
+      else if (_afterLane_T_194) begin
         table_20_tag_index <= io_dispatch_0_tag_index;
         table_20_tag_generation <= io_dispatch_0_tag_generation;
       end
-      if (_afterAll_T_104) begin
+      if (_afterLane_T_209) begin
         table_21_tag_index <= io_dispatch_1_tag_index;
         table_21_tag_generation <= io_dispatch_1_tag_generation;
       end
-      else if (_afterFirst_T_104) begin
+      else if (_afterLane_T_204) begin
         table_21_tag_index <= io_dispatch_0_tag_index;
         table_21_tag_generation <= io_dispatch_0_tag_generation;
       end
-      if (_afterAll_T_109) begin
+      if (_afterLane_T_219) begin
         table_22_tag_index <= io_dispatch_1_tag_index;
         table_22_tag_generation <= io_dispatch_1_tag_generation;
       end
-      else if (_afterFirst_T_109) begin
+      else if (_afterLane_T_214) begin
         table_22_tag_index <= io_dispatch_0_tag_index;
         table_22_tag_generation <= io_dispatch_0_tag_generation;
       end
-      if (_afterAll_T_114) begin
+      if (_afterLane_T_229) begin
         table_23_tag_index <= io_dispatch_1_tag_index;
         table_23_tag_generation <= io_dispatch_1_tag_generation;
       end
-      else if (_afterFirst_T_114) begin
+      else if (_afterLane_T_224) begin
         table_23_tag_index <= io_dispatch_0_tag_index;
         table_23_tag_generation <= io_dispatch_0_tag_generation;
       end
-      if (_afterAll_T_119) begin
+      if (_afterLane_T_239) begin
         table_24_tag_index <= io_dispatch_1_tag_index;
         table_24_tag_generation <= io_dispatch_1_tag_generation;
       end
-      else if (_afterFirst_T_119) begin
+      else if (_afterLane_T_234) begin
         table_24_tag_index <= io_dispatch_0_tag_index;
         table_24_tag_generation <= io_dispatch_0_tag_generation;
       end
-      if (_afterAll_T_124) begin
+      if (_afterLane_T_249) begin
         table_25_tag_index <= io_dispatch_1_tag_index;
         table_25_tag_generation <= io_dispatch_1_tag_generation;
       end
-      else if (_afterFirst_T_124) begin
+      else if (_afterLane_T_244) begin
         table_25_tag_index <= io_dispatch_0_tag_index;
         table_25_tag_generation <= io_dispatch_0_tag_generation;
       end
-      if (_afterAll_T_129) begin
+      if (_afterLane_T_259) begin
         table_26_tag_index <= io_dispatch_1_tag_index;
         table_26_tag_generation <= io_dispatch_1_tag_generation;
       end
-      else if (_afterFirst_T_129) begin
+      else if (_afterLane_T_254) begin
         table_26_tag_index <= io_dispatch_0_tag_index;
         table_26_tag_generation <= io_dispatch_0_tag_generation;
       end
-      if (_afterAll_T_134) begin
+      if (_afterLane_T_269) begin
         table_27_tag_index <= io_dispatch_1_tag_index;
         table_27_tag_generation <= io_dispatch_1_tag_generation;
       end
-      else if (_afterFirst_T_134) begin
+      else if (_afterLane_T_264) begin
         table_27_tag_index <= io_dispatch_0_tag_index;
         table_27_tag_generation <= io_dispatch_0_tag_generation;
       end
-      if (_afterAll_T_139) begin
+      if (_afterLane_T_279) begin
         table_28_tag_index <= io_dispatch_1_tag_index;
         table_28_tag_generation <= io_dispatch_1_tag_generation;
       end
-      else if (_afterFirst_T_139) begin
+      else if (_afterLane_T_274) begin
         table_28_tag_index <= io_dispatch_0_tag_index;
         table_28_tag_generation <= io_dispatch_0_tag_generation;
       end
-      if (_afterAll_T_144) begin
+      if (_afterLane_T_289) begin
         table_29_tag_index <= io_dispatch_1_tag_index;
         table_29_tag_generation <= io_dispatch_1_tag_generation;
       end
-      else if (_afterFirst_T_144) begin
+      else if (_afterLane_T_284) begin
         table_29_tag_index <= io_dispatch_0_tag_index;
         table_29_tag_generation <= io_dispatch_0_tag_generation;
       end
-      if (_afterAll_T_149) begin
+      if (_afterLane_T_299) begin
         table_30_tag_index <= io_dispatch_1_tag_index;
         table_30_tag_generation <= io_dispatch_1_tag_generation;
       end
-      else if (_afterFirst_T_149) begin
+      else if (_afterLane_T_294) begin
         table_30_tag_index <= io_dispatch_0_tag_index;
         table_30_tag_generation <= io_dispatch_0_tag_generation;
       end
-      if (_afterAll_T_154) begin
+      if (_afterLane_T_309) begin
         table_31_tag_index <= io_dispatch_1_tag_index;
         table_31_tag_generation <= io_dispatch_1_tag_generation;
       end
-      else if (_afterFirst_T_154) begin
+      else if (_afterLane_T_304) begin
         table_31_tag_index <= io_dispatch_0_tag_index;
         table_31_tag_generation <= io_dispatch_0_tag_generation;
       end
     end
     table_2_mapped <=
       ~clear
-      & (_afterAll_T_9 | _afterFirst_T_9
+      & (_afterLane_T_19 | _afterLane_T_14
          | ~(_cleaned_old_retiring_T_1656 & (|io_retire_0_rd) & io_retire_0_rd == 5'h2
              & io_retire_0_tag_index == table_2_tag_index
              & io_retire_0_tag_generation == table_2_tag_generation
@@ -1529,7 +1529,7 @@ module RAT(
              & io_retire_1_tag_generation == table_2_tag_generation) & table_2_mapped);
     table_3_mapped <=
       ~clear
-      & (_afterAll_T_14 | _afterFirst_T_14
+      & (_afterLane_T_29 | _afterLane_T_24
          | ~(_cleaned_old_retiring_T_1656 & (|io_retire_0_rd) & io_retire_0_rd == 5'h3
              & io_retire_0_tag_index == table_3_tag_index
              & io_retire_0_tag_generation == table_3_tag_generation
@@ -1538,7 +1538,7 @@ module RAT(
              & io_retire_1_tag_generation == table_3_tag_generation) & table_3_mapped);
     table_4_mapped <=
       ~clear
-      & (_afterAll_T_19 | _afterFirst_T_19
+      & (_afterLane_T_39 | _afterLane_T_34
          | ~(_cleaned_old_retiring_T_1656 & (|io_retire_0_rd) & io_retire_0_rd == 5'h4
              & io_retire_0_tag_index == table_4_tag_index
              & io_retire_0_tag_generation == table_4_tag_generation
@@ -1547,7 +1547,7 @@ module RAT(
              & io_retire_1_tag_generation == table_4_tag_generation) & table_4_mapped);
     table_5_mapped <=
       ~clear
-      & (_afterAll_T_24 | _afterFirst_T_24
+      & (_afterLane_T_49 | _afterLane_T_44
          | ~(_cleaned_old_retiring_T_1656 & (|io_retire_0_rd) & io_retire_0_rd == 5'h5
              & io_retire_0_tag_index == table_5_tag_index
              & io_retire_0_tag_generation == table_5_tag_generation
@@ -1556,7 +1556,7 @@ module RAT(
              & io_retire_1_tag_generation == table_5_tag_generation) & table_5_mapped);
     table_6_mapped <=
       ~clear
-      & (_afterAll_T_29 | _afterFirst_T_29
+      & (_afterLane_T_59 | _afterLane_T_54
          | ~(_cleaned_old_retiring_T_1656 & (|io_retire_0_rd) & io_retire_0_rd == 5'h6
              & io_retire_0_tag_index == table_6_tag_index
              & io_retire_0_tag_generation == table_6_tag_generation
@@ -1565,7 +1565,7 @@ module RAT(
              & io_retire_1_tag_generation == table_6_tag_generation) & table_6_mapped);
     table_7_mapped <=
       ~clear
-      & (_afterAll_T_34 | _afterFirst_T_34
+      & (_afterLane_T_69 | _afterLane_T_64
          | ~(_cleaned_old_retiring_T_1656 & (|io_retire_0_rd) & io_retire_0_rd == 5'h7
              & io_retire_0_tag_index == table_7_tag_index
              & io_retire_0_tag_generation == table_7_tag_generation
@@ -1574,7 +1574,7 @@ module RAT(
              & io_retire_1_tag_generation == table_7_tag_generation) & table_7_mapped);
     table_8_mapped <=
       ~clear
-      & (_afterAll_T_39 | _afterFirst_T_39
+      & (_afterLane_T_79 | _afterLane_T_74
          | ~(_cleaned_old_retiring_T_1656 & (|io_retire_0_rd) & io_retire_0_rd == 5'h8
              & io_retire_0_tag_index == table_8_tag_index
              & io_retire_0_tag_generation == table_8_tag_generation
@@ -1583,7 +1583,7 @@ module RAT(
              & io_retire_1_tag_generation == table_8_tag_generation) & table_8_mapped);
     table_9_mapped <=
       ~clear
-      & (_afterAll_T_44 | _afterFirst_T_44
+      & (_afterLane_T_89 | _afterLane_T_84
          | ~(_cleaned_old_retiring_T_1656 & (|io_retire_0_rd) & io_retire_0_rd == 5'h9
              & io_retire_0_tag_index == table_9_tag_index
              & io_retire_0_tag_generation == table_9_tag_generation
@@ -1592,7 +1592,7 @@ module RAT(
              & io_retire_1_tag_generation == table_9_tag_generation) & table_9_mapped);
     table_10_mapped <=
       ~clear
-      & (_afterAll_T_49 | _afterFirst_T_49
+      & (_afterLane_T_99 | _afterLane_T_94
          | ~(_cleaned_old_retiring_T_1656 & (|io_retire_0_rd) & io_retire_0_rd == 5'hA
              & io_retire_0_tag_index == table_10_tag_index
              & io_retire_0_tag_generation == table_10_tag_generation
@@ -1601,7 +1601,7 @@ module RAT(
              & io_retire_1_tag_generation == table_10_tag_generation) & table_10_mapped);
     table_11_mapped <=
       ~clear
-      & (_afterAll_T_54 | _afterFirst_T_54
+      & (_afterLane_T_109 | _afterLane_T_104
          | ~(_cleaned_old_retiring_T_1656 & (|io_retire_0_rd) & io_retire_0_rd == 5'hB
              & io_retire_0_tag_index == table_11_tag_index
              & io_retire_0_tag_generation == table_11_tag_generation
@@ -1610,7 +1610,7 @@ module RAT(
              & io_retire_1_tag_generation == table_11_tag_generation) & table_11_mapped);
     table_12_mapped <=
       ~clear
-      & (_afterAll_T_59 | _afterFirst_T_59
+      & (_afterLane_T_119 | _afterLane_T_114
          | ~(_cleaned_old_retiring_T_1656 & (|io_retire_0_rd) & io_retire_0_rd == 5'hC
              & io_retire_0_tag_index == table_12_tag_index
              & io_retire_0_tag_generation == table_12_tag_generation
@@ -1619,7 +1619,7 @@ module RAT(
              & io_retire_1_tag_generation == table_12_tag_generation) & table_12_mapped);
     table_13_mapped <=
       ~clear
-      & (_afterAll_T_64 | _afterFirst_T_64
+      & (_afterLane_T_129 | _afterLane_T_124
          | ~(_cleaned_old_retiring_T_1656 & (|io_retire_0_rd) & io_retire_0_rd == 5'hD
              & io_retire_0_tag_index == table_13_tag_index
              & io_retire_0_tag_generation == table_13_tag_generation
@@ -1628,7 +1628,7 @@ module RAT(
              & io_retire_1_tag_generation == table_13_tag_generation) & table_13_mapped);
     table_14_mapped <=
       ~clear
-      & (_afterAll_T_69 | _afterFirst_T_69
+      & (_afterLane_T_139 | _afterLane_T_134
          | ~(_cleaned_old_retiring_T_1656 & (|io_retire_0_rd) & io_retire_0_rd == 5'hE
              & io_retire_0_tag_index == table_14_tag_index
              & io_retire_0_tag_generation == table_14_tag_generation
@@ -1637,7 +1637,7 @@ module RAT(
              & io_retire_1_tag_generation == table_14_tag_generation) & table_14_mapped);
     table_15_mapped <=
       ~clear
-      & (_afterAll_T_74 | _afterFirst_T_74
+      & (_afterLane_T_149 | _afterLane_T_144
          | ~(_cleaned_old_retiring_T_1656 & (|io_retire_0_rd) & io_retire_0_rd == 5'hF
              & io_retire_0_tag_index == table_15_tag_index
              & io_retire_0_tag_generation == table_15_tag_generation
@@ -1646,7 +1646,7 @@ module RAT(
              & io_retire_1_tag_generation == table_15_tag_generation) & table_15_mapped);
     table_16_mapped <=
       ~clear
-      & (_afterAll_T_79 | _afterFirst_T_79
+      & (_afterLane_T_159 | _afterLane_T_154
          | ~(_cleaned_old_retiring_T_1656 & (|io_retire_0_rd) & io_retire_0_rd == 5'h10
              & io_retire_0_tag_index == table_16_tag_index
              & io_retire_0_tag_generation == table_16_tag_generation
@@ -1655,7 +1655,7 @@ module RAT(
              & io_retire_1_tag_generation == table_16_tag_generation) & table_16_mapped);
     table_17_mapped <=
       ~clear
-      & (_afterAll_T_84 | _afterFirst_T_84
+      & (_afterLane_T_169 | _afterLane_T_164
          | ~(_cleaned_old_retiring_T_1656 & (|io_retire_0_rd) & io_retire_0_rd == 5'h11
              & io_retire_0_tag_index == table_17_tag_index
              & io_retire_0_tag_generation == table_17_tag_generation
@@ -1664,7 +1664,7 @@ module RAT(
              & io_retire_1_tag_generation == table_17_tag_generation) & table_17_mapped);
     table_18_mapped <=
       ~clear
-      & (_afterAll_T_89 | _afterFirst_T_89
+      & (_afterLane_T_179 | _afterLane_T_174
          | ~(_cleaned_old_retiring_T_1656 & (|io_retire_0_rd) & io_retire_0_rd == 5'h12
              & io_retire_0_tag_index == table_18_tag_index
              & io_retire_0_tag_generation == table_18_tag_generation
@@ -1673,7 +1673,7 @@ module RAT(
              & io_retire_1_tag_generation == table_18_tag_generation) & table_18_mapped);
     table_19_mapped <=
       ~clear
-      & (_afterAll_T_94 | _afterFirst_T_94
+      & (_afterLane_T_189 | _afterLane_T_184
          | ~(_cleaned_old_retiring_T_1656 & (|io_retire_0_rd) & io_retire_0_rd == 5'h13
              & io_retire_0_tag_index == table_19_tag_index
              & io_retire_0_tag_generation == table_19_tag_generation
@@ -1682,7 +1682,7 @@ module RAT(
              & io_retire_1_tag_generation == table_19_tag_generation) & table_19_mapped);
     table_20_mapped <=
       ~clear
-      & (_afterAll_T_99 | _afterFirst_T_99
+      & (_afterLane_T_199 | _afterLane_T_194
          | ~(_cleaned_old_retiring_T_1656 & (|io_retire_0_rd) & io_retire_0_rd == 5'h14
              & io_retire_0_tag_index == table_20_tag_index
              & io_retire_0_tag_generation == table_20_tag_generation
@@ -1691,7 +1691,7 @@ module RAT(
              & io_retire_1_tag_generation == table_20_tag_generation) & table_20_mapped);
     table_21_mapped <=
       ~clear
-      & (_afterAll_T_104 | _afterFirst_T_104
+      & (_afterLane_T_209 | _afterLane_T_204
          | ~(_cleaned_old_retiring_T_1656 & (|io_retire_0_rd) & io_retire_0_rd == 5'h15
              & io_retire_0_tag_index == table_21_tag_index
              & io_retire_0_tag_generation == table_21_tag_generation
@@ -1700,7 +1700,7 @@ module RAT(
              & io_retire_1_tag_generation == table_21_tag_generation) & table_21_mapped);
     table_22_mapped <=
       ~clear
-      & (_afterAll_T_109 | _afterFirst_T_109
+      & (_afterLane_T_219 | _afterLane_T_214
          | ~(_cleaned_old_retiring_T_1656 & (|io_retire_0_rd) & io_retire_0_rd == 5'h16
              & io_retire_0_tag_index == table_22_tag_index
              & io_retire_0_tag_generation == table_22_tag_generation
@@ -1709,7 +1709,7 @@ module RAT(
              & io_retire_1_tag_generation == table_22_tag_generation) & table_22_mapped);
     table_23_mapped <=
       ~clear
-      & (_afterAll_T_114 | _afterFirst_T_114
+      & (_afterLane_T_229 | _afterLane_T_224
          | ~(_cleaned_old_retiring_T_1656 & (|io_retire_0_rd) & io_retire_0_rd == 5'h17
              & io_retire_0_tag_index == table_23_tag_index
              & io_retire_0_tag_generation == table_23_tag_generation
@@ -1718,7 +1718,7 @@ module RAT(
              & io_retire_1_tag_generation == table_23_tag_generation) & table_23_mapped);
     table_24_mapped <=
       ~clear
-      & (_afterAll_T_119 | _afterFirst_T_119
+      & (_afterLane_T_239 | _afterLane_T_234
          | ~(_cleaned_old_retiring_T_1656 & (|io_retire_0_rd) & io_retire_0_rd == 5'h18
              & io_retire_0_tag_index == table_24_tag_index
              & io_retire_0_tag_generation == table_24_tag_generation
@@ -1727,7 +1727,7 @@ module RAT(
              & io_retire_1_tag_generation == table_24_tag_generation) & table_24_mapped);
     table_25_mapped <=
       ~clear
-      & (_afterAll_T_124 | _afterFirst_T_124
+      & (_afterLane_T_249 | _afterLane_T_244
          | ~(_cleaned_old_retiring_T_1656 & (|io_retire_0_rd) & io_retire_0_rd == 5'h19
              & io_retire_0_tag_index == table_25_tag_index
              & io_retire_0_tag_generation == table_25_tag_generation
@@ -1736,7 +1736,7 @@ module RAT(
              & io_retire_1_tag_generation == table_25_tag_generation) & table_25_mapped);
     table_26_mapped <=
       ~clear
-      & (_afterAll_T_129 | _afterFirst_T_129
+      & (_afterLane_T_259 | _afterLane_T_254
          | ~(_cleaned_old_retiring_T_1656 & (|io_retire_0_rd) & io_retire_0_rd == 5'h1A
              & io_retire_0_tag_index == table_26_tag_index
              & io_retire_0_tag_generation == table_26_tag_generation
@@ -1745,7 +1745,7 @@ module RAT(
              & io_retire_1_tag_generation == table_26_tag_generation) & table_26_mapped);
     table_27_mapped <=
       ~clear
-      & (_afterAll_T_134 | _afterFirst_T_134
+      & (_afterLane_T_269 | _afterLane_T_264
          | ~(_cleaned_old_retiring_T_1656 & (|io_retire_0_rd) & io_retire_0_rd == 5'h1B
              & io_retire_0_tag_index == table_27_tag_index
              & io_retire_0_tag_generation == table_27_tag_generation
@@ -1754,7 +1754,7 @@ module RAT(
              & io_retire_1_tag_generation == table_27_tag_generation) & table_27_mapped);
     table_28_mapped <=
       ~clear
-      & (_afterAll_T_139 | _afterFirst_T_139
+      & (_afterLane_T_279 | _afterLane_T_274
          | ~(_cleaned_old_retiring_T_1656 & (|io_retire_0_rd) & io_retire_0_rd == 5'h1C
              & io_retire_0_tag_index == table_28_tag_index
              & io_retire_0_tag_generation == table_28_tag_generation
@@ -1763,7 +1763,7 @@ module RAT(
              & io_retire_1_tag_generation == table_28_tag_generation) & table_28_mapped);
     table_29_mapped <=
       ~clear
-      & (_afterAll_T_144 | _afterFirst_T_144
+      & (_afterLane_T_289 | _afterLane_T_284
          | ~(_cleaned_old_retiring_T_1656 & (|io_retire_0_rd) & io_retire_0_rd == 5'h1D
              & io_retire_0_tag_index == table_29_tag_index
              & io_retire_0_tag_generation == table_29_tag_generation
@@ -1772,7 +1772,7 @@ module RAT(
              & io_retire_1_tag_generation == table_29_tag_generation) & table_29_mapped);
     table_30_mapped <=
       ~clear
-      & (_afterAll_T_149 | _afterFirst_T_149
+      & (_afterLane_T_299 | _afterLane_T_294
          | ~(_cleaned_old_retiring_T_1656 & (|io_retire_0_rd) & io_retire_0_rd == 5'h1E
              & io_retire_0_tag_index == table_30_tag_index
              & io_retire_0_tag_generation == table_30_tag_generation
@@ -1781,7 +1781,7 @@ module RAT(
              & io_retire_1_tag_generation == table_30_tag_generation) & table_30_mapped);
     table_31_mapped <=
       ~clear
-      & (_afterAll_T_154 | _afterFirst_T_154
+      & (_afterLane_T_309 | _afterLane_T_304
          | ~(_cleaned_old_retiring_T_1656 & (|io_retire_0_rd) & (&io_retire_0_rd)
              & io_retire_0_tag_index == table_31_tag_index
              & io_retire_0_tag_generation == table_31_tag_generation
@@ -4106,6 +4106,7 @@ module ReorderBuffer(
   reg  [1:0]  generation_30;
   reg  [1:0]  generation_31;
   reg         authorized;
+  wire        headValid = ~reset & (|count);
   reg         casez_tmp;
   always_comb begin
     casez (head)
@@ -4175,7 +4176,9 @@ module ReorderBuffer(
         casez_tmp = allocation_31_isStore;
     endcase
   end // always_comb
-  wire        headStore = ~reset & (|count) & casez_tmp;
+  wire        headStore = headValid & casez_tmp;
+  wire [5:0]  next_sum = {1'h0, head} + 6'h1;
+  wire [4:0]  _next_T_3 = next_sum[5] ? head + 5'h1 : next_sum[4:0];
   reg         casez_tmp_0;
   always_comb begin
     casez (head)
@@ -4245,8 +4248,6 @@ module ReorderBuffer(
         casez_tmp_0 = done_31;
     endcase
   end // always_comb
-  wire [5:0]  next_sum = {1'h0, head} + 6'h1;
-  wire [4:0]  _next_T_3 = next_sum[5] ? head + 5'h1 : next_sum[4:0];
   reg         casez_tmp_1;
   always_comb begin
     casez (head)
@@ -4386,7 +4387,7 @@ module ReorderBuffer(
     endcase
   end // always_comb
   wire        secondStore =
-    ~reset & (|count) & casez_tmp_0 & io_retire_0_ready & ~headStore & ~casez_tmp_1
+    headValid & casez_tmp_0 & io_retire_0_ready & ~headStore & ~casez_tmp_1
     & (|(count[5:1])) & casez_tmp_2 & io_retire_1_ready & io_postable;
   wire [4:0]  storeIndex = secondStore ? _next_T_3 : head;
   wire        io_storeAuthorize_valid_0 = (headStore | secondStore) & ~authorized;
@@ -4462,8 +4463,9 @@ module ReorderBuffer(
   wire        _postedNow_T = io_storeAuthorize_ready & io_storeAuthorize_valid_0;
   wire        postedNow = _postedNow_T & io_postable;
   wire        _retired_T = io_retire_0_ready & io_retire_0_valid_0;
+  wire        _retiredDone_T = ~reset & (|count);
   assign io_retire_0_valid_0 =
-    ~reset & (|count) & (casez_tmp_0 | postedNow & storeIndex == head)
+    _retiredDone_T & (casez_tmp_0 | postedNow & storeIndex == head)
     & (~casez_tmp_1 | ~reset);
   reg  [31:0] casez_tmp_4;
   always_comb begin
@@ -5017,7 +5019,7 @@ module ReorderBuffer(
         casez_tmp_11 = result_31_taken;
     endcase
   end // always_comb
-  wire        retiredDone = ~reset & (|count) & casez_tmp_0 & io_retire_0_ready;
+  wire        retiredDone = _retiredDone_T & casez_tmp_0 & io_retire_0_ready;
   wire        _GEN = retiredDone & casez_tmp_1;
   wire        _GEN_0 = retiredDone & ~casez_tmp_1;
   wire [4:0]  _slot_T_7 = next_sum[5] ? head + 5'h1 : next_sum[4:0];
@@ -8714,7 +8716,7 @@ module ReorderBuffer(
     always @(posedge clock) begin
       if (~reset & count > 6'h20) begin
         if (`ASSERT_VERBOSE_COND_)
-          $error("Assertion failed at ReorderBuffer.scala:177\n");
+          $error("Assertion failed at ReorderBuffer.scala:186\n");
         if (`STOP_COND_)
           $fatal;
       end
@@ -12209,6 +12211,11 @@ module MulDiv(
   reg  [4:0]  tag_index;
   reg  [1:0]  tag_generation;
   reg  [2:0]  fn;
+  wire        cancel = reset | io_kill;
+  wire        _io_rsp_bits_data_T = state == 3'h2;
+  wire        _finished_T_1 = state == 3'h4;
+  wire        finished = _io_rsp_bits_data_T | _finished_T_1;
+  wire        io_req_ready_0 = state == 3'h0 & ~cancel;
   reg  [31:0] low;
   reg  [31:0] high;
   reg  [31:0] cross0;
@@ -12225,27 +12232,24 @@ module MulDiv(
   reg  [31:0] dividendKey;
   reg  [31:0] divisorKey;
   reg         unsignedKey;
-  wire        cancel = reset | io_kill;
-  wire        _io_rsp_bits_data_T = state == 3'h2;
-  wire        _finished_T_1 = state == 3'h4;
-  wire        finished = _io_rsp_bits_data_T | _finished_T_1;
-  wire        io_req_ready_0 = state == 3'h0 & ~cancel;
   wire [31:0] _GEN = {16'h0, io_req_bits_a[15:0]};
   wire [31:0] _GEN_0 = {16'h0, io_req_bits_b[15:0]};
   wire [31:0] _GEN_1 = {16'h0, io_req_bits_a[31:16]};
   wire [31:0] _GEN_2 = {16'h0, io_req_bits_b[31:16]};
-  wire        _correction_T_7 = io_req_bits_fn == 3'h1;
+  wire        signedB = io_req_bits_fn == 3'h1;
   wire        ge = {rem, quotient[31]} >= {1'h0, divisor};
   wire [31:0] _GEN_3 = {rem[30:0], quotient[31]};
+  wire        _GEN_4 = io_req_ready_0 & io_req_valid;
+  wire        _GEN_5 = _GEN_4 & ~(io_req_bits_fn[2]);
+  wire        _GEN_6 = state == 3'h1;
   wire        reuse =
     cached & dividendKey == io_req_bits_a & divisorKey == io_req_bits_b
     & unsignedKey == io_req_bits_fn[0];
-  wire        _GEN_4 = io_req_ready_0 & io_req_valid;
-  wire        _GEN_5 = ~_GEN_4 | ~(io_req_bits_fn[2]) | reuse;
-  wire        an = ~(io_req_bits_fn[0]) & io_req_bits_a[31];
-  wire        _GEN_6 = state == 3'h1;
-  wire        _GEN_7 = state == 3'h3;
-  wire        bn = ~(io_req_bits_fn[0]) & io_req_bits_b[31];
+  wire        _GEN_7 = _GEN_4 & io_req_bits_fn[2];
+  wire        _GEN_8 = ~_GEN_7 | reuse;
+  wire        negativeA = ~(io_req_bits_fn[0]) & io_req_bits_a[31];
+  wire        _GEN_9 = state == 3'h3;
+  wire        negativeB = ~(io_req_bits_fn[0]) & io_req_bits_b[31];
   always @(posedge clock) begin
     if (reset) begin
       state <= 3'h0;
@@ -12254,49 +12258,50 @@ module MulDiv(
     else begin
       if (finished | io_kill)
         state <= 3'h0;
-      else if (_GEN_7 & (&count))
+      else if (_GEN_9 & (&count))
         state <= 3'h4;
+      else if (_GEN_7)
+        state <= reuse ? 3'h4 : 3'h3;
       else if (_GEN_6)
         state <= 3'h2;
-      else if (_GEN_4)
-        state <= io_req_bits_fn[2] ? (reuse ? 3'h4 : 3'h3) : 3'h1;
-      cached <= _GEN_5 & (_finished_T_1 & ~cancel | cached);
+      else if (_GEN_5)
+        state <= 3'h1;
+      cached <= _GEN_8 & (_finished_T_1 & ~cancel | cached);
     end
     if (_GEN_4) begin
       tag_index <= io_req_bits_tag_index;
       tag_generation <= io_req_bits_tag_generation;
       fn <= io_req_bits_fn;
     end
-    if (_GEN_4 & ~(io_req_bits_fn[2])) begin
+    if (_GEN_5) begin
       low <= _GEN * _GEN_0;
       high <= _GEN_1 * _GEN_2;
       cross0 <= _GEN_1 * _GEN_0;
       cross1 <= _GEN * _GEN_2;
       correction <=
-        (io_req_bits_a[31] & (_correction_T_7 | io_req_bits_fn == 3'h2)
-           ? io_req_bits_b
-           : 32'h0) + (io_req_bits_b[31] & _correction_T_7 ? io_req_bits_a : 32'h0);
+        ((signedB | io_req_bits_fn == 3'h2) & io_req_bits_a[31] ? io_req_bits_b : 32'h0)
+        + (signedB & io_req_bits_b[31] ? io_req_bits_a : 32'h0);
     end
     if (_GEN_6)
       product <= {high, low} + {15'h0, {1'h0, cross0} + {1'h0, cross1}, 16'h0};
-    if (_GEN_7) begin
+    if (_GEN_9) begin
       quotient <= {quotient[30:0], ge};
       rem <= ge ? _GEN_3 - divisor : _GEN_3;
       count <= count + 5'h1;
     end
-    else if (_GEN_5) begin
+    else if (_GEN_8) begin
     end
     else begin
-      quotient <= an ? ~io_req_bits_a + 32'h1 : io_req_bits_a;
+      quotient <= negativeA ? ~io_req_bits_a + 32'h1 : io_req_bits_a;
       rem <= 32'h0;
       count <= 5'h0;
     end
-    if (_GEN_5) begin
+    if (_GEN_8) begin
     end
     else begin
-      divisor <= bn ? ~io_req_bits_b + 32'h1 : io_req_bits_b;
-      qnegative <= (an ^ bn) & (|io_req_bits_b);
-      rnegative <= an;
+      divisor <= negativeB ? ~io_req_bits_b + 32'h1 : io_req_bits_b;
+      qnegative <= (negativeA ^ negativeB) & (|io_req_bits_b);
+      rnegative <= negativeA;
       dividendKey <= io_req_bits_a;
       divisorKey <= io_req_bits_b;
       unsignedKey <= io_req_bits_fn[0];
@@ -13291,86 +13296,86 @@ module Core(
   reg         sbExecuted_13;
   reg         sbExecuted_14;
   reg         sbExecuted_15;
-  reg  [4:0]  sbTag_0_index;
-  reg  [1:0]  sbTag_0_generation;
-  reg  [4:0]  sbTag_1_index;
-  reg  [1:0]  sbTag_1_generation;
-  reg  [4:0]  sbTag_2_index;
-  reg  [1:0]  sbTag_2_generation;
-  reg  [4:0]  sbTag_3_index;
-  reg  [1:0]  sbTag_3_generation;
-  reg  [4:0]  sbTag_4_index;
-  reg  [1:0]  sbTag_4_generation;
-  reg  [4:0]  sbTag_5_index;
-  reg  [1:0]  sbTag_5_generation;
-  reg  [4:0]  sbTag_6_index;
-  reg  [1:0]  sbTag_6_generation;
-  reg  [4:0]  sbTag_7_index;
-  reg  [1:0]  sbTag_7_generation;
-  reg  [4:0]  sbTag_8_index;
-  reg  [1:0]  sbTag_8_generation;
-  reg  [4:0]  sbTag_9_index;
-  reg  [1:0]  sbTag_9_generation;
-  reg  [4:0]  sbTag_10_index;
-  reg  [1:0]  sbTag_10_generation;
-  reg  [4:0]  sbTag_11_index;
-  reg  [1:0]  sbTag_11_generation;
-  reg  [4:0]  sbTag_12_index;
-  reg  [1:0]  sbTag_12_generation;
-  reg  [4:0]  sbTag_13_index;
-  reg  [1:0]  sbTag_13_generation;
-  reg  [4:0]  sbTag_14_index;
-  reg  [1:0]  sbTag_14_generation;
-  reg  [4:0]  sbTag_15_index;
-  reg  [1:0]  sbTag_15_generation;
-  reg  [31:0] sbAddr_0;
-  reg  [31:0] sbAddr_1;
-  reg  [31:0] sbAddr_2;
-  reg  [31:0] sbAddr_3;
-  reg  [31:0] sbAddr_4;
-  reg  [31:0] sbAddr_5;
-  reg  [31:0] sbAddr_6;
-  reg  [31:0] sbAddr_7;
-  reg  [31:0] sbAddr_8;
-  reg  [31:0] sbAddr_9;
-  reg  [31:0] sbAddr_10;
-  reg  [31:0] sbAddr_11;
-  reg  [31:0] sbAddr_12;
-  reg  [31:0] sbAddr_13;
-  reg  [31:0] sbAddr_14;
-  reg  [31:0] sbAddr_15;
-  reg  [31:0] sbData_0;
-  reg  [31:0] sbData_1;
-  reg  [31:0] sbData_2;
-  reg  [31:0] sbData_3;
-  reg  [31:0] sbData_4;
-  reg  [31:0] sbData_5;
-  reg  [31:0] sbData_6;
-  reg  [31:0] sbData_7;
-  reg  [31:0] sbData_8;
-  reg  [31:0] sbData_9;
-  reg  [31:0] sbData_10;
-  reg  [31:0] sbData_11;
-  reg  [31:0] sbData_12;
-  reg  [31:0] sbData_13;
-  reg  [31:0] sbData_14;
-  reg  [31:0] sbData_15;
-  reg  [3:0]  sbMask_0;
-  reg  [3:0]  sbMask_1;
-  reg  [3:0]  sbMask_2;
-  reg  [3:0]  sbMask_3;
-  reg  [3:0]  sbMask_4;
-  reg  [3:0]  sbMask_5;
-  reg  [3:0]  sbMask_6;
-  reg  [3:0]  sbMask_7;
-  reg  [3:0]  sbMask_8;
-  reg  [3:0]  sbMask_9;
-  reg  [3:0]  sbMask_10;
-  reg  [3:0]  sbMask_11;
-  reg  [3:0]  sbMask_12;
-  reg  [3:0]  sbMask_13;
-  reg  [3:0]  sbMask_14;
-  reg  [3:0]  sbMask_15;
+  reg  [4:0]  storeBuffer_0_tag_index;
+  reg  [1:0]  storeBuffer_0_tag_generation;
+  reg  [31:0] storeBuffer_0_addr;
+  reg  [31:0] storeBuffer_0_data;
+  reg  [3:0]  storeBuffer_0_mask;
+  reg  [4:0]  storeBuffer_1_tag_index;
+  reg  [1:0]  storeBuffer_1_tag_generation;
+  reg  [31:0] storeBuffer_1_addr;
+  reg  [31:0] storeBuffer_1_data;
+  reg  [3:0]  storeBuffer_1_mask;
+  reg  [4:0]  storeBuffer_2_tag_index;
+  reg  [1:0]  storeBuffer_2_tag_generation;
+  reg  [31:0] storeBuffer_2_addr;
+  reg  [31:0] storeBuffer_2_data;
+  reg  [3:0]  storeBuffer_2_mask;
+  reg  [4:0]  storeBuffer_3_tag_index;
+  reg  [1:0]  storeBuffer_3_tag_generation;
+  reg  [31:0] storeBuffer_3_addr;
+  reg  [31:0] storeBuffer_3_data;
+  reg  [3:0]  storeBuffer_3_mask;
+  reg  [4:0]  storeBuffer_4_tag_index;
+  reg  [1:0]  storeBuffer_4_tag_generation;
+  reg  [31:0] storeBuffer_4_addr;
+  reg  [31:0] storeBuffer_4_data;
+  reg  [3:0]  storeBuffer_4_mask;
+  reg  [4:0]  storeBuffer_5_tag_index;
+  reg  [1:0]  storeBuffer_5_tag_generation;
+  reg  [31:0] storeBuffer_5_addr;
+  reg  [31:0] storeBuffer_5_data;
+  reg  [3:0]  storeBuffer_5_mask;
+  reg  [4:0]  storeBuffer_6_tag_index;
+  reg  [1:0]  storeBuffer_6_tag_generation;
+  reg  [31:0] storeBuffer_6_addr;
+  reg  [31:0] storeBuffer_6_data;
+  reg  [3:0]  storeBuffer_6_mask;
+  reg  [4:0]  storeBuffer_7_tag_index;
+  reg  [1:0]  storeBuffer_7_tag_generation;
+  reg  [31:0] storeBuffer_7_addr;
+  reg  [31:0] storeBuffer_7_data;
+  reg  [3:0]  storeBuffer_7_mask;
+  reg  [4:0]  storeBuffer_8_tag_index;
+  reg  [1:0]  storeBuffer_8_tag_generation;
+  reg  [31:0] storeBuffer_8_addr;
+  reg  [31:0] storeBuffer_8_data;
+  reg  [3:0]  storeBuffer_8_mask;
+  reg  [4:0]  storeBuffer_9_tag_index;
+  reg  [1:0]  storeBuffer_9_tag_generation;
+  reg  [31:0] storeBuffer_9_addr;
+  reg  [31:0] storeBuffer_9_data;
+  reg  [3:0]  storeBuffer_9_mask;
+  reg  [4:0]  storeBuffer_10_tag_index;
+  reg  [1:0]  storeBuffer_10_tag_generation;
+  reg  [31:0] storeBuffer_10_addr;
+  reg  [31:0] storeBuffer_10_data;
+  reg  [3:0]  storeBuffer_10_mask;
+  reg  [4:0]  storeBuffer_11_tag_index;
+  reg  [1:0]  storeBuffer_11_tag_generation;
+  reg  [31:0] storeBuffer_11_addr;
+  reg  [31:0] storeBuffer_11_data;
+  reg  [3:0]  storeBuffer_11_mask;
+  reg  [4:0]  storeBuffer_12_tag_index;
+  reg  [1:0]  storeBuffer_12_tag_generation;
+  reg  [31:0] storeBuffer_12_addr;
+  reg  [31:0] storeBuffer_12_data;
+  reg  [3:0]  storeBuffer_12_mask;
+  reg  [4:0]  storeBuffer_13_tag_index;
+  reg  [1:0]  storeBuffer_13_tag_generation;
+  reg  [31:0] storeBuffer_13_addr;
+  reg  [31:0] storeBuffer_13_data;
+  reg  [3:0]  storeBuffer_13_mask;
+  reg  [4:0]  storeBuffer_14_tag_index;
+  reg  [1:0]  storeBuffer_14_tag_generation;
+  reg  [31:0] storeBuffer_14_addr;
+  reg  [31:0] storeBuffer_14_data;
+  reg  [3:0]  storeBuffer_14_mask;
+  reg  [4:0]  storeBuffer_15_tag_index;
+  reg  [1:0]  storeBuffer_15_tag_generation;
+  reg  [31:0] storeBuffer_15_addr;
+  reg  [31:0] storeBuffer_15_data;
+  reg  [3:0]  storeBuffer_15_mask;
   wire [15:0] sbValidMask =
     {sbValid_15,
      sbValid_14,
@@ -13407,268 +13412,268 @@ module Core(
      sbExecuted_0};
   wire        rename_io_retire_0_valid = ~halted & _rob_io_retire_0_valid;
   wire        rename_io_retire_1_valid = ~halted & _rob_io_retire_1_valid;
-  reg  [31:0] casez_tmp;
+  reg         casez_tmp;
   always_comb begin
     casez (sbHead)
       4'b0000:
-        casez_tmp = sbAddr_0;
+        casez_tmp = sbValid_0;
       4'b0001:
-        casez_tmp = sbAddr_1;
+        casez_tmp = sbValid_1;
       4'b0010:
-        casez_tmp = sbAddr_2;
+        casez_tmp = sbValid_2;
       4'b0011:
-        casez_tmp = sbAddr_3;
+        casez_tmp = sbValid_3;
       4'b0100:
-        casez_tmp = sbAddr_4;
+        casez_tmp = sbValid_4;
       4'b0101:
-        casez_tmp = sbAddr_5;
+        casez_tmp = sbValid_5;
       4'b0110:
-        casez_tmp = sbAddr_6;
+        casez_tmp = sbValid_6;
       4'b0111:
-        casez_tmp = sbAddr_7;
+        casez_tmp = sbValid_7;
       4'b1000:
-        casez_tmp = sbAddr_8;
+        casez_tmp = sbValid_8;
       4'b1001:
-        casez_tmp = sbAddr_9;
+        casez_tmp = sbValid_9;
       4'b1010:
-        casez_tmp = sbAddr_10;
+        casez_tmp = sbValid_10;
       4'b1011:
-        casez_tmp = sbAddr_11;
+        casez_tmp = sbValid_11;
       4'b1100:
-        casez_tmp = sbAddr_12;
+        casez_tmp = sbValid_12;
       4'b1101:
-        casez_tmp = sbAddr_13;
+        casez_tmp = sbValid_13;
       4'b1110:
-        casez_tmp = sbAddr_14;
+        casez_tmp = sbValid_14;
       default:
-        casez_tmp = sbAddr_15;
+        casez_tmp = sbValid_15;
     endcase
   end // always_comb
   reg         casez_tmp_0;
   always_comb begin
     casez (sbHead)
       4'b0000:
-        casez_tmp_0 = sbValid_0;
+        casez_tmp_0 = sbExecuted_0;
       4'b0001:
-        casez_tmp_0 = sbValid_1;
+        casez_tmp_0 = sbExecuted_1;
       4'b0010:
-        casez_tmp_0 = sbValid_2;
+        casez_tmp_0 = sbExecuted_2;
       4'b0011:
-        casez_tmp_0 = sbValid_3;
+        casez_tmp_0 = sbExecuted_3;
       4'b0100:
-        casez_tmp_0 = sbValid_4;
+        casez_tmp_0 = sbExecuted_4;
       4'b0101:
-        casez_tmp_0 = sbValid_5;
+        casez_tmp_0 = sbExecuted_5;
       4'b0110:
-        casez_tmp_0 = sbValid_6;
+        casez_tmp_0 = sbExecuted_6;
       4'b0111:
-        casez_tmp_0 = sbValid_7;
+        casez_tmp_0 = sbExecuted_7;
       4'b1000:
-        casez_tmp_0 = sbValid_8;
+        casez_tmp_0 = sbExecuted_8;
       4'b1001:
-        casez_tmp_0 = sbValid_9;
+        casez_tmp_0 = sbExecuted_9;
       4'b1010:
-        casez_tmp_0 = sbValid_10;
+        casez_tmp_0 = sbExecuted_10;
       4'b1011:
-        casez_tmp_0 = sbValid_11;
+        casez_tmp_0 = sbExecuted_11;
       4'b1100:
-        casez_tmp_0 = sbValid_12;
+        casez_tmp_0 = sbExecuted_12;
       4'b1101:
-        casez_tmp_0 = sbValid_13;
+        casez_tmp_0 = sbExecuted_13;
       4'b1110:
-        casez_tmp_0 = sbValid_14;
+        casez_tmp_0 = sbExecuted_14;
       default:
-        casez_tmp_0 = sbValid_15;
+        casez_tmp_0 = sbExecuted_15;
     endcase
   end // always_comb
-  reg         casez_tmp_1;
+  reg  [4:0]  casez_tmp_1;
   always_comb begin
     casez (sbHead)
       4'b0000:
-        casez_tmp_1 = sbExecuted_0;
+        casez_tmp_1 = storeBuffer_0_tag_index;
       4'b0001:
-        casez_tmp_1 = sbExecuted_1;
+        casez_tmp_1 = storeBuffer_1_tag_index;
       4'b0010:
-        casez_tmp_1 = sbExecuted_2;
+        casez_tmp_1 = storeBuffer_2_tag_index;
       4'b0011:
-        casez_tmp_1 = sbExecuted_3;
+        casez_tmp_1 = storeBuffer_3_tag_index;
       4'b0100:
-        casez_tmp_1 = sbExecuted_4;
+        casez_tmp_1 = storeBuffer_4_tag_index;
       4'b0101:
-        casez_tmp_1 = sbExecuted_5;
+        casez_tmp_1 = storeBuffer_5_tag_index;
       4'b0110:
-        casez_tmp_1 = sbExecuted_6;
+        casez_tmp_1 = storeBuffer_6_tag_index;
       4'b0111:
-        casez_tmp_1 = sbExecuted_7;
+        casez_tmp_1 = storeBuffer_7_tag_index;
       4'b1000:
-        casez_tmp_1 = sbExecuted_8;
+        casez_tmp_1 = storeBuffer_8_tag_index;
       4'b1001:
-        casez_tmp_1 = sbExecuted_9;
+        casez_tmp_1 = storeBuffer_9_tag_index;
       4'b1010:
-        casez_tmp_1 = sbExecuted_10;
+        casez_tmp_1 = storeBuffer_10_tag_index;
       4'b1011:
-        casez_tmp_1 = sbExecuted_11;
+        casez_tmp_1 = storeBuffer_11_tag_index;
       4'b1100:
-        casez_tmp_1 = sbExecuted_12;
+        casez_tmp_1 = storeBuffer_12_tag_index;
       4'b1101:
-        casez_tmp_1 = sbExecuted_13;
+        casez_tmp_1 = storeBuffer_13_tag_index;
       4'b1110:
-        casez_tmp_1 = sbExecuted_14;
+        casez_tmp_1 = storeBuffer_14_tag_index;
       default:
-        casez_tmp_1 = sbExecuted_15;
+        casez_tmp_1 = storeBuffer_15_tag_index;
     endcase
   end // always_comb
-  reg  [4:0]  casez_tmp_2;
+  reg  [1:0]  casez_tmp_2;
   always_comb begin
     casez (sbHead)
       4'b0000:
-        casez_tmp_2 = sbTag_0_index;
+        casez_tmp_2 = storeBuffer_0_tag_generation;
       4'b0001:
-        casez_tmp_2 = sbTag_1_index;
+        casez_tmp_2 = storeBuffer_1_tag_generation;
       4'b0010:
-        casez_tmp_2 = sbTag_2_index;
+        casez_tmp_2 = storeBuffer_2_tag_generation;
       4'b0011:
-        casez_tmp_2 = sbTag_3_index;
+        casez_tmp_2 = storeBuffer_3_tag_generation;
       4'b0100:
-        casez_tmp_2 = sbTag_4_index;
+        casez_tmp_2 = storeBuffer_4_tag_generation;
       4'b0101:
-        casez_tmp_2 = sbTag_5_index;
+        casez_tmp_2 = storeBuffer_5_tag_generation;
       4'b0110:
-        casez_tmp_2 = sbTag_6_index;
+        casez_tmp_2 = storeBuffer_6_tag_generation;
       4'b0111:
-        casez_tmp_2 = sbTag_7_index;
+        casez_tmp_2 = storeBuffer_7_tag_generation;
       4'b1000:
-        casez_tmp_2 = sbTag_8_index;
+        casez_tmp_2 = storeBuffer_8_tag_generation;
       4'b1001:
-        casez_tmp_2 = sbTag_9_index;
+        casez_tmp_2 = storeBuffer_9_tag_generation;
       4'b1010:
-        casez_tmp_2 = sbTag_10_index;
+        casez_tmp_2 = storeBuffer_10_tag_generation;
       4'b1011:
-        casez_tmp_2 = sbTag_11_index;
+        casez_tmp_2 = storeBuffer_11_tag_generation;
       4'b1100:
-        casez_tmp_2 = sbTag_12_index;
+        casez_tmp_2 = storeBuffer_12_tag_generation;
       4'b1101:
-        casez_tmp_2 = sbTag_13_index;
+        casez_tmp_2 = storeBuffer_13_tag_generation;
       4'b1110:
-        casez_tmp_2 = sbTag_14_index;
+        casez_tmp_2 = storeBuffer_14_tag_generation;
       default:
-        casez_tmp_2 = sbTag_15_index;
+        casez_tmp_2 = storeBuffer_15_tag_generation;
     endcase
   end // always_comb
-  reg  [1:0]  casez_tmp_3;
+  reg  [31:0] casez_tmp_3;
   always_comb begin
     casez (sbHead)
       4'b0000:
-        casez_tmp_3 = sbTag_0_generation;
+        casez_tmp_3 = storeBuffer_0_addr;
       4'b0001:
-        casez_tmp_3 = sbTag_1_generation;
+        casez_tmp_3 = storeBuffer_1_addr;
       4'b0010:
-        casez_tmp_3 = sbTag_2_generation;
+        casez_tmp_3 = storeBuffer_2_addr;
       4'b0011:
-        casez_tmp_3 = sbTag_3_generation;
+        casez_tmp_3 = storeBuffer_3_addr;
       4'b0100:
-        casez_tmp_3 = sbTag_4_generation;
+        casez_tmp_3 = storeBuffer_4_addr;
       4'b0101:
-        casez_tmp_3 = sbTag_5_generation;
+        casez_tmp_3 = storeBuffer_5_addr;
       4'b0110:
-        casez_tmp_3 = sbTag_6_generation;
+        casez_tmp_3 = storeBuffer_6_addr;
       4'b0111:
-        casez_tmp_3 = sbTag_7_generation;
+        casez_tmp_3 = storeBuffer_7_addr;
       4'b1000:
-        casez_tmp_3 = sbTag_8_generation;
+        casez_tmp_3 = storeBuffer_8_addr;
       4'b1001:
-        casez_tmp_3 = sbTag_9_generation;
+        casez_tmp_3 = storeBuffer_9_addr;
       4'b1010:
-        casez_tmp_3 = sbTag_10_generation;
+        casez_tmp_3 = storeBuffer_10_addr;
       4'b1011:
-        casez_tmp_3 = sbTag_11_generation;
+        casez_tmp_3 = storeBuffer_11_addr;
       4'b1100:
-        casez_tmp_3 = sbTag_12_generation;
+        casez_tmp_3 = storeBuffer_12_addr;
       4'b1101:
-        casez_tmp_3 = sbTag_13_generation;
+        casez_tmp_3 = storeBuffer_13_addr;
       4'b1110:
-        casez_tmp_3 = sbTag_14_generation;
+        casez_tmp_3 = storeBuffer_14_addr;
       default:
-        casez_tmp_3 = sbTag_15_generation;
+        casez_tmp_3 = storeBuffer_15_addr;
     endcase
   end // always_comb
-  wire        headStoreReady =
-    casez_tmp_0 & casez_tmp_1 & casez_tmp_2 == _rob_io_storeAuthorize_bits_index
-    & casez_tmp_3 == _rob_io_storeAuthorize_bits_generation;
   reg  [31:0] casez_tmp_4;
   always_comb begin
     casez (sbHead)
       4'b0000:
-        casez_tmp_4 = sbData_0;
+        casez_tmp_4 = storeBuffer_0_data;
       4'b0001:
-        casez_tmp_4 = sbData_1;
+        casez_tmp_4 = storeBuffer_1_data;
       4'b0010:
-        casez_tmp_4 = sbData_2;
+        casez_tmp_4 = storeBuffer_2_data;
       4'b0011:
-        casez_tmp_4 = sbData_3;
+        casez_tmp_4 = storeBuffer_3_data;
       4'b0100:
-        casez_tmp_4 = sbData_4;
+        casez_tmp_4 = storeBuffer_4_data;
       4'b0101:
-        casez_tmp_4 = sbData_5;
+        casez_tmp_4 = storeBuffer_5_data;
       4'b0110:
-        casez_tmp_4 = sbData_6;
+        casez_tmp_4 = storeBuffer_6_data;
       4'b0111:
-        casez_tmp_4 = sbData_7;
+        casez_tmp_4 = storeBuffer_7_data;
       4'b1000:
-        casez_tmp_4 = sbData_8;
+        casez_tmp_4 = storeBuffer_8_data;
       4'b1001:
-        casez_tmp_4 = sbData_9;
+        casez_tmp_4 = storeBuffer_9_data;
       4'b1010:
-        casez_tmp_4 = sbData_10;
+        casez_tmp_4 = storeBuffer_10_data;
       4'b1011:
-        casez_tmp_4 = sbData_11;
+        casez_tmp_4 = storeBuffer_11_data;
       4'b1100:
-        casez_tmp_4 = sbData_12;
+        casez_tmp_4 = storeBuffer_12_data;
       4'b1101:
-        casez_tmp_4 = sbData_13;
+        casez_tmp_4 = storeBuffer_13_data;
       4'b1110:
-        casez_tmp_4 = sbData_14;
+        casez_tmp_4 = storeBuffer_14_data;
       default:
-        casez_tmp_4 = sbData_15;
+        casez_tmp_4 = storeBuffer_15_data;
     endcase
   end // always_comb
   reg  [3:0]  casez_tmp_5;
   always_comb begin
     casez (sbHead)
       4'b0000:
-        casez_tmp_5 = sbMask_0;
+        casez_tmp_5 = storeBuffer_0_mask;
       4'b0001:
-        casez_tmp_5 = sbMask_1;
+        casez_tmp_5 = storeBuffer_1_mask;
       4'b0010:
-        casez_tmp_5 = sbMask_2;
+        casez_tmp_5 = storeBuffer_2_mask;
       4'b0011:
-        casez_tmp_5 = sbMask_3;
+        casez_tmp_5 = storeBuffer_3_mask;
       4'b0100:
-        casez_tmp_5 = sbMask_4;
+        casez_tmp_5 = storeBuffer_4_mask;
       4'b0101:
-        casez_tmp_5 = sbMask_5;
+        casez_tmp_5 = storeBuffer_5_mask;
       4'b0110:
-        casez_tmp_5 = sbMask_6;
+        casez_tmp_5 = storeBuffer_6_mask;
       4'b0111:
-        casez_tmp_5 = sbMask_7;
+        casez_tmp_5 = storeBuffer_7_mask;
       4'b1000:
-        casez_tmp_5 = sbMask_8;
+        casez_tmp_5 = storeBuffer_8_mask;
       4'b1001:
-        casez_tmp_5 = sbMask_9;
+        casez_tmp_5 = storeBuffer_9_mask;
       4'b1010:
-        casez_tmp_5 = sbMask_10;
+        casez_tmp_5 = storeBuffer_10_mask;
       4'b1011:
-        casez_tmp_5 = sbMask_11;
+        casez_tmp_5 = storeBuffer_11_mask;
       4'b1100:
-        casez_tmp_5 = sbMask_12;
+        casez_tmp_5 = storeBuffer_12_mask;
       4'b1101:
-        casez_tmp_5 = sbMask_13;
+        casez_tmp_5 = storeBuffer_13_mask;
       4'b1110:
-        casez_tmp_5 = sbMask_14;
+        casez_tmp_5 = storeBuffer_14_mask;
       default:
-        casez_tmp_5 = sbMask_15;
+        casez_tmp_5 = storeBuffer_15_mask;
     endcase
   end // always_comb
+  wire        canSendStore =
+    ~halted & casez_tmp & casez_tmp_0 & casez_tmp_1 == _rob_io_storeAuthorize_bits_index
+    & casez_tmp_2 == _rob_io_storeAuthorize_bits_generation;
   reg         iqValid_0;
   reg         iqValid_1;
   reg         iqValid_2;
@@ -13920,92 +13925,66 @@ module Core(
      iqValid_2,
      iqValid_1,
      iqValid_0};
-  wire [9:0]  iqFreeBits0 = ~iqValidMask;
-  wire        iqHasFree0 = iqValidMask != 10'h3FF;
-  wire [3:0]  iqFreeSlot0 =
-    iqFreeBits0[0]
-      ? 4'h0
-      : iqFreeBits0[1]
-          ? 4'h1
-          : iqFreeBits0[2]
-              ? 4'h2
-              : iqFreeBits0[3]
-                  ? 4'h3
-                  : iqFreeBits0[4]
-                      ? 4'h4
-                      : iqFreeBits0[5]
-                          ? 4'h5
-                          : iqFreeBits0[6]
-                              ? 4'h6
-                              : iqFreeBits0[7] ? 4'h7 : {3'h4, ~(iqFreeBits0[8])};
-  wire [15:0] _iqFreeMask0_T = 16'h1 << iqFreeSlot0;
-  wire [9:0]  _iqFreeBits1_T = ~(iqHasFree0 ? _iqFreeMask0_T[9:0] : 10'h0);
-  wire [3:0]  iqFreeSlot1 =
-    iqFreeBits0[0] & _iqFreeBits1_T[0]
-      ? 4'h0
-      : iqFreeBits0[1] & _iqFreeBits1_T[1]
-          ? 4'h1
-          : iqFreeBits0[2] & _iqFreeBits1_T[2]
-              ? 4'h2
-              : iqFreeBits0[3] & _iqFreeBits1_T[3]
-                  ? 4'h3
-                  : iqFreeBits0[4] & _iqFreeBits1_T[4]
-                      ? 4'h4
-                      : iqFreeBits0[5] & _iqFreeBits1_T[5]
-                          ? 4'h5
-                          : iqFreeBits0[6] & _iqFreeBits1_T[6]
-                              ? 4'h6
-                              : iqFreeBits0[7] & _iqFreeBits1_T[7]
-                                  ? 4'h7
-                                  : {3'h4, ~(iqFreeBits0[8] & _iqFreeBits1_T[8])};
-  wire        canDispatch =
-    ~halted & ~_rob_io_redirect_valid & io_fetch_packets_0_valid & iqHasFree0
-    & (~_decoder_io_d_0_store | ~(sbCount[4]));
-  wire        dispatchFire_0 = canDispatch & _rob_io_allocate_0_ready;
-  wire        canDispatch_1 =
-    dispatchFire_0 & io_fetch_packets_1_valid & (|(iqFreeBits0 & _iqFreeBits1_T))
-    & (~_decoder_io_d_1_store | (_decoder_io_d_0_store ? sbCount < 5'hF : ~(sbCount[4])));
-  wire        dispatchFire_1 = canDispatch_1 & _rob_io_allocate_1_ready;
-  wire        _alloc0Hit_T_10 = iqFreeSlot0 == 4'h0;
-  wire        _alloc1Hit_T_10 = iqFreeSlot1 == 4'h0;
-  wire        alloc1Hit = dispatchFire_1 & _alloc1Hit_T_10;
-  wire        allocHit = dispatchFire_0 & _alloc0Hit_T_10 | alloc1Hit;
-  wire        _alloc0Hit_T_11 = iqFreeSlot0 == 4'h1;
-  wire        _alloc1Hit_T_11 = iqFreeSlot1 == 4'h1;
-  wire        alloc1Hit_1 = dispatchFire_1 & _alloc1Hit_T_11;
-  wire        allocHit_1 = dispatchFire_0 & _alloc0Hit_T_11 | alloc1Hit_1;
-  wire        _alloc0Hit_T_12 = iqFreeSlot0 == 4'h2;
-  wire        _alloc1Hit_T_12 = iqFreeSlot1 == 4'h2;
-  wire        alloc1Hit_2 = dispatchFire_1 & _alloc1Hit_T_12;
-  wire        allocHit_2 = dispatchFire_0 & _alloc0Hit_T_12 | alloc1Hit_2;
-  wire        _alloc0Hit_T_13 = iqFreeSlot0 == 4'h3;
-  wire        _alloc1Hit_T_13 = iqFreeSlot1 == 4'h3;
-  wire        alloc1Hit_3 = dispatchFire_1 & _alloc1Hit_T_13;
-  wire        allocHit_3 = dispatchFire_0 & _alloc0Hit_T_13 | alloc1Hit_3;
-  wire        _alloc0Hit_T_14 = iqFreeSlot0 == 4'h4;
-  wire        _alloc1Hit_T_14 = iqFreeSlot1 == 4'h4;
-  wire        alloc1Hit_4 = dispatchFire_1 & _alloc1Hit_T_14;
-  wire        allocHit_4 = dispatchFire_0 & _alloc0Hit_T_14 | alloc1Hit_4;
-  wire        _alloc0Hit_T_15 = iqFreeSlot0 == 4'h5;
-  wire        _alloc1Hit_T_15 = iqFreeSlot1 == 4'h5;
-  wire        alloc1Hit_5 = dispatchFire_1 & _alloc1Hit_T_15;
-  wire        allocHit_5 = dispatchFire_0 & _alloc0Hit_T_15 | alloc1Hit_5;
-  wire        _alloc0Hit_T_16 = iqFreeSlot0 == 4'h6;
-  wire        _alloc1Hit_T_16 = iqFreeSlot1 == 4'h6;
-  wire        alloc1Hit_6 = dispatchFire_1 & _alloc1Hit_T_16;
-  wire        allocHit_6 = dispatchFire_0 & _alloc0Hit_T_16 | alloc1Hit_6;
-  wire        _alloc0Hit_T_17 = iqFreeSlot0 == 4'h7;
-  wire        _alloc1Hit_T_17 = iqFreeSlot1 == 4'h7;
-  wire        alloc1Hit_7 = dispatchFire_1 & _alloc1Hit_T_17;
-  wire        allocHit_7 = dispatchFire_0 & _alloc0Hit_T_17 | alloc1Hit_7;
-  wire        _alloc0Hit_T_18 = iqFreeSlot0 == 4'h8;
-  wire        _alloc1Hit_T_18 = iqFreeSlot1 == 4'h8;
-  wire        alloc1Hit_8 = dispatchFire_1 & _alloc1Hit_T_18;
-  wire        allocHit_8 = dispatchFire_0 & _alloc0Hit_T_18 | alloc1Hit_8;
-  wire        _alloc0Hit_T_19 = iqFreeSlot0 == 4'h9;
-  wire        _alloc1Hit_T_19 = iqFreeSlot1 == 4'h9;
-  wire        alloc1Hit_9 = dispatchFire_1 & _alloc1Hit_T_19;
-  wire        allocHit_9 = dispatchFire_0 & _alloc0Hit_T_19 | alloc1Hit_9;
+  wire [5:0]  _GEN = {1'h0, sbCount};
+  wire [9:0]  freeIq = ~iqValidMask;
+  wire        rob_io_allocate_0_valid =
+    ~halted & ~_rob_io_redirect_valid & io_fetch_packets_0_valid & iqValidMask != 10'h3FF
+    & (~_decoder_io_d_0_store | _GEN < 6'h10);
+  wire        rob_io_allocate_0_bits_writesRd =
+    _decoder_io_d_0_writes & ~_decoder_io_d_0_store;
+  wire        prefixReady_1 = _rob_io_allocate_0_ready & rob_io_allocate_0_valid;
+  wire [9:0]  slots_0_iqMask =
+    prefixReady_1
+      ? (freeIq[0]
+           ? 10'h1
+           : freeIq[1]
+               ? 10'h2
+               : freeIq[2]
+                   ? 10'h4
+                   : freeIq[3]
+                       ? 10'h8
+                       : freeIq[4]
+                           ? 10'h10
+                           : freeIq[5]
+                               ? 10'h20
+                               : freeIq[6]
+                                   ? 10'h40
+                                   : freeIq[7]
+                                       ? 10'h80
+                                       : freeIq[8] ? 10'h100 : {freeIq[9], 9'h0})
+      : 10'h0;
+  wire        slots_0_pushStore = prefixReady_1 & _decoder_io_d_0_store;
+  wire [9:0]  _freeIq_T_1 = iqValidMask | slots_0_iqMask;
+  wire [9:0]  freeIq_1 = ~_freeIq_T_1;
+  wire        rob_io_allocate_1_valid =
+    prefixReady_1 & io_fetch_packets_1_valid & _freeIq_T_1 != 10'h3FF
+    & (~_decoder_io_d_1_store | _GEN + {5'h0, slots_0_pushStore} < 6'h10);
+  wire        rob_io_allocate_1_bits_writesRd =
+    _decoder_io_d_1_writes & ~_decoder_io_d_1_store;
+  wire        rename_io_dispatch_1_valid =
+    _rob_io_allocate_1_ready & rob_io_allocate_1_valid;
+  wire [9:0]  slots_1_iqMask =
+    rename_io_dispatch_1_valid
+      ? (freeIq_1[0]
+           ? 10'h1
+           : freeIq_1[1]
+               ? 10'h2
+               : freeIq_1[2]
+                   ? 10'h4
+                   : freeIq_1[3]
+                       ? 10'h8
+                       : freeIq_1[4]
+                           ? 10'h10
+                           : freeIq_1[5]
+                               ? 10'h20
+                               : freeIq_1[6]
+                                   ? 10'h40
+                                   : freeIq_1[7]
+                                       ? 10'h80
+                                       : freeIq_1[8] ? 10'h100 : {freeIq_1[9], 9'h0})
+      : 10'h0;
+  wire [9:0]  allocatedIq = slots_0_iqMask | slots_1_iqMask;
+  wire [15:0] pendingStores = sbValidMask & ~sbExecutedMask;
   wire        memActive = ~_rob_io_redirect_valid & execValid_2;
   wire        io_mem_loadReq_valid_0 = memActive & execReq_2_d_load;
   reg  [1:0]  casez_tmp_6;
@@ -14147,18 +14126,18 @@ module Core(
     endcase
   end // always_comb
   wire        execHold_1 = execValid_1 & _mulDiv_io_rsp_valid;
-  wire        _GEN = ~_rob_io_redirect_valid & io_mem_loadRsp_valid;
-  wire        _GEN_0 =
+  wire        _GEN_0 = ~_rob_io_redirect_valid & io_mem_loadRsp_valid;
+  wire        _GEN_1 =
     memActive & ~execReq_2_d_load & ~execReq_2_d_store & ~execReq_2_d_muldiv;
   wire        execHold_2 =
-    execValid_2
-    & ~(~memActive | execReq_2_d_store
+    memActive
+    & ~(execReq_2_d_store
         | (execReq_2_d_muldiv
              ? _mulDiv_io_req_ready
              : execReq_2_d_load ? io_mem_loadReq_ready : ~io_mem_loadRsp_valid));
   reg         casez_tmp_8;
   always_comb begin
-    casez (_rob_io_retire_0_bits_tag_index)
+    casez (_rob_io_retire_1_bits_tag_index)
       5'b00000:
         casez_tmp_8 = robConditional_0;
       5'b00001:
@@ -14227,7 +14206,7 @@ module Core(
   end // always_comb
   reg         casez_tmp_9;
   always_comb begin
-    casez (_rob_io_retire_0_bits_tag_index)
+    casez (_rob_io_retire_1_bits_tag_index)
       5'b00000:
         casez_tmp_9 = robJalr_0;
       5'b00001:
@@ -14294,10 +14273,10 @@ module Core(
         casez_tmp_9 = robJalr_31;
     endcase
   end // always_comb
-  wire        train0Valid = rename_io_retire_0_valid & (casez_tmp_8 | casez_tmp_9);
+  wire        _GEN_2 = rename_io_retire_1_valid & (casez_tmp_8 | casez_tmp_9);
   reg  [1:0]  casez_tmp_10;
   always_comb begin
-    casez (_rob_io_retire_0_bits_tag_index)
+    casez (_rob_io_retire_1_bits_tag_index)
       5'b00000:
         casez_tmp_10 = robHistory_0;
       5'b00001:
@@ -14366,7 +14345,7 @@ module Core(
   end // always_comb
   reg         casez_tmp_11;
   always_comb begin
-    casez (_rob_io_retire_1_bits_tag_index)
+    casez (_rob_io_retire_0_bits_tag_index)
       5'b00000:
         casez_tmp_11 = robConditional_0;
       5'b00001:
@@ -14435,7 +14414,7 @@ module Core(
   end // always_comb
   reg         casez_tmp_12;
   always_comb begin
-    casez (_rob_io_retire_1_bits_tag_index)
+    casez (_rob_io_retire_0_bits_tag_index)
       5'b00000:
         casez_tmp_12 = robJalr_0;
       5'b00001:
@@ -14502,10 +14481,10 @@ module Core(
         casez_tmp_12 = robJalr_31;
     endcase
   end // always_comb
-  wire        _GEN_1 = rename_io_retire_1_valid & (casez_tmp_11 | casez_tmp_12);
+  wire        _GEN_3 = rename_io_retire_0_valid & (casez_tmp_11 | casez_tmp_12);
   reg  [1:0]  casez_tmp_13;
   always_comb begin
-    casez (_rob_io_retire_1_bits_tag_index)
+    casez (_rob_io_retire_0_bits_tag_index)
       5'b00000:
         casez_tmp_13 = robHistory_0;
       5'b00001:
@@ -14572,159 +14551,148 @@ module Core(
         casez_tmp_13 = robHistory_31;
     endcase
   end // always_comb
-  wire [9:0]  alloc0Mask = dispatchFire_0 ? _iqFreeMask0_T[9:0] : 10'h0;
   wire        sbPop =
     rename_io_retire_0_valid & _rob_io_retire_0_bits_allocation_isStore
     | rename_io_retire_1_valid & _rob_io_retire_1_bits_allocation_isStore;
   wire [15:0] sbPopMask = sbPop ? 16'h1 << sbHead : 16'h0;
-  wire        lane0Store = dispatchFire_0 & _decoder_io_d_0_store;
-  wire        lane1Store = dispatchFire_1 & _decoder_io_d_1_store;
-  wire [3:0]  _sbSlot1_T = sbTail + {3'h0, lane0Store};
-  wire [15:0] sbSnapshot0 = sbValidMask & ~sbPopMask;
-  wire [15:0] sbSnapshot1 = sbSnapshot0 | (lane0Store ? 16'h1 << sbTail : 16'h0);
-  wire        _GEN_2 = sbTail == 4'h0;
-  wire        _GEN_3 = lane0Store & _GEN_2;
-  wire        _GEN_4 = sbTail == 4'h1;
-  wire        _GEN_5 = lane0Store & _GEN_4;
-  wire        _GEN_6 = sbTail == 4'h2;
-  wire        _GEN_7 = lane0Store & _GEN_6;
-  wire        _GEN_8 = sbTail == 4'h3;
-  wire        _GEN_9 = lane0Store & _GEN_8;
-  wire        _GEN_10 = sbTail == 4'h4;
-  wire        _GEN_11 = lane0Store & _GEN_10;
-  wire        _GEN_12 = sbTail == 4'h5;
-  wire        _GEN_13 = lane0Store & _GEN_12;
-  wire        _GEN_14 = sbTail == 4'h6;
-  wire        _GEN_15 = lane0Store & _GEN_14;
-  wire        _GEN_16 = sbTail == 4'h7;
-  wire        _GEN_17 = lane0Store & _GEN_16;
-  wire        _GEN_18 = sbTail == 4'h8;
-  wire        _GEN_19 = lane0Store & _GEN_18;
-  wire        _GEN_20 = sbTail == 4'h9;
-  wire        _GEN_21 = lane0Store & _GEN_20;
-  wire        _GEN_22 = sbTail == 4'hA;
-  wire        _GEN_23 = lane0Store & _GEN_22;
-  wire        _GEN_24 = sbTail == 4'hB;
-  wire        _GEN_25 = lane0Store & _GEN_24;
-  wire        _GEN_26 = sbTail == 4'hC;
-  wire        _GEN_27 = lane0Store & _GEN_26;
-  wire        _GEN_28 = sbTail == 4'hD;
-  wire        _GEN_29 = lane0Store & _GEN_28;
-  wire        _GEN_30 = sbTail == 4'hE;
-  wire        _GEN_31 = lane0Store & _GEN_30;
-  wire        _GEN_32 = lane0Store & (&sbTail);
-  wire        _GEN_33 = _sbSlot1_T == 4'h0;
-  wire        _GEN_34 = _sbSlot1_T == 4'h1;
-  wire        _GEN_35 = _sbSlot1_T == 4'h2;
-  wire        _GEN_36 = _sbSlot1_T == 4'h3;
-  wire        _GEN_37 = _sbSlot1_T == 4'h4;
-  wire        _GEN_38 = _sbSlot1_T == 4'h5;
-  wire        _GEN_39 = _sbSlot1_T == 4'h6;
-  wire        _GEN_40 = _sbSlot1_T == 4'h7;
-  wire        _GEN_41 = _sbSlot1_T == 4'h8;
-  wire        _GEN_42 = _sbSlot1_T == 4'h9;
-  wire        _GEN_43 = _sbSlot1_T == 4'hA;
-  wire        _GEN_44 = _sbSlot1_T == 4'hB;
-  wire        _GEN_45 = _sbSlot1_T == 4'hC;
-  wire        _GEN_46 = _sbSlot1_T == 4'hD;
-  wire        _GEN_47 = _sbSlot1_T == 4'hE;
-  wire        _GEN_48 = lane1Store & _GEN_33;
-  wire        _GEN_49 = lane1Store & _GEN_34;
-  wire        _GEN_50 = lane1Store & _GEN_35;
-  wire        _GEN_51 = lane1Store & _GEN_36;
-  wire        _GEN_52 = lane1Store & _GEN_37;
-  wire        _GEN_53 = lane1Store & _GEN_38;
-  wire        _GEN_54 = lane1Store & _GEN_39;
-  wire        _GEN_55 = lane1Store & _GEN_40;
-  wire        _GEN_56 = lane1Store & _GEN_41;
-  wire        _GEN_57 = lane1Store & _GEN_42;
-  wire        _GEN_58 = lane1Store & _GEN_43;
-  wire        _GEN_59 = lane1Store & _GEN_44;
-  wire        _GEN_60 = lane1Store & _GEN_45;
-  wire        _GEN_61 = lane1Store & _GEN_46;
-  wire        _GEN_62 = lane1Store & _GEN_47;
-  wire        _GEN_63 = lane1Store & (&_sbSlot1_T);
-  wire [9:0]  iqConsumedMask =
+  wire [15:0] survivingStores = sbValidMask & ~sbPopMask;
+  wire        slots_1_pushStore = rename_io_dispatch_1_valid & _decoder_io_d_1_store;
+  wire [3:0]  _slots_1_storeIndex_T = sbTail + {3'h0, slots_0_pushStore};
+  wire [15:0] slots_1_olderStores =
+    survivingStores | (slots_0_pushStore ? 16'h1 << sbTail : 16'h0);
+  wire        _GEN_4 = sbTail == 4'h0;
+  wire        _GEN_5 = slots_0_pushStore & _GEN_4;
+  wire        _GEN_6 = sbTail == 4'h1;
+  wire        _GEN_7 = slots_0_pushStore & _GEN_6;
+  wire        _GEN_8 = sbTail == 4'h2;
+  wire        _GEN_9 = slots_0_pushStore & _GEN_8;
+  wire        _GEN_10 = sbTail == 4'h3;
+  wire        _GEN_11 = slots_0_pushStore & _GEN_10;
+  wire        _GEN_12 = sbTail == 4'h4;
+  wire        _GEN_13 = slots_0_pushStore & _GEN_12;
+  wire        _GEN_14 = sbTail == 4'h5;
+  wire        _GEN_15 = slots_0_pushStore & _GEN_14;
+  wire        _GEN_16 = sbTail == 4'h6;
+  wire        _GEN_17 = slots_0_pushStore & _GEN_16;
+  wire        _GEN_18 = sbTail == 4'h7;
+  wire        _GEN_19 = slots_0_pushStore & _GEN_18;
+  wire        _GEN_20 = sbTail == 4'h8;
+  wire        _GEN_21 = slots_0_pushStore & _GEN_20;
+  wire        _GEN_22 = sbTail == 4'h9;
+  wire        _GEN_23 = slots_0_pushStore & _GEN_22;
+  wire        _GEN_24 = sbTail == 4'hA;
+  wire        _GEN_25 = slots_0_pushStore & _GEN_24;
+  wire        _GEN_26 = sbTail == 4'hB;
+  wire        _GEN_27 = slots_0_pushStore & _GEN_26;
+  wire        _GEN_28 = sbTail == 4'hC;
+  wire        _GEN_29 = slots_0_pushStore & _GEN_28;
+  wire        _GEN_30 = sbTail == 4'hD;
+  wire        _GEN_31 = slots_0_pushStore & _GEN_30;
+  wire        _GEN_32 = sbTail == 4'hE;
+  wire        _GEN_33 = slots_0_pushStore & _GEN_32;
+  wire        _GEN_34 = slots_0_pushStore & (&sbTail);
+  wire        _GEN_35 = _slots_1_storeIndex_T == 4'h0;
+  wire        _GEN_36 = _slots_1_storeIndex_T == 4'h1;
+  wire        _GEN_37 = _slots_1_storeIndex_T == 4'h2;
+  wire        _GEN_38 = _slots_1_storeIndex_T == 4'h3;
+  wire        _GEN_39 = _slots_1_storeIndex_T == 4'h4;
+  wire        _GEN_40 = _slots_1_storeIndex_T == 4'h5;
+  wire        _GEN_41 = _slots_1_storeIndex_T == 4'h6;
+  wire        _GEN_42 = _slots_1_storeIndex_T == 4'h7;
+  wire        _GEN_43 = _slots_1_storeIndex_T == 4'h8;
+  wire        _GEN_44 = _slots_1_storeIndex_T == 4'h9;
+  wire        _GEN_45 = _slots_1_storeIndex_T == 4'hA;
+  wire        _GEN_46 = _slots_1_storeIndex_T == 4'hB;
+  wire        _GEN_47 = _slots_1_storeIndex_T == 4'hC;
+  wire        _GEN_48 = _slots_1_storeIndex_T == 4'hD;
+  wire        _GEN_49 = _slots_1_storeIndex_T == 4'hE;
+  wire        _GEN_50 = slots_1_pushStore & _GEN_35;
+  wire        _GEN_51 = slots_1_pushStore & _GEN_36;
+  wire        _GEN_52 = slots_1_pushStore & _GEN_37;
+  wire        _GEN_53 = slots_1_pushStore & _GEN_38;
+  wire        _GEN_54 = slots_1_pushStore & _GEN_39;
+  wire        _GEN_55 = slots_1_pushStore & _GEN_40;
+  wire        _GEN_56 = slots_1_pushStore & _GEN_41;
+  wire        _GEN_57 = slots_1_pushStore & _GEN_42;
+  wire        _GEN_58 = slots_1_pushStore & _GEN_43;
+  wire        _GEN_59 = slots_1_pushStore & _GEN_44;
+  wire        _GEN_60 = slots_1_pushStore & _GEN_45;
+  wire        _GEN_61 = slots_1_pushStore & _GEN_46;
+  wire        _GEN_62 = slots_1_pushStore & _GEN_47;
+  wire        _GEN_63 = slots_1_pushStore & _GEN_48;
+  wire        _GEN_64 = slots_1_pushStore & _GEN_49;
+  wire        _GEN_65 = slots_1_pushStore & (&_slots_1_storeIndex_T);
+  wire [9:0]  consumed =
     _issueChoice_io_grant_0 | (execHold_1 ? 10'h0 : _issueChoice_io_grant_1)
     | (execHold_2 ? 10'h0 : _issueChoice_io_grant_2);
-  wire        alloc0Hit_10 = dispatchFire_0 & _alloc0Hit_T_10;
-  wire        alloc1Hit_10 = dispatchFire_1 & _alloc1Hit_T_10;
-  wire [15:0] _GEN_64 = {16{~sbPop}} | ~sbPopMask;
-  wire        alloc0Hit_11 = dispatchFire_0 & _alloc0Hit_T_11;
-  wire        alloc1Hit_11 = dispatchFire_1 & _alloc1Hit_T_11;
-  wire        alloc0Hit_12 = dispatchFire_0 & _alloc0Hit_T_12;
-  wire        alloc1Hit_12 = dispatchFire_1 & _alloc1Hit_T_12;
-  wire        alloc0Hit_13 = dispatchFire_0 & _alloc0Hit_T_13;
-  wire        alloc1Hit_13 = dispatchFire_1 & _alloc1Hit_T_13;
-  wire        alloc0Hit_14 = dispatchFire_0 & _alloc0Hit_T_14;
-  wire        alloc1Hit_14 = dispatchFire_1 & _alloc1Hit_T_14;
-  wire        alloc0Hit_15 = dispatchFire_0 & _alloc0Hit_T_15;
-  wire        alloc1Hit_15 = dispatchFire_1 & _alloc1Hit_T_15;
-  wire        alloc0Hit_16 = dispatchFire_0 & _alloc0Hit_T_16;
-  wire        alloc1Hit_16 = dispatchFire_1 & _alloc1Hit_T_16;
-  wire        alloc0Hit_17 = dispatchFire_0 & _alloc0Hit_T_17;
-  wire        alloc1Hit_17 = dispatchFire_1 & _alloc1Hit_T_17;
-  wire        alloc0Hit_18 = dispatchFire_0 & _alloc0Hit_T_18;
-  wire        alloc1Hit_18 = dispatchFire_1 & _alloc1Hit_T_18;
-  wire        alloc0Hit_19 = dispatchFire_0 & _alloc0Hit_T_19;
-  wire        alloc1Hit_19 = dispatchFire_1 & _alloc1Hit_T_19;
+  wire        _GEN_66 = _rob_io_redirect_valid | consumed[0];
+  wire [15:0] _GEN_67 = {16{~sbPop}} | ~sbPopMask;
+  wire        _GEN_68 = _rob_io_redirect_valid | consumed[1];
+  wire        _GEN_69 = _rob_io_redirect_valid | consumed[2];
+  wire        _GEN_70 = _rob_io_redirect_valid | consumed[3];
+  wire        _GEN_71 = _rob_io_redirect_valid | consumed[4];
+  wire        _GEN_72 = _rob_io_redirect_valid | consumed[5];
+  wire        _GEN_73 = _rob_io_redirect_valid | consumed[6];
+  wire        _GEN_74 = _rob_io_redirect_valid | consumed[7];
+  wire        _GEN_75 = _rob_io_redirect_valid | consumed[8];
+  wire        _GEN_76 = _rob_io_redirect_valid | consumed[9];
   wire        storeExecFire = memActive & execReq_2_d_store;
-  wire        _GEN_65 = storeExecFire & execStoreIdx == 4'h0;
-  wire        _GEN_66 = storeExecFire & execStoreIdx == 4'h1;
-  wire        _GEN_67 = storeExecFire & execStoreIdx == 4'h2;
-  wire        _GEN_68 = storeExecFire & execStoreIdx == 4'h3;
-  wire        _GEN_69 = storeExecFire & execStoreIdx == 4'h4;
-  wire        _GEN_70 = storeExecFire & execStoreIdx == 4'h5;
-  wire        _GEN_71 = storeExecFire & execStoreIdx == 4'h6;
-  wire        _GEN_72 = storeExecFire & execStoreIdx == 4'h7;
-  wire        _GEN_73 = storeExecFire & execStoreIdx == 4'h8;
-  wire        _GEN_74 = storeExecFire & execStoreIdx == 4'h9;
-  wire        _GEN_75 = storeExecFire & execStoreIdx == 4'hA;
-  wire        _GEN_76 = storeExecFire & execStoreIdx == 4'hB;
-  wire        _GEN_77 = storeExecFire & execStoreIdx == 4'hC;
-  wire        _GEN_78 = storeExecFire & execStoreIdx == 4'hD;
-  wire        _GEN_79 = storeExecFire & execStoreIdx == 4'hE;
-  wire        _GEN_80 = storeExecFire & (&execStoreIdx);
-  wire [62:0] _sbData_T =
+  wire        _GEN_77 = storeExecFire & execStoreIdx == 4'h0;
+  wire        _GEN_78 = storeExecFire & execStoreIdx == 4'h1;
+  wire        _GEN_79 = storeExecFire & execStoreIdx == 4'h2;
+  wire        _GEN_80 = storeExecFire & execStoreIdx == 4'h3;
+  wire        _GEN_81 = storeExecFire & execStoreIdx == 4'h4;
+  wire        _GEN_82 = storeExecFire & execStoreIdx == 4'h5;
+  wire        _GEN_83 = storeExecFire & execStoreIdx == 4'h6;
+  wire        _GEN_84 = storeExecFire & execStoreIdx == 4'h7;
+  wire        _GEN_85 = storeExecFire & execStoreIdx == 4'h8;
+  wire        _GEN_86 = storeExecFire & execStoreIdx == 4'h9;
+  wire        _GEN_87 = storeExecFire & execStoreIdx == 4'hA;
+  wire        _GEN_88 = storeExecFire & execStoreIdx == 4'hB;
+  wire        _GEN_89 = storeExecFire & execStoreIdx == 4'hC;
+  wire        _GEN_90 = storeExecFire & execStoreIdx == 4'hD;
+  wire        _GEN_91 = storeExecFire & execStoreIdx == 4'hE;
+  wire        _GEN_92 = storeExecFire & (&execStoreIdx);
+  wire [62:0] _storeBuffer_data_T =
     {31'h0, execReq_2_b} << {58'h0, _execute_io_out_2_addr[1:0], 3'h0};
-  wire [6:0]  _sbMask_T_1 =
+  wire [6:0]  _storeBuffer_mask_T_1 =
     {3'h0, execReq_2_d_fn[1:0] == 2'h0 ? 4'h1 : execReq_2_d_fn[1:0] == 2'h1 ? 4'h3 : 4'hF}
     << _execute_io_out_2_addr[1:0];
-  wire        _GEN_81 = io_mem_loadReq_ready & io_mem_loadReq_valid_0;
-  wire        _GEN_82 = sbPop & sbHead == 4'h0;
-  wire        _GEN_83 = ~_GEN_82 & sbValid_0;
-  wire        _GEN_84 = sbPop & sbHead == 4'h1;
-  wire        _GEN_85 = ~_GEN_84 & sbValid_1;
-  wire        _GEN_86 = sbPop & sbHead == 4'h2;
-  wire        _GEN_87 = ~_GEN_86 & sbValid_2;
-  wire        _GEN_88 = sbPop & sbHead == 4'h3;
-  wire        _GEN_89 = ~_GEN_88 & sbValid_3;
-  wire        _GEN_90 = sbPop & sbHead == 4'h4;
-  wire        _GEN_91 = ~_GEN_90 & sbValid_4;
-  wire        _GEN_92 = sbPop & sbHead == 4'h5;
-  wire        _GEN_93 = ~_GEN_92 & sbValid_5;
-  wire        _GEN_94 = sbPop & sbHead == 4'h6;
-  wire        _GEN_95 = ~_GEN_94 & sbValid_6;
-  wire        _GEN_96 = sbPop & sbHead == 4'h7;
-  wire        _GEN_97 = ~_GEN_96 & sbValid_7;
-  wire        _GEN_98 = sbPop & sbHead == 4'h8;
-  wire        _GEN_99 = ~_GEN_98 & sbValid_8;
-  wire        _GEN_100 = sbPop & sbHead == 4'h9;
-  wire        _GEN_101 = ~_GEN_100 & sbValid_9;
-  wire        _GEN_102 = sbPop & sbHead == 4'hA;
-  wire        _GEN_103 = ~_GEN_102 & sbValid_10;
-  wire        _GEN_104 = sbPop & sbHead == 4'hB;
-  wire        _GEN_105 = ~_GEN_104 & sbValid_11;
-  wire        _GEN_106 = sbPop & sbHead == 4'hC;
-  wire        _GEN_107 = ~_GEN_106 & sbValid_12;
-  wire        _GEN_108 = sbPop & sbHead == 4'hD;
-  wire        _GEN_109 = ~_GEN_108 & sbValid_13;
-  wire        _GEN_110 = sbPop & sbHead == 4'hE;
-  wire        _GEN_111 = ~_GEN_110 & sbValid_14;
-  wire        _GEN_112 = sbPop & (&sbHead);
-  wire        _GEN_113 = ~_GEN_112 & sbValid_15;
-  wire [1:0]  sbPushCount = {1'h0, lane0Store} + {1'h0, lane1Store};
-  wire [9:0]  survivingIqMask = iqValidMask & ~iqConsumedMask;
+  wire        _GEN_93 = io_mem_loadReq_ready & io_mem_loadReq_valid_0;
+  wire        _GEN_94 = sbPop & sbHead == 4'h0;
+  wire        _GEN_95 = ~_GEN_94 & sbValid_0;
+  wire        _GEN_96 = sbPop & sbHead == 4'h1;
+  wire        _GEN_97 = ~_GEN_96 & sbValid_1;
+  wire        _GEN_98 = sbPop & sbHead == 4'h2;
+  wire        _GEN_99 = ~_GEN_98 & sbValid_2;
+  wire        _GEN_100 = sbPop & sbHead == 4'h3;
+  wire        _GEN_101 = ~_GEN_100 & sbValid_3;
+  wire        _GEN_102 = sbPop & sbHead == 4'h4;
+  wire        _GEN_103 = ~_GEN_102 & sbValid_4;
+  wire        _GEN_104 = sbPop & sbHead == 4'h5;
+  wire        _GEN_105 = ~_GEN_104 & sbValid_5;
+  wire        _GEN_106 = sbPop & sbHead == 4'h6;
+  wire        _GEN_107 = ~_GEN_106 & sbValid_6;
+  wire        _GEN_108 = sbPop & sbHead == 4'h7;
+  wire        _GEN_109 = ~_GEN_108 & sbValid_7;
+  wire        _GEN_110 = sbPop & sbHead == 4'h8;
+  wire        _GEN_111 = ~_GEN_110 & sbValid_8;
+  wire        _GEN_112 = sbPop & sbHead == 4'h9;
+  wire        _GEN_113 = ~_GEN_112 & sbValid_9;
+  wire        _GEN_114 = sbPop & sbHead == 4'hA;
+  wire        _GEN_115 = ~_GEN_114 & sbValid_10;
+  wire        _GEN_116 = sbPop & sbHead == 4'hB;
+  wire        _GEN_117 = ~_GEN_116 & sbValid_11;
+  wire        _GEN_118 = sbPop & sbHead == 4'hC;
+  wire        _GEN_119 = ~_GEN_118 & sbValid_12;
+  wire        _GEN_120 = sbPop & sbHead == 4'hD;
+  wire        _GEN_121 = ~_GEN_120 & sbValid_13;
+  wire        _GEN_122 = sbPop & sbHead == 4'hE;
+  wire        _GEN_123 = ~_GEN_122 & sbValid_14;
+  wire        _GEN_124 = sbPop & (&sbHead);
+  wire        _GEN_125 = ~_GEN_124 & sbValid_15;
+  wire [1:0]  pushed = {1'h0, slots_0_pushStore} + {1'h0, slots_1_pushStore};
+  wire [9:0]  surviving = iqValidMask & ~consumed;
   always @(posedge clock) begin
     if (reset) begin
       halted <= 1'h0;
@@ -14789,7 +14757,7 @@ module Core(
       execOlderStores <= 16'h0;
     end
     else begin
-      halted <= ~_rob_io_redirect_valid & sbPop & casez_tmp == 32'h80000000 | halted;
+      halted <= ~_rob_io_redirect_valid & sbPop & casez_tmp_3 == 32'h80000000 | halted;
       if (_rob_io_redirect_valid) begin
         sbHead <= 4'h0;
         execOlderStores <= 16'h0;
@@ -14798,7 +14766,7 @@ module Core(
         if (sbPop)
           sbHead <= sbHead + 4'h1;
         if (execHold_2)
-          execOlderStores <= _GEN_64 & execOlderStores;
+          execOlderStores <= _GEN_67 & execOlderStores;
         else if (|_issueChoice_io_grant_2)
           execOlderStores <=
             ((_issueChoice_io_grant_2[0] ? iqOlderStores_0 : 16'h0)
@@ -14812,813 +14780,915 @@ module Core(
              | (_issueChoice_io_grant_2[8] ? iqOlderStores_8 : 16'h0)
              | (_issueChoice_io_grant_2[9] ? iqOlderStores_9 : 16'h0)) & ~sbPopMask;
       end
-      sbTail <= _rob_io_redirect_valid ? 4'h0 : sbTail + {2'h0, sbPushCount};
-      sbCount <=
-        _rob_io_redirect_valid ? 5'h0 : sbCount - {4'h0, sbPop} + {3'h0, sbPushCount};
+      sbTail <= _rob_io_redirect_valid ? 4'h0 : sbTail + {2'h0, pushed};
+      sbCount <= _rob_io_redirect_valid ? 5'h0 : sbCount - {4'h0, sbPop} + {3'h0, pushed};
       sbValid_0 <=
         ~_rob_io_redirect_valid
-        & (lane1Store ? _GEN_33 | _GEN_3 | _GEN_83 : _GEN_3 | _GEN_83);
+        & (slots_1_pushStore ? _GEN_35 | _GEN_5 | _GEN_95 : _GEN_5 | _GEN_95);
       sbValid_1 <=
         ~_rob_io_redirect_valid
-        & (lane1Store ? _GEN_34 | _GEN_5 | _GEN_85 : _GEN_5 | _GEN_85);
+        & (slots_1_pushStore ? _GEN_36 | _GEN_7 | _GEN_97 : _GEN_7 | _GEN_97);
       sbValid_2 <=
         ~_rob_io_redirect_valid
-        & (lane1Store ? _GEN_35 | _GEN_7 | _GEN_87 : _GEN_7 | _GEN_87);
+        & (slots_1_pushStore ? _GEN_37 | _GEN_9 | _GEN_99 : _GEN_9 | _GEN_99);
       sbValid_3 <=
         ~_rob_io_redirect_valid
-        & (lane1Store ? _GEN_36 | _GEN_9 | _GEN_89 : _GEN_9 | _GEN_89);
+        & (slots_1_pushStore ? _GEN_38 | _GEN_11 | _GEN_101 : _GEN_11 | _GEN_101);
       sbValid_4 <=
         ~_rob_io_redirect_valid
-        & (lane1Store ? _GEN_37 | _GEN_11 | _GEN_91 : _GEN_11 | _GEN_91);
+        & (slots_1_pushStore ? _GEN_39 | _GEN_13 | _GEN_103 : _GEN_13 | _GEN_103);
       sbValid_5 <=
         ~_rob_io_redirect_valid
-        & (lane1Store ? _GEN_38 | _GEN_13 | _GEN_93 : _GEN_13 | _GEN_93);
+        & (slots_1_pushStore ? _GEN_40 | _GEN_15 | _GEN_105 : _GEN_15 | _GEN_105);
       sbValid_6 <=
         ~_rob_io_redirect_valid
-        & (lane1Store ? _GEN_39 | _GEN_15 | _GEN_95 : _GEN_15 | _GEN_95);
+        & (slots_1_pushStore ? _GEN_41 | _GEN_17 | _GEN_107 : _GEN_17 | _GEN_107);
       sbValid_7 <=
         ~_rob_io_redirect_valid
-        & (lane1Store ? _GEN_40 | _GEN_17 | _GEN_97 : _GEN_17 | _GEN_97);
+        & (slots_1_pushStore ? _GEN_42 | _GEN_19 | _GEN_109 : _GEN_19 | _GEN_109);
       sbValid_8 <=
         ~_rob_io_redirect_valid
-        & (lane1Store ? _GEN_41 | _GEN_19 | _GEN_99 : _GEN_19 | _GEN_99);
+        & (slots_1_pushStore ? _GEN_43 | _GEN_21 | _GEN_111 : _GEN_21 | _GEN_111);
       sbValid_9 <=
         ~_rob_io_redirect_valid
-        & (lane1Store ? _GEN_42 | _GEN_21 | _GEN_101 : _GEN_21 | _GEN_101);
+        & (slots_1_pushStore ? _GEN_44 | _GEN_23 | _GEN_113 : _GEN_23 | _GEN_113);
       sbValid_10 <=
         ~_rob_io_redirect_valid
-        & (lane1Store ? _GEN_43 | _GEN_23 | _GEN_103 : _GEN_23 | _GEN_103);
+        & (slots_1_pushStore ? _GEN_45 | _GEN_25 | _GEN_115 : _GEN_25 | _GEN_115);
       sbValid_11 <=
         ~_rob_io_redirect_valid
-        & (lane1Store ? _GEN_44 | _GEN_25 | _GEN_105 : _GEN_25 | _GEN_105);
+        & (slots_1_pushStore ? _GEN_46 | _GEN_27 | _GEN_117 : _GEN_27 | _GEN_117);
       sbValid_12 <=
         ~_rob_io_redirect_valid
-        & (lane1Store ? _GEN_45 | _GEN_27 | _GEN_107 : _GEN_27 | _GEN_107);
+        & (slots_1_pushStore ? _GEN_47 | _GEN_29 | _GEN_119 : _GEN_29 | _GEN_119);
       sbValid_13 <=
         ~_rob_io_redirect_valid
-        & (lane1Store ? _GEN_46 | _GEN_29 | _GEN_109 : _GEN_29 | _GEN_109);
+        & (slots_1_pushStore ? _GEN_48 | _GEN_31 | _GEN_121 : _GEN_31 | _GEN_121);
       sbValid_14 <=
         ~_rob_io_redirect_valid
-        & (lane1Store ? _GEN_47 | _GEN_31 | _GEN_111 : _GEN_31 | _GEN_111);
+        & (slots_1_pushStore ? _GEN_49 | _GEN_33 | _GEN_123 : _GEN_33 | _GEN_123);
       sbValid_15 <=
         ~_rob_io_redirect_valid
-        & (lane1Store ? (&_sbSlot1_T) | _GEN_32 | _GEN_113 : _GEN_32 | _GEN_113);
+        & (slots_1_pushStore
+             ? (&_slots_1_storeIndex_T) | _GEN_34 | _GEN_125
+             : _GEN_34 | _GEN_125);
       sbExecuted_0 <=
-        _GEN_65 | ~(_rob_io_redirect_valid | _GEN_48)
-        & (lane0Store ? ~(_GEN_2 | _GEN_82) & sbExecuted_0 : ~_GEN_82 & sbExecuted_0);
+        _GEN_77 | ~(_rob_io_redirect_valid | _GEN_50)
+        & (slots_0_pushStore
+             ? ~(_GEN_4 | _GEN_94) & sbExecuted_0
+             : ~_GEN_94 & sbExecuted_0);
       sbExecuted_1 <=
-        _GEN_66 | ~(_rob_io_redirect_valid | _GEN_49)
-        & (lane0Store ? ~(_GEN_4 | _GEN_84) & sbExecuted_1 : ~_GEN_84 & sbExecuted_1);
+        _GEN_78 | ~(_rob_io_redirect_valid | _GEN_51)
+        & (slots_0_pushStore
+             ? ~(_GEN_6 | _GEN_96) & sbExecuted_1
+             : ~_GEN_96 & sbExecuted_1);
       sbExecuted_2 <=
-        _GEN_67 | ~(_rob_io_redirect_valid | _GEN_50)
-        & (lane0Store ? ~(_GEN_6 | _GEN_86) & sbExecuted_2 : ~_GEN_86 & sbExecuted_2);
+        _GEN_79 | ~(_rob_io_redirect_valid | _GEN_52)
+        & (slots_0_pushStore
+             ? ~(_GEN_8 | _GEN_98) & sbExecuted_2
+             : ~_GEN_98 & sbExecuted_2);
       sbExecuted_3 <=
-        _GEN_68 | ~(_rob_io_redirect_valid | _GEN_51)
-        & (lane0Store ? ~(_GEN_8 | _GEN_88) & sbExecuted_3 : ~_GEN_88 & sbExecuted_3);
+        _GEN_80 | ~(_rob_io_redirect_valid | _GEN_53)
+        & (slots_0_pushStore
+             ? ~(_GEN_10 | _GEN_100) & sbExecuted_3
+             : ~_GEN_100 & sbExecuted_3);
       sbExecuted_4 <=
-        _GEN_69 | ~(_rob_io_redirect_valid | _GEN_52)
-        & (lane0Store ? ~(_GEN_10 | _GEN_90) & sbExecuted_4 : ~_GEN_90 & sbExecuted_4);
+        _GEN_81 | ~(_rob_io_redirect_valid | _GEN_54)
+        & (slots_0_pushStore
+             ? ~(_GEN_12 | _GEN_102) & sbExecuted_4
+             : ~_GEN_102 & sbExecuted_4);
       sbExecuted_5 <=
-        _GEN_70 | ~(_rob_io_redirect_valid | _GEN_53)
-        & (lane0Store ? ~(_GEN_12 | _GEN_92) & sbExecuted_5 : ~_GEN_92 & sbExecuted_5);
+        _GEN_82 | ~(_rob_io_redirect_valid | _GEN_55)
+        & (slots_0_pushStore
+             ? ~(_GEN_14 | _GEN_104) & sbExecuted_5
+             : ~_GEN_104 & sbExecuted_5);
       sbExecuted_6 <=
-        _GEN_71 | ~(_rob_io_redirect_valid | _GEN_54)
-        & (lane0Store ? ~(_GEN_14 | _GEN_94) & sbExecuted_6 : ~_GEN_94 & sbExecuted_6);
+        _GEN_83 | ~(_rob_io_redirect_valid | _GEN_56)
+        & (slots_0_pushStore
+             ? ~(_GEN_16 | _GEN_106) & sbExecuted_6
+             : ~_GEN_106 & sbExecuted_6);
       sbExecuted_7 <=
-        _GEN_72 | ~(_rob_io_redirect_valid | _GEN_55)
-        & (lane0Store ? ~(_GEN_16 | _GEN_96) & sbExecuted_7 : ~_GEN_96 & sbExecuted_7);
+        _GEN_84 | ~(_rob_io_redirect_valid | _GEN_57)
+        & (slots_0_pushStore
+             ? ~(_GEN_18 | _GEN_108) & sbExecuted_7
+             : ~_GEN_108 & sbExecuted_7);
       sbExecuted_8 <=
-        _GEN_73 | ~(_rob_io_redirect_valid | _GEN_56)
-        & (lane0Store ? ~(_GEN_18 | _GEN_98) & sbExecuted_8 : ~_GEN_98 & sbExecuted_8);
+        _GEN_85 | ~(_rob_io_redirect_valid | _GEN_58)
+        & (slots_0_pushStore
+             ? ~(_GEN_20 | _GEN_110) & sbExecuted_8
+             : ~_GEN_110 & sbExecuted_8);
       sbExecuted_9 <=
-        _GEN_74 | ~(_rob_io_redirect_valid | _GEN_57)
-        & (lane0Store ? ~(_GEN_20 | _GEN_100) & sbExecuted_9 : ~_GEN_100 & sbExecuted_9);
+        _GEN_86 | ~(_rob_io_redirect_valid | _GEN_59)
+        & (slots_0_pushStore
+             ? ~(_GEN_22 | _GEN_112) & sbExecuted_9
+             : ~_GEN_112 & sbExecuted_9);
       sbExecuted_10 <=
-        _GEN_75 | ~(_rob_io_redirect_valid | _GEN_58)
-        & (lane0Store
-             ? ~(_GEN_22 | _GEN_102) & sbExecuted_10
-             : ~_GEN_102 & sbExecuted_10);
+        _GEN_87 | ~(_rob_io_redirect_valid | _GEN_60)
+        & (slots_0_pushStore
+             ? ~(_GEN_24 | _GEN_114) & sbExecuted_10
+             : ~_GEN_114 & sbExecuted_10);
       sbExecuted_11 <=
-        _GEN_76 | ~(_rob_io_redirect_valid | _GEN_59)
-        & (lane0Store
-             ? ~(_GEN_24 | _GEN_104) & sbExecuted_11
-             : ~_GEN_104 & sbExecuted_11);
+        _GEN_88 | ~(_rob_io_redirect_valid | _GEN_61)
+        & (slots_0_pushStore
+             ? ~(_GEN_26 | _GEN_116) & sbExecuted_11
+             : ~_GEN_116 & sbExecuted_11);
       sbExecuted_12 <=
-        _GEN_77 | ~(_rob_io_redirect_valid | _GEN_60)
-        & (lane0Store
-             ? ~(_GEN_26 | _GEN_106) & sbExecuted_12
-             : ~_GEN_106 & sbExecuted_12);
+        _GEN_89 | ~(_rob_io_redirect_valid | _GEN_62)
+        & (slots_0_pushStore
+             ? ~(_GEN_28 | _GEN_118) & sbExecuted_12
+             : ~_GEN_118 & sbExecuted_12);
       sbExecuted_13 <=
-        _GEN_78 | ~(_rob_io_redirect_valid | _GEN_61)
-        & (lane0Store
-             ? ~(_GEN_28 | _GEN_108) & sbExecuted_13
-             : ~_GEN_108 & sbExecuted_13);
+        _GEN_90 | ~(_rob_io_redirect_valid | _GEN_63)
+        & (slots_0_pushStore
+             ? ~(_GEN_30 | _GEN_120) & sbExecuted_13
+             : ~_GEN_120 & sbExecuted_13);
       sbExecuted_14 <=
-        _GEN_79 | ~(_rob_io_redirect_valid | _GEN_62)
-        & (lane0Store
-             ? ~(_GEN_30 | _GEN_110) & sbExecuted_14
-             : ~_GEN_110 & sbExecuted_14);
+        _GEN_91 | ~(_rob_io_redirect_valid | _GEN_64)
+        & (slots_0_pushStore
+             ? ~(_GEN_32 | _GEN_122) & sbExecuted_14
+             : ~_GEN_122 & sbExecuted_14);
       sbExecuted_15 <=
-        _GEN_80 | ~(_rob_io_redirect_valid | _GEN_63)
-        & (lane0Store
-             ? ~((&sbTail) | _GEN_112) & sbExecuted_15
-             : ~_GEN_112 & sbExecuted_15);
-      iqValid_0 <=
-        ~_rob_io_redirect_valid
-        & (alloc0Hit_10 | alloc1Hit_10 | ~(iqConsumedMask[0]) & iqValid_0);
-      iqValid_1 <=
-        ~_rob_io_redirect_valid
-        & (alloc0Hit_11 | alloc1Hit_11 | ~(iqConsumedMask[1]) & iqValid_1);
-      iqValid_2 <=
-        ~_rob_io_redirect_valid
-        & (alloc0Hit_12 | alloc1Hit_12 | ~(iqConsumedMask[2]) & iqValid_2);
-      iqValid_3 <=
-        ~_rob_io_redirect_valid
-        & (alloc0Hit_13 | alloc1Hit_13 | ~(iqConsumedMask[3]) & iqValid_3);
-      iqValid_4 <=
-        ~_rob_io_redirect_valid
-        & (alloc0Hit_14 | alloc1Hit_14 | ~(iqConsumedMask[4]) & iqValid_4);
-      iqValid_5 <=
-        ~_rob_io_redirect_valid
-        & (alloc0Hit_15 | alloc1Hit_15 | ~(iqConsumedMask[5]) & iqValid_5);
-      iqValid_6 <=
-        ~_rob_io_redirect_valid
-        & (alloc0Hit_16 | alloc1Hit_16 | ~(iqConsumedMask[6]) & iqValid_6);
-      iqValid_7 <=
-        ~_rob_io_redirect_valid
-        & (alloc0Hit_17 | alloc1Hit_17 | ~(iqConsumedMask[7]) & iqValid_7);
-      iqValid_8 <=
-        ~_rob_io_redirect_valid
-        & (alloc0Hit_18 | alloc1Hit_18 | ~(iqConsumedMask[8]) & iqValid_8);
-      iqValid_9 <=
-        ~_rob_io_redirect_valid
-        & (alloc0Hit_19 | alloc1Hit_19 | ~(iqConsumedMask[9]) & iqValid_9);
-      iqOlder_0 <=
-        _rob_io_redirect_valid
-          ? 10'h0
-          : alloc0Hit_10
-              ? survivingIqMask
-              : alloc1Hit_10
-                  ? survivingIqMask | alloc0Mask
-                  : iqConsumedMask[0] ? 10'h0 : iqOlder_0 & survivingIqMask;
-      iqOlder_1 <=
-        _rob_io_redirect_valid
-          ? 10'h0
-          : alloc0Hit_11
-              ? survivingIqMask
-              : alloc1Hit_11
-                  ? survivingIqMask | alloc0Mask
-                  : iqConsumedMask[1] ? 10'h0 : iqOlder_1 & survivingIqMask;
-      iqOlder_2 <=
-        _rob_io_redirect_valid
-          ? 10'h0
-          : alloc0Hit_12
-              ? survivingIqMask
-              : alloc1Hit_12
-                  ? survivingIqMask | alloc0Mask
-                  : iqConsumedMask[2] ? 10'h0 : iqOlder_2 & survivingIqMask;
-      iqOlder_3 <=
-        _rob_io_redirect_valid
-          ? 10'h0
-          : alloc0Hit_13
-              ? survivingIqMask
-              : alloc1Hit_13
-                  ? survivingIqMask | alloc0Mask
-                  : iqConsumedMask[3] ? 10'h0 : iqOlder_3 & survivingIqMask;
-      iqOlder_4 <=
-        _rob_io_redirect_valid
-          ? 10'h0
-          : alloc0Hit_14
-              ? survivingIqMask
-              : alloc1Hit_14
-                  ? survivingIqMask | alloc0Mask
-                  : iqConsumedMask[4] ? 10'h0 : iqOlder_4 & survivingIqMask;
-      iqOlder_5 <=
-        _rob_io_redirect_valid
-          ? 10'h0
-          : alloc0Hit_15
-              ? survivingIqMask
-              : alloc1Hit_15
-                  ? survivingIqMask | alloc0Mask
-                  : iqConsumedMask[5] ? 10'h0 : iqOlder_5 & survivingIqMask;
-      iqOlder_6 <=
-        _rob_io_redirect_valid
-          ? 10'h0
-          : alloc0Hit_16
-              ? survivingIqMask
-              : alloc1Hit_16
-                  ? survivingIqMask | alloc0Mask
-                  : iqConsumedMask[6] ? 10'h0 : iqOlder_6 & survivingIqMask;
-      iqOlder_7 <=
-        _rob_io_redirect_valid
-          ? 10'h0
-          : alloc0Hit_17
-              ? survivingIqMask
-              : alloc1Hit_17
-                  ? survivingIqMask | alloc0Mask
-                  : iqConsumedMask[7] ? 10'h0 : iqOlder_7 & survivingIqMask;
-      iqOlder_8 <=
-        _rob_io_redirect_valid
-          ? 10'h0
-          : alloc0Hit_18
-              ? survivingIqMask
-              : alloc1Hit_18
-                  ? survivingIqMask | alloc0Mask
-                  : iqConsumedMask[8] ? 10'h0 : iqOlder_8 & survivingIqMask;
-      iqOlder_9 <=
-        _rob_io_redirect_valid
-          ? 10'h0
-          : alloc0Hit_19
-              ? survivingIqMask
-              : alloc1Hit_19
-                  ? survivingIqMask | alloc0Mask
-                  : iqConsumedMask[9] ? 10'h0 : iqOlder_9 & survivingIqMask;
+        _GEN_92 | ~(_rob_io_redirect_valid | _GEN_65)
+        & (slots_0_pushStore
+             ? ~((&sbTail) | _GEN_124) & sbExecuted_15
+             : ~_GEN_124 & sbExecuted_15);
+      iqValid_0 <= allocatedIq[0] | ~_GEN_66 & iqValid_0;
+      iqValid_1 <= allocatedIq[1] | ~_GEN_68 & iqValid_1;
+      iqValid_2 <= allocatedIq[2] | ~_GEN_69 & iqValid_2;
+      iqValid_3 <= allocatedIq[3] | ~_GEN_70 & iqValid_3;
+      iqValid_4 <= allocatedIq[4] | ~_GEN_71 & iqValid_4;
+      iqValid_5 <= allocatedIq[5] | ~_GEN_72 & iqValid_5;
+      iqValid_6 <= allocatedIq[6] | ~_GEN_73 & iqValid_6;
+      iqValid_7 <= allocatedIq[7] | ~_GEN_74 & iqValid_7;
+      iqValid_8 <= allocatedIq[8] | ~_GEN_75 & iqValid_8;
+      iqValid_9 <= allocatedIq[9] | ~_GEN_76 & iqValid_9;
+      if (allocatedIq[0]) begin
+        if (slots_1_iqMask[0])
+          iqOlder_0 <= surviving | slots_0_iqMask;
+        else if (slots_0_iqMask[0])
+          iqOlder_0 <= surviving;
+      end
+      else
+        iqOlder_0 <= _GEN_66 ? 10'h0 : iqOlder_0 & surviving;
+      if (allocatedIq[1]) begin
+        if (slots_1_iqMask[1])
+          iqOlder_1 <= surviving | slots_0_iqMask;
+        else if (slots_0_iqMask[1])
+          iqOlder_1 <= surviving;
+      end
+      else
+        iqOlder_1 <= _GEN_68 ? 10'h0 : iqOlder_1 & surviving;
+      if (allocatedIq[2]) begin
+        if (slots_1_iqMask[2])
+          iqOlder_2 <= surviving | slots_0_iqMask;
+        else if (slots_0_iqMask[2])
+          iqOlder_2 <= surviving;
+      end
+      else
+        iqOlder_2 <= _GEN_69 ? 10'h0 : iqOlder_2 & surviving;
+      if (allocatedIq[3]) begin
+        if (slots_1_iqMask[3])
+          iqOlder_3 <= surviving | slots_0_iqMask;
+        else if (slots_0_iqMask[3])
+          iqOlder_3 <= surviving;
+      end
+      else
+        iqOlder_3 <= _GEN_70 ? 10'h0 : iqOlder_3 & surviving;
+      if (allocatedIq[4]) begin
+        if (slots_1_iqMask[4])
+          iqOlder_4 <= surviving | slots_0_iqMask;
+        else if (slots_0_iqMask[4])
+          iqOlder_4 <= surviving;
+      end
+      else
+        iqOlder_4 <= _GEN_71 ? 10'h0 : iqOlder_4 & surviving;
+      if (allocatedIq[5]) begin
+        if (slots_1_iqMask[5])
+          iqOlder_5 <= surviving | slots_0_iqMask;
+        else if (slots_0_iqMask[5])
+          iqOlder_5 <= surviving;
+      end
+      else
+        iqOlder_5 <= _GEN_72 ? 10'h0 : iqOlder_5 & surviving;
+      if (allocatedIq[6]) begin
+        if (slots_1_iqMask[6])
+          iqOlder_6 <= surviving | slots_0_iqMask;
+        else if (slots_0_iqMask[6])
+          iqOlder_6 <= surviving;
+      end
+      else
+        iqOlder_6 <= _GEN_73 ? 10'h0 : iqOlder_6 & surviving;
+      if (allocatedIq[7]) begin
+        if (slots_1_iqMask[7])
+          iqOlder_7 <= surviving | slots_0_iqMask;
+        else if (slots_0_iqMask[7])
+          iqOlder_7 <= surviving;
+      end
+      else
+        iqOlder_7 <= _GEN_74 ? 10'h0 : iqOlder_7 & surviving;
+      if (allocatedIq[8]) begin
+        if (slots_1_iqMask[8])
+          iqOlder_8 <= surviving | slots_0_iqMask;
+        else if (slots_0_iqMask[8])
+          iqOlder_8 <= surviving;
+      end
+      else
+        iqOlder_8 <= _GEN_75 ? 10'h0 : iqOlder_8 & surviving;
+      if (allocatedIq[9]) begin
+        if (slots_1_iqMask[9])
+          iqOlder_9 <= surviving | slots_0_iqMask;
+        else if (slots_0_iqMask[9])
+          iqOlder_9 <= surviving;
+      end
+      else
+        iqOlder_9 <= _GEN_76 ? 10'h0 : iqOlder_9 & surviving;
       execValid_0 <= ~_rob_io_redirect_valid & (|_issueChoice_io_grant_0);
       execValid_1 <=
         ~_rob_io_redirect_valid & (execHold_1 ? execValid_1 : (|_issueChoice_io_grant_1));
       execValid_2 <=
         ~_rob_io_redirect_valid & (execHold_2 ? execValid_2 : (|_issueChoice_io_grant_2));
     end
-    if (dispatchFire_1 & _rob_io_allocationTag_1_index == 5'h0) begin
+    if (rename_io_dispatch_1_valid & _rob_io_allocationTag_1_index == 5'h0) begin
       robHistory_0 <= io_fetch_packets_1_bits_history;
       robConditional_0 <= _decoder_io_d_1_branch;
       robJalr_0 <= _decoder_io_d_1_jalr;
     end
-    else if (dispatchFire_0 & _rob_io_allocationTag_0_index == 5'h0) begin
+    else if (prefixReady_1 & _rob_io_allocationTag_0_index == 5'h0) begin
       robHistory_0 <= io_fetch_packets_0_bits_history;
       robConditional_0 <= _decoder_io_d_0_branch;
       robJalr_0 <= _decoder_io_d_0_jalr;
     end
-    if (dispatchFire_1 & _rob_io_allocationTag_1_index == 5'h1) begin
+    if (rename_io_dispatch_1_valid & _rob_io_allocationTag_1_index == 5'h1) begin
       robHistory_1 <= io_fetch_packets_1_bits_history;
       robConditional_1 <= _decoder_io_d_1_branch;
       robJalr_1 <= _decoder_io_d_1_jalr;
     end
-    else if (dispatchFire_0 & _rob_io_allocationTag_0_index == 5'h1) begin
+    else if (prefixReady_1 & _rob_io_allocationTag_0_index == 5'h1) begin
       robHistory_1 <= io_fetch_packets_0_bits_history;
       robConditional_1 <= _decoder_io_d_0_branch;
       robJalr_1 <= _decoder_io_d_0_jalr;
     end
-    if (dispatchFire_1 & _rob_io_allocationTag_1_index == 5'h2) begin
+    if (rename_io_dispatch_1_valid & _rob_io_allocationTag_1_index == 5'h2) begin
       robHistory_2 <= io_fetch_packets_1_bits_history;
       robConditional_2 <= _decoder_io_d_1_branch;
       robJalr_2 <= _decoder_io_d_1_jalr;
     end
-    else if (dispatchFire_0 & _rob_io_allocationTag_0_index == 5'h2) begin
+    else if (prefixReady_1 & _rob_io_allocationTag_0_index == 5'h2) begin
       robHistory_2 <= io_fetch_packets_0_bits_history;
       robConditional_2 <= _decoder_io_d_0_branch;
       robJalr_2 <= _decoder_io_d_0_jalr;
     end
-    if (dispatchFire_1 & _rob_io_allocationTag_1_index == 5'h3) begin
+    if (rename_io_dispatch_1_valid & _rob_io_allocationTag_1_index == 5'h3) begin
       robHistory_3 <= io_fetch_packets_1_bits_history;
       robConditional_3 <= _decoder_io_d_1_branch;
       robJalr_3 <= _decoder_io_d_1_jalr;
     end
-    else if (dispatchFire_0 & _rob_io_allocationTag_0_index == 5'h3) begin
+    else if (prefixReady_1 & _rob_io_allocationTag_0_index == 5'h3) begin
       robHistory_3 <= io_fetch_packets_0_bits_history;
       robConditional_3 <= _decoder_io_d_0_branch;
       robJalr_3 <= _decoder_io_d_0_jalr;
     end
-    if (dispatchFire_1 & _rob_io_allocationTag_1_index == 5'h4) begin
+    if (rename_io_dispatch_1_valid & _rob_io_allocationTag_1_index == 5'h4) begin
       robHistory_4 <= io_fetch_packets_1_bits_history;
       robConditional_4 <= _decoder_io_d_1_branch;
       robJalr_4 <= _decoder_io_d_1_jalr;
     end
-    else if (dispatchFire_0 & _rob_io_allocationTag_0_index == 5'h4) begin
+    else if (prefixReady_1 & _rob_io_allocationTag_0_index == 5'h4) begin
       robHistory_4 <= io_fetch_packets_0_bits_history;
       robConditional_4 <= _decoder_io_d_0_branch;
       robJalr_4 <= _decoder_io_d_0_jalr;
     end
-    if (dispatchFire_1 & _rob_io_allocationTag_1_index == 5'h5) begin
+    if (rename_io_dispatch_1_valid & _rob_io_allocationTag_1_index == 5'h5) begin
       robHistory_5 <= io_fetch_packets_1_bits_history;
       robConditional_5 <= _decoder_io_d_1_branch;
       robJalr_5 <= _decoder_io_d_1_jalr;
     end
-    else if (dispatchFire_0 & _rob_io_allocationTag_0_index == 5'h5) begin
+    else if (prefixReady_1 & _rob_io_allocationTag_0_index == 5'h5) begin
       robHistory_5 <= io_fetch_packets_0_bits_history;
       robConditional_5 <= _decoder_io_d_0_branch;
       robJalr_5 <= _decoder_io_d_0_jalr;
     end
-    if (dispatchFire_1 & _rob_io_allocationTag_1_index == 5'h6) begin
+    if (rename_io_dispatch_1_valid & _rob_io_allocationTag_1_index == 5'h6) begin
       robHistory_6 <= io_fetch_packets_1_bits_history;
       robConditional_6 <= _decoder_io_d_1_branch;
       robJalr_6 <= _decoder_io_d_1_jalr;
     end
-    else if (dispatchFire_0 & _rob_io_allocationTag_0_index == 5'h6) begin
+    else if (prefixReady_1 & _rob_io_allocationTag_0_index == 5'h6) begin
       robHistory_6 <= io_fetch_packets_0_bits_history;
       robConditional_6 <= _decoder_io_d_0_branch;
       robJalr_6 <= _decoder_io_d_0_jalr;
     end
-    if (dispatchFire_1 & _rob_io_allocationTag_1_index == 5'h7) begin
+    if (rename_io_dispatch_1_valid & _rob_io_allocationTag_1_index == 5'h7) begin
       robHistory_7 <= io_fetch_packets_1_bits_history;
       robConditional_7 <= _decoder_io_d_1_branch;
       robJalr_7 <= _decoder_io_d_1_jalr;
     end
-    else if (dispatchFire_0 & _rob_io_allocationTag_0_index == 5'h7) begin
+    else if (prefixReady_1 & _rob_io_allocationTag_0_index == 5'h7) begin
       robHistory_7 <= io_fetch_packets_0_bits_history;
       robConditional_7 <= _decoder_io_d_0_branch;
       robJalr_7 <= _decoder_io_d_0_jalr;
     end
-    if (dispatchFire_1 & _rob_io_allocationTag_1_index == 5'h8) begin
+    if (rename_io_dispatch_1_valid & _rob_io_allocationTag_1_index == 5'h8) begin
       robHistory_8 <= io_fetch_packets_1_bits_history;
       robConditional_8 <= _decoder_io_d_1_branch;
       robJalr_8 <= _decoder_io_d_1_jalr;
     end
-    else if (dispatchFire_0 & _rob_io_allocationTag_0_index == 5'h8) begin
+    else if (prefixReady_1 & _rob_io_allocationTag_0_index == 5'h8) begin
       robHistory_8 <= io_fetch_packets_0_bits_history;
       robConditional_8 <= _decoder_io_d_0_branch;
       robJalr_8 <= _decoder_io_d_0_jalr;
     end
-    if (dispatchFire_1 & _rob_io_allocationTag_1_index == 5'h9) begin
+    if (rename_io_dispatch_1_valid & _rob_io_allocationTag_1_index == 5'h9) begin
       robHistory_9 <= io_fetch_packets_1_bits_history;
       robConditional_9 <= _decoder_io_d_1_branch;
       robJalr_9 <= _decoder_io_d_1_jalr;
     end
-    else if (dispatchFire_0 & _rob_io_allocationTag_0_index == 5'h9) begin
+    else if (prefixReady_1 & _rob_io_allocationTag_0_index == 5'h9) begin
       robHistory_9 <= io_fetch_packets_0_bits_history;
       robConditional_9 <= _decoder_io_d_0_branch;
       robJalr_9 <= _decoder_io_d_0_jalr;
     end
-    if (dispatchFire_1 & _rob_io_allocationTag_1_index == 5'hA) begin
+    if (rename_io_dispatch_1_valid & _rob_io_allocationTag_1_index == 5'hA) begin
       robHistory_10 <= io_fetch_packets_1_bits_history;
       robConditional_10 <= _decoder_io_d_1_branch;
       robJalr_10 <= _decoder_io_d_1_jalr;
     end
-    else if (dispatchFire_0 & _rob_io_allocationTag_0_index == 5'hA) begin
+    else if (prefixReady_1 & _rob_io_allocationTag_0_index == 5'hA) begin
       robHistory_10 <= io_fetch_packets_0_bits_history;
       robConditional_10 <= _decoder_io_d_0_branch;
       robJalr_10 <= _decoder_io_d_0_jalr;
     end
-    if (dispatchFire_1 & _rob_io_allocationTag_1_index == 5'hB) begin
+    if (rename_io_dispatch_1_valid & _rob_io_allocationTag_1_index == 5'hB) begin
       robHistory_11 <= io_fetch_packets_1_bits_history;
       robConditional_11 <= _decoder_io_d_1_branch;
       robJalr_11 <= _decoder_io_d_1_jalr;
     end
-    else if (dispatchFire_0 & _rob_io_allocationTag_0_index == 5'hB) begin
+    else if (prefixReady_1 & _rob_io_allocationTag_0_index == 5'hB) begin
       robHistory_11 <= io_fetch_packets_0_bits_history;
       robConditional_11 <= _decoder_io_d_0_branch;
       robJalr_11 <= _decoder_io_d_0_jalr;
     end
-    if (dispatchFire_1 & _rob_io_allocationTag_1_index == 5'hC) begin
+    if (rename_io_dispatch_1_valid & _rob_io_allocationTag_1_index == 5'hC) begin
       robHistory_12 <= io_fetch_packets_1_bits_history;
       robConditional_12 <= _decoder_io_d_1_branch;
       robJalr_12 <= _decoder_io_d_1_jalr;
     end
-    else if (dispatchFire_0 & _rob_io_allocationTag_0_index == 5'hC) begin
+    else if (prefixReady_1 & _rob_io_allocationTag_0_index == 5'hC) begin
       robHistory_12 <= io_fetch_packets_0_bits_history;
       robConditional_12 <= _decoder_io_d_0_branch;
       robJalr_12 <= _decoder_io_d_0_jalr;
     end
-    if (dispatchFire_1 & _rob_io_allocationTag_1_index == 5'hD) begin
+    if (rename_io_dispatch_1_valid & _rob_io_allocationTag_1_index == 5'hD) begin
       robHistory_13 <= io_fetch_packets_1_bits_history;
       robConditional_13 <= _decoder_io_d_1_branch;
       robJalr_13 <= _decoder_io_d_1_jalr;
     end
-    else if (dispatchFire_0 & _rob_io_allocationTag_0_index == 5'hD) begin
+    else if (prefixReady_1 & _rob_io_allocationTag_0_index == 5'hD) begin
       robHistory_13 <= io_fetch_packets_0_bits_history;
       robConditional_13 <= _decoder_io_d_0_branch;
       robJalr_13 <= _decoder_io_d_0_jalr;
     end
-    if (dispatchFire_1 & _rob_io_allocationTag_1_index == 5'hE) begin
+    if (rename_io_dispatch_1_valid & _rob_io_allocationTag_1_index == 5'hE) begin
       robHistory_14 <= io_fetch_packets_1_bits_history;
       robConditional_14 <= _decoder_io_d_1_branch;
       robJalr_14 <= _decoder_io_d_1_jalr;
     end
-    else if (dispatchFire_0 & _rob_io_allocationTag_0_index == 5'hE) begin
+    else if (prefixReady_1 & _rob_io_allocationTag_0_index == 5'hE) begin
       robHistory_14 <= io_fetch_packets_0_bits_history;
       robConditional_14 <= _decoder_io_d_0_branch;
       robJalr_14 <= _decoder_io_d_0_jalr;
     end
-    if (dispatchFire_1 & _rob_io_allocationTag_1_index == 5'hF) begin
+    if (rename_io_dispatch_1_valid & _rob_io_allocationTag_1_index == 5'hF) begin
       robHistory_15 <= io_fetch_packets_1_bits_history;
       robConditional_15 <= _decoder_io_d_1_branch;
       robJalr_15 <= _decoder_io_d_1_jalr;
     end
-    else if (dispatchFire_0 & _rob_io_allocationTag_0_index == 5'hF) begin
+    else if (prefixReady_1 & _rob_io_allocationTag_0_index == 5'hF) begin
       robHistory_15 <= io_fetch_packets_0_bits_history;
       robConditional_15 <= _decoder_io_d_0_branch;
       robJalr_15 <= _decoder_io_d_0_jalr;
     end
-    if (dispatchFire_1 & _rob_io_allocationTag_1_index == 5'h10) begin
+    if (rename_io_dispatch_1_valid & _rob_io_allocationTag_1_index == 5'h10) begin
       robHistory_16 <= io_fetch_packets_1_bits_history;
       robConditional_16 <= _decoder_io_d_1_branch;
       robJalr_16 <= _decoder_io_d_1_jalr;
     end
-    else if (dispatchFire_0 & _rob_io_allocationTag_0_index == 5'h10) begin
+    else if (prefixReady_1 & _rob_io_allocationTag_0_index == 5'h10) begin
       robHistory_16 <= io_fetch_packets_0_bits_history;
       robConditional_16 <= _decoder_io_d_0_branch;
       robJalr_16 <= _decoder_io_d_0_jalr;
     end
-    if (dispatchFire_1 & _rob_io_allocationTag_1_index == 5'h11) begin
+    if (rename_io_dispatch_1_valid & _rob_io_allocationTag_1_index == 5'h11) begin
       robHistory_17 <= io_fetch_packets_1_bits_history;
       robConditional_17 <= _decoder_io_d_1_branch;
       robJalr_17 <= _decoder_io_d_1_jalr;
     end
-    else if (dispatchFire_0 & _rob_io_allocationTag_0_index == 5'h11) begin
+    else if (prefixReady_1 & _rob_io_allocationTag_0_index == 5'h11) begin
       robHistory_17 <= io_fetch_packets_0_bits_history;
       robConditional_17 <= _decoder_io_d_0_branch;
       robJalr_17 <= _decoder_io_d_0_jalr;
     end
-    if (dispatchFire_1 & _rob_io_allocationTag_1_index == 5'h12) begin
+    if (rename_io_dispatch_1_valid & _rob_io_allocationTag_1_index == 5'h12) begin
       robHistory_18 <= io_fetch_packets_1_bits_history;
       robConditional_18 <= _decoder_io_d_1_branch;
       robJalr_18 <= _decoder_io_d_1_jalr;
     end
-    else if (dispatchFire_0 & _rob_io_allocationTag_0_index == 5'h12) begin
+    else if (prefixReady_1 & _rob_io_allocationTag_0_index == 5'h12) begin
       robHistory_18 <= io_fetch_packets_0_bits_history;
       robConditional_18 <= _decoder_io_d_0_branch;
       robJalr_18 <= _decoder_io_d_0_jalr;
     end
-    if (dispatchFire_1 & _rob_io_allocationTag_1_index == 5'h13) begin
+    if (rename_io_dispatch_1_valid & _rob_io_allocationTag_1_index == 5'h13) begin
       robHistory_19 <= io_fetch_packets_1_bits_history;
       robConditional_19 <= _decoder_io_d_1_branch;
       robJalr_19 <= _decoder_io_d_1_jalr;
     end
-    else if (dispatchFire_0 & _rob_io_allocationTag_0_index == 5'h13) begin
+    else if (prefixReady_1 & _rob_io_allocationTag_0_index == 5'h13) begin
       robHistory_19 <= io_fetch_packets_0_bits_history;
       robConditional_19 <= _decoder_io_d_0_branch;
       robJalr_19 <= _decoder_io_d_0_jalr;
     end
-    if (dispatchFire_1 & _rob_io_allocationTag_1_index == 5'h14) begin
+    if (rename_io_dispatch_1_valid & _rob_io_allocationTag_1_index == 5'h14) begin
       robHistory_20 <= io_fetch_packets_1_bits_history;
       robConditional_20 <= _decoder_io_d_1_branch;
       robJalr_20 <= _decoder_io_d_1_jalr;
     end
-    else if (dispatchFire_0 & _rob_io_allocationTag_0_index == 5'h14) begin
+    else if (prefixReady_1 & _rob_io_allocationTag_0_index == 5'h14) begin
       robHistory_20 <= io_fetch_packets_0_bits_history;
       robConditional_20 <= _decoder_io_d_0_branch;
       robJalr_20 <= _decoder_io_d_0_jalr;
     end
-    if (dispatchFire_1 & _rob_io_allocationTag_1_index == 5'h15) begin
+    if (rename_io_dispatch_1_valid & _rob_io_allocationTag_1_index == 5'h15) begin
       robHistory_21 <= io_fetch_packets_1_bits_history;
       robConditional_21 <= _decoder_io_d_1_branch;
       robJalr_21 <= _decoder_io_d_1_jalr;
     end
-    else if (dispatchFire_0 & _rob_io_allocationTag_0_index == 5'h15) begin
+    else if (prefixReady_1 & _rob_io_allocationTag_0_index == 5'h15) begin
       robHistory_21 <= io_fetch_packets_0_bits_history;
       robConditional_21 <= _decoder_io_d_0_branch;
       robJalr_21 <= _decoder_io_d_0_jalr;
     end
-    if (dispatchFire_1 & _rob_io_allocationTag_1_index == 5'h16) begin
+    if (rename_io_dispatch_1_valid & _rob_io_allocationTag_1_index == 5'h16) begin
       robHistory_22 <= io_fetch_packets_1_bits_history;
       robConditional_22 <= _decoder_io_d_1_branch;
       robJalr_22 <= _decoder_io_d_1_jalr;
     end
-    else if (dispatchFire_0 & _rob_io_allocationTag_0_index == 5'h16) begin
+    else if (prefixReady_1 & _rob_io_allocationTag_0_index == 5'h16) begin
       robHistory_22 <= io_fetch_packets_0_bits_history;
       robConditional_22 <= _decoder_io_d_0_branch;
       robJalr_22 <= _decoder_io_d_0_jalr;
     end
-    if (dispatchFire_1 & _rob_io_allocationTag_1_index == 5'h17) begin
+    if (rename_io_dispatch_1_valid & _rob_io_allocationTag_1_index == 5'h17) begin
       robHistory_23 <= io_fetch_packets_1_bits_history;
       robConditional_23 <= _decoder_io_d_1_branch;
       robJalr_23 <= _decoder_io_d_1_jalr;
     end
-    else if (dispatchFire_0 & _rob_io_allocationTag_0_index == 5'h17) begin
+    else if (prefixReady_1 & _rob_io_allocationTag_0_index == 5'h17) begin
       robHistory_23 <= io_fetch_packets_0_bits_history;
       robConditional_23 <= _decoder_io_d_0_branch;
       robJalr_23 <= _decoder_io_d_0_jalr;
     end
-    if (dispatchFire_1 & _rob_io_allocationTag_1_index == 5'h18) begin
+    if (rename_io_dispatch_1_valid & _rob_io_allocationTag_1_index == 5'h18) begin
       robHistory_24 <= io_fetch_packets_1_bits_history;
       robConditional_24 <= _decoder_io_d_1_branch;
       robJalr_24 <= _decoder_io_d_1_jalr;
     end
-    else if (dispatchFire_0 & _rob_io_allocationTag_0_index == 5'h18) begin
+    else if (prefixReady_1 & _rob_io_allocationTag_0_index == 5'h18) begin
       robHistory_24 <= io_fetch_packets_0_bits_history;
       robConditional_24 <= _decoder_io_d_0_branch;
       robJalr_24 <= _decoder_io_d_0_jalr;
     end
-    if (dispatchFire_1 & _rob_io_allocationTag_1_index == 5'h19) begin
+    if (rename_io_dispatch_1_valid & _rob_io_allocationTag_1_index == 5'h19) begin
       robHistory_25 <= io_fetch_packets_1_bits_history;
       robConditional_25 <= _decoder_io_d_1_branch;
       robJalr_25 <= _decoder_io_d_1_jalr;
     end
-    else if (dispatchFire_0 & _rob_io_allocationTag_0_index == 5'h19) begin
+    else if (prefixReady_1 & _rob_io_allocationTag_0_index == 5'h19) begin
       robHistory_25 <= io_fetch_packets_0_bits_history;
       robConditional_25 <= _decoder_io_d_0_branch;
       robJalr_25 <= _decoder_io_d_0_jalr;
     end
-    if (dispatchFire_1 & _rob_io_allocationTag_1_index == 5'h1A) begin
+    if (rename_io_dispatch_1_valid & _rob_io_allocationTag_1_index == 5'h1A) begin
       robHistory_26 <= io_fetch_packets_1_bits_history;
       robConditional_26 <= _decoder_io_d_1_branch;
       robJalr_26 <= _decoder_io_d_1_jalr;
     end
-    else if (dispatchFire_0 & _rob_io_allocationTag_0_index == 5'h1A) begin
+    else if (prefixReady_1 & _rob_io_allocationTag_0_index == 5'h1A) begin
       robHistory_26 <= io_fetch_packets_0_bits_history;
       robConditional_26 <= _decoder_io_d_0_branch;
       robJalr_26 <= _decoder_io_d_0_jalr;
     end
-    if (dispatchFire_1 & _rob_io_allocationTag_1_index == 5'h1B) begin
+    if (rename_io_dispatch_1_valid & _rob_io_allocationTag_1_index == 5'h1B) begin
       robHistory_27 <= io_fetch_packets_1_bits_history;
       robConditional_27 <= _decoder_io_d_1_branch;
       robJalr_27 <= _decoder_io_d_1_jalr;
     end
-    else if (dispatchFire_0 & _rob_io_allocationTag_0_index == 5'h1B) begin
+    else if (prefixReady_1 & _rob_io_allocationTag_0_index == 5'h1B) begin
       robHistory_27 <= io_fetch_packets_0_bits_history;
       robConditional_27 <= _decoder_io_d_0_branch;
       robJalr_27 <= _decoder_io_d_0_jalr;
     end
-    if (dispatchFire_1 & _rob_io_allocationTag_1_index == 5'h1C) begin
+    if (rename_io_dispatch_1_valid & _rob_io_allocationTag_1_index == 5'h1C) begin
       robHistory_28 <= io_fetch_packets_1_bits_history;
       robConditional_28 <= _decoder_io_d_1_branch;
       robJalr_28 <= _decoder_io_d_1_jalr;
     end
-    else if (dispatchFire_0 & _rob_io_allocationTag_0_index == 5'h1C) begin
+    else if (prefixReady_1 & _rob_io_allocationTag_0_index == 5'h1C) begin
       robHistory_28 <= io_fetch_packets_0_bits_history;
       robConditional_28 <= _decoder_io_d_0_branch;
       robJalr_28 <= _decoder_io_d_0_jalr;
     end
-    if (dispatchFire_1 & _rob_io_allocationTag_1_index == 5'h1D) begin
+    if (rename_io_dispatch_1_valid & _rob_io_allocationTag_1_index == 5'h1D) begin
       robHistory_29 <= io_fetch_packets_1_bits_history;
       robConditional_29 <= _decoder_io_d_1_branch;
       robJalr_29 <= _decoder_io_d_1_jalr;
     end
-    else if (dispatchFire_0 & _rob_io_allocationTag_0_index == 5'h1D) begin
+    else if (prefixReady_1 & _rob_io_allocationTag_0_index == 5'h1D) begin
       robHistory_29 <= io_fetch_packets_0_bits_history;
       robConditional_29 <= _decoder_io_d_0_branch;
       robJalr_29 <= _decoder_io_d_0_jalr;
     end
-    if (dispatchFire_1 & _rob_io_allocationTag_1_index == 5'h1E) begin
+    if (rename_io_dispatch_1_valid & _rob_io_allocationTag_1_index == 5'h1E) begin
       robHistory_30 <= io_fetch_packets_1_bits_history;
       robConditional_30 <= _decoder_io_d_1_branch;
       robJalr_30 <= _decoder_io_d_1_jalr;
     end
-    else if (dispatchFire_0 & _rob_io_allocationTag_0_index == 5'h1E) begin
+    else if (prefixReady_1 & _rob_io_allocationTag_0_index == 5'h1E) begin
       robHistory_30 <= io_fetch_packets_0_bits_history;
       robConditional_30 <= _decoder_io_d_0_branch;
       robJalr_30 <= _decoder_io_d_0_jalr;
     end
-    if (dispatchFire_1 & (&_rob_io_allocationTag_1_index)) begin
+    if (rename_io_dispatch_1_valid & (&_rob_io_allocationTag_1_index)) begin
       robHistory_31 <= io_fetch_packets_1_bits_history;
       robConditional_31 <= _decoder_io_d_1_branch;
       robJalr_31 <= _decoder_io_d_1_jalr;
     end
-    else if (dispatchFire_0 & (&_rob_io_allocationTag_0_index)) begin
+    else if (prefixReady_1 & (&_rob_io_allocationTag_0_index)) begin
       robHistory_31 <= io_fetch_packets_0_bits_history;
       robConditional_31 <= _decoder_io_d_0_branch;
       robJalr_31 <= _decoder_io_d_0_jalr;
     end
-    if (_GEN_81 & execReq_2_tag_index == 5'h0) begin
+    if (_GEN_93 & execReq_2_tag_index == 5'h0) begin
       loadOffset_0 <= _execute_io_out_2_addr[1:0];
       loadFn_0 <= execReq_2_d_fn;
     end
-    if (_GEN_81 & execReq_2_tag_index == 5'h1) begin
+    if (_GEN_93 & execReq_2_tag_index == 5'h1) begin
       loadOffset_1 <= _execute_io_out_2_addr[1:0];
       loadFn_1 <= execReq_2_d_fn;
     end
-    if (_GEN_81 & execReq_2_tag_index == 5'h2) begin
+    if (_GEN_93 & execReq_2_tag_index == 5'h2) begin
       loadOffset_2 <= _execute_io_out_2_addr[1:0];
       loadFn_2 <= execReq_2_d_fn;
     end
-    if (_GEN_81 & execReq_2_tag_index == 5'h3) begin
+    if (_GEN_93 & execReq_2_tag_index == 5'h3) begin
       loadOffset_3 <= _execute_io_out_2_addr[1:0];
       loadFn_3 <= execReq_2_d_fn;
     end
-    if (_GEN_81 & execReq_2_tag_index == 5'h4) begin
+    if (_GEN_93 & execReq_2_tag_index == 5'h4) begin
       loadOffset_4 <= _execute_io_out_2_addr[1:0];
       loadFn_4 <= execReq_2_d_fn;
     end
-    if (_GEN_81 & execReq_2_tag_index == 5'h5) begin
+    if (_GEN_93 & execReq_2_tag_index == 5'h5) begin
       loadOffset_5 <= _execute_io_out_2_addr[1:0];
       loadFn_5 <= execReq_2_d_fn;
     end
-    if (_GEN_81 & execReq_2_tag_index == 5'h6) begin
+    if (_GEN_93 & execReq_2_tag_index == 5'h6) begin
       loadOffset_6 <= _execute_io_out_2_addr[1:0];
       loadFn_6 <= execReq_2_d_fn;
     end
-    if (_GEN_81 & execReq_2_tag_index == 5'h7) begin
+    if (_GEN_93 & execReq_2_tag_index == 5'h7) begin
       loadOffset_7 <= _execute_io_out_2_addr[1:0];
       loadFn_7 <= execReq_2_d_fn;
     end
-    if (_GEN_81 & execReq_2_tag_index == 5'h8) begin
+    if (_GEN_93 & execReq_2_tag_index == 5'h8) begin
       loadOffset_8 <= _execute_io_out_2_addr[1:0];
       loadFn_8 <= execReq_2_d_fn;
     end
-    if (_GEN_81 & execReq_2_tag_index == 5'h9) begin
+    if (_GEN_93 & execReq_2_tag_index == 5'h9) begin
       loadOffset_9 <= _execute_io_out_2_addr[1:0];
       loadFn_9 <= execReq_2_d_fn;
     end
-    if (_GEN_81 & execReq_2_tag_index == 5'hA) begin
+    if (_GEN_93 & execReq_2_tag_index == 5'hA) begin
       loadOffset_10 <= _execute_io_out_2_addr[1:0];
       loadFn_10 <= execReq_2_d_fn;
     end
-    if (_GEN_81 & execReq_2_tag_index == 5'hB) begin
+    if (_GEN_93 & execReq_2_tag_index == 5'hB) begin
       loadOffset_11 <= _execute_io_out_2_addr[1:0];
       loadFn_11 <= execReq_2_d_fn;
     end
-    if (_GEN_81 & execReq_2_tag_index == 5'hC) begin
+    if (_GEN_93 & execReq_2_tag_index == 5'hC) begin
       loadOffset_12 <= _execute_io_out_2_addr[1:0];
       loadFn_12 <= execReq_2_d_fn;
     end
-    if (_GEN_81 & execReq_2_tag_index == 5'hD) begin
+    if (_GEN_93 & execReq_2_tag_index == 5'hD) begin
       loadOffset_13 <= _execute_io_out_2_addr[1:0];
       loadFn_13 <= execReq_2_d_fn;
     end
-    if (_GEN_81 & execReq_2_tag_index == 5'hE) begin
+    if (_GEN_93 & execReq_2_tag_index == 5'hE) begin
       loadOffset_14 <= _execute_io_out_2_addr[1:0];
       loadFn_14 <= execReq_2_d_fn;
     end
-    if (_GEN_81 & execReq_2_tag_index == 5'hF) begin
+    if (_GEN_93 & execReq_2_tag_index == 5'hF) begin
       loadOffset_15 <= _execute_io_out_2_addr[1:0];
       loadFn_15 <= execReq_2_d_fn;
     end
-    if (_GEN_81 & execReq_2_tag_index == 5'h10) begin
+    if (_GEN_93 & execReq_2_tag_index == 5'h10) begin
       loadOffset_16 <= _execute_io_out_2_addr[1:0];
       loadFn_16 <= execReq_2_d_fn;
     end
-    if (_GEN_81 & execReq_2_tag_index == 5'h11) begin
+    if (_GEN_93 & execReq_2_tag_index == 5'h11) begin
       loadOffset_17 <= _execute_io_out_2_addr[1:0];
       loadFn_17 <= execReq_2_d_fn;
     end
-    if (_GEN_81 & execReq_2_tag_index == 5'h12) begin
+    if (_GEN_93 & execReq_2_tag_index == 5'h12) begin
       loadOffset_18 <= _execute_io_out_2_addr[1:0];
       loadFn_18 <= execReq_2_d_fn;
     end
-    if (_GEN_81 & execReq_2_tag_index == 5'h13) begin
+    if (_GEN_93 & execReq_2_tag_index == 5'h13) begin
       loadOffset_19 <= _execute_io_out_2_addr[1:0];
       loadFn_19 <= execReq_2_d_fn;
     end
-    if (_GEN_81 & execReq_2_tag_index == 5'h14) begin
+    if (_GEN_93 & execReq_2_tag_index == 5'h14) begin
       loadOffset_20 <= _execute_io_out_2_addr[1:0];
       loadFn_20 <= execReq_2_d_fn;
     end
-    if (_GEN_81 & execReq_2_tag_index == 5'h15) begin
+    if (_GEN_93 & execReq_2_tag_index == 5'h15) begin
       loadOffset_21 <= _execute_io_out_2_addr[1:0];
       loadFn_21 <= execReq_2_d_fn;
     end
-    if (_GEN_81 & execReq_2_tag_index == 5'h16) begin
+    if (_GEN_93 & execReq_2_tag_index == 5'h16) begin
       loadOffset_22 <= _execute_io_out_2_addr[1:0];
       loadFn_22 <= execReq_2_d_fn;
     end
-    if (_GEN_81 & execReq_2_tag_index == 5'h17) begin
+    if (_GEN_93 & execReq_2_tag_index == 5'h17) begin
       loadOffset_23 <= _execute_io_out_2_addr[1:0];
       loadFn_23 <= execReq_2_d_fn;
     end
-    if (_GEN_81 & execReq_2_tag_index == 5'h18) begin
+    if (_GEN_93 & execReq_2_tag_index == 5'h18) begin
       loadOffset_24 <= _execute_io_out_2_addr[1:0];
       loadFn_24 <= execReq_2_d_fn;
     end
-    if (_GEN_81 & execReq_2_tag_index == 5'h19) begin
+    if (_GEN_93 & execReq_2_tag_index == 5'h19) begin
       loadOffset_25 <= _execute_io_out_2_addr[1:0];
       loadFn_25 <= execReq_2_d_fn;
     end
-    if (_GEN_81 & execReq_2_tag_index == 5'h1A) begin
+    if (_GEN_93 & execReq_2_tag_index == 5'h1A) begin
       loadOffset_26 <= _execute_io_out_2_addr[1:0];
       loadFn_26 <= execReq_2_d_fn;
     end
-    if (_GEN_81 & execReq_2_tag_index == 5'h1B) begin
+    if (_GEN_93 & execReq_2_tag_index == 5'h1B) begin
       loadOffset_27 <= _execute_io_out_2_addr[1:0];
       loadFn_27 <= execReq_2_d_fn;
     end
-    if (_GEN_81 & execReq_2_tag_index == 5'h1C) begin
+    if (_GEN_93 & execReq_2_tag_index == 5'h1C) begin
       loadOffset_28 <= _execute_io_out_2_addr[1:0];
       loadFn_28 <= execReq_2_d_fn;
     end
-    if (_GEN_81 & execReq_2_tag_index == 5'h1D) begin
+    if (_GEN_93 & execReq_2_tag_index == 5'h1D) begin
       loadOffset_29 <= _execute_io_out_2_addr[1:0];
       loadFn_29 <= execReq_2_d_fn;
     end
-    if (_GEN_81 & execReq_2_tag_index == 5'h1E) begin
+    if (_GEN_93 & execReq_2_tag_index == 5'h1E) begin
       loadOffset_30 <= _execute_io_out_2_addr[1:0];
       loadFn_30 <= execReq_2_d_fn;
     end
-    if (_GEN_81 & (&execReq_2_tag_index)) begin
+    if (_GEN_93 & (&execReq_2_tag_index)) begin
       loadOffset_31 <= _execute_io_out_2_addr[1:0];
       loadFn_31 <= execReq_2_d_fn;
     end
     if (_rob_io_redirect_valid) begin
     end
     else begin
-      if (_GEN_48) begin
-        sbTag_0_index <= _rob_io_allocationTag_1_index;
-        sbTag_0_generation <= _rob_io_allocationTag_1_generation;
-      end
-      else if (_GEN_3) begin
-        sbTag_0_index <= _rob_io_allocationTag_0_index;
-        sbTag_0_generation <= _rob_io_allocationTag_0_generation;
-      end
-      if (_GEN_49) begin
-        sbTag_1_index <= _rob_io_allocationTag_1_index;
-        sbTag_1_generation <= _rob_io_allocationTag_1_generation;
+      if (_GEN_50) begin
+        storeBuffer_0_tag_index <= _rob_io_allocationTag_1_index;
+        storeBuffer_0_tag_generation <= _rob_io_allocationTag_1_generation;
       end
       else if (_GEN_5) begin
-        sbTag_1_index <= _rob_io_allocationTag_0_index;
-        sbTag_1_generation <= _rob_io_allocationTag_0_generation;
-      end
-      if (_GEN_50) begin
-        sbTag_2_index <= _rob_io_allocationTag_1_index;
-        sbTag_2_generation <= _rob_io_allocationTag_1_generation;
-      end
-      else if (_GEN_7) begin
-        sbTag_2_index <= _rob_io_allocationTag_0_index;
-        sbTag_2_generation <= _rob_io_allocationTag_0_generation;
+        storeBuffer_0_tag_index <= _rob_io_allocationTag_0_index;
+        storeBuffer_0_tag_generation <= _rob_io_allocationTag_0_generation;
       end
       if (_GEN_51) begin
-        sbTag_3_index <= _rob_io_allocationTag_1_index;
-        sbTag_3_generation <= _rob_io_allocationTag_1_generation;
+        storeBuffer_1_tag_index <= _rob_io_allocationTag_1_index;
+        storeBuffer_1_tag_generation <= _rob_io_allocationTag_1_generation;
       end
-      else if (_GEN_9) begin
-        sbTag_3_index <= _rob_io_allocationTag_0_index;
-        sbTag_3_generation <= _rob_io_allocationTag_0_generation;
+      else if (_GEN_7) begin
+        storeBuffer_1_tag_index <= _rob_io_allocationTag_0_index;
+        storeBuffer_1_tag_generation <= _rob_io_allocationTag_0_generation;
       end
       if (_GEN_52) begin
-        sbTag_4_index <= _rob_io_allocationTag_1_index;
-        sbTag_4_generation <= _rob_io_allocationTag_1_generation;
+        storeBuffer_2_tag_index <= _rob_io_allocationTag_1_index;
+        storeBuffer_2_tag_generation <= _rob_io_allocationTag_1_generation;
       end
-      else if (_GEN_11) begin
-        sbTag_4_index <= _rob_io_allocationTag_0_index;
-        sbTag_4_generation <= _rob_io_allocationTag_0_generation;
+      else if (_GEN_9) begin
+        storeBuffer_2_tag_index <= _rob_io_allocationTag_0_index;
+        storeBuffer_2_tag_generation <= _rob_io_allocationTag_0_generation;
       end
       if (_GEN_53) begin
-        sbTag_5_index <= _rob_io_allocationTag_1_index;
-        sbTag_5_generation <= _rob_io_allocationTag_1_generation;
+        storeBuffer_3_tag_index <= _rob_io_allocationTag_1_index;
+        storeBuffer_3_tag_generation <= _rob_io_allocationTag_1_generation;
       end
-      else if (_GEN_13) begin
-        sbTag_5_index <= _rob_io_allocationTag_0_index;
-        sbTag_5_generation <= _rob_io_allocationTag_0_generation;
+      else if (_GEN_11) begin
+        storeBuffer_3_tag_index <= _rob_io_allocationTag_0_index;
+        storeBuffer_3_tag_generation <= _rob_io_allocationTag_0_generation;
       end
       if (_GEN_54) begin
-        sbTag_6_index <= _rob_io_allocationTag_1_index;
-        sbTag_6_generation <= _rob_io_allocationTag_1_generation;
+        storeBuffer_4_tag_index <= _rob_io_allocationTag_1_index;
+        storeBuffer_4_tag_generation <= _rob_io_allocationTag_1_generation;
       end
-      else if (_GEN_15) begin
-        sbTag_6_index <= _rob_io_allocationTag_0_index;
-        sbTag_6_generation <= _rob_io_allocationTag_0_generation;
+      else if (_GEN_13) begin
+        storeBuffer_4_tag_index <= _rob_io_allocationTag_0_index;
+        storeBuffer_4_tag_generation <= _rob_io_allocationTag_0_generation;
       end
       if (_GEN_55) begin
-        sbTag_7_index <= _rob_io_allocationTag_1_index;
-        sbTag_7_generation <= _rob_io_allocationTag_1_generation;
+        storeBuffer_5_tag_index <= _rob_io_allocationTag_1_index;
+        storeBuffer_5_tag_generation <= _rob_io_allocationTag_1_generation;
       end
-      else if (_GEN_17) begin
-        sbTag_7_index <= _rob_io_allocationTag_0_index;
-        sbTag_7_generation <= _rob_io_allocationTag_0_generation;
+      else if (_GEN_15) begin
+        storeBuffer_5_tag_index <= _rob_io_allocationTag_0_index;
+        storeBuffer_5_tag_generation <= _rob_io_allocationTag_0_generation;
       end
       if (_GEN_56) begin
-        sbTag_8_index <= _rob_io_allocationTag_1_index;
-        sbTag_8_generation <= _rob_io_allocationTag_1_generation;
+        storeBuffer_6_tag_index <= _rob_io_allocationTag_1_index;
+        storeBuffer_6_tag_generation <= _rob_io_allocationTag_1_generation;
       end
-      else if (_GEN_19) begin
-        sbTag_8_index <= _rob_io_allocationTag_0_index;
-        sbTag_8_generation <= _rob_io_allocationTag_0_generation;
+      else if (_GEN_17) begin
+        storeBuffer_6_tag_index <= _rob_io_allocationTag_0_index;
+        storeBuffer_6_tag_generation <= _rob_io_allocationTag_0_generation;
       end
       if (_GEN_57) begin
-        sbTag_9_index <= _rob_io_allocationTag_1_index;
-        sbTag_9_generation <= _rob_io_allocationTag_1_generation;
+        storeBuffer_7_tag_index <= _rob_io_allocationTag_1_index;
+        storeBuffer_7_tag_generation <= _rob_io_allocationTag_1_generation;
       end
-      else if (_GEN_21) begin
-        sbTag_9_index <= _rob_io_allocationTag_0_index;
-        sbTag_9_generation <= _rob_io_allocationTag_0_generation;
+      else if (_GEN_19) begin
+        storeBuffer_7_tag_index <= _rob_io_allocationTag_0_index;
+        storeBuffer_7_tag_generation <= _rob_io_allocationTag_0_generation;
       end
       if (_GEN_58) begin
-        sbTag_10_index <= _rob_io_allocationTag_1_index;
-        sbTag_10_generation <= _rob_io_allocationTag_1_generation;
+        storeBuffer_8_tag_index <= _rob_io_allocationTag_1_index;
+        storeBuffer_8_tag_generation <= _rob_io_allocationTag_1_generation;
       end
-      else if (_GEN_23) begin
-        sbTag_10_index <= _rob_io_allocationTag_0_index;
-        sbTag_10_generation <= _rob_io_allocationTag_0_generation;
+      else if (_GEN_21) begin
+        storeBuffer_8_tag_index <= _rob_io_allocationTag_0_index;
+        storeBuffer_8_tag_generation <= _rob_io_allocationTag_0_generation;
       end
       if (_GEN_59) begin
-        sbTag_11_index <= _rob_io_allocationTag_1_index;
-        sbTag_11_generation <= _rob_io_allocationTag_1_generation;
+        storeBuffer_9_tag_index <= _rob_io_allocationTag_1_index;
+        storeBuffer_9_tag_generation <= _rob_io_allocationTag_1_generation;
       end
-      else if (_GEN_25) begin
-        sbTag_11_index <= _rob_io_allocationTag_0_index;
-        sbTag_11_generation <= _rob_io_allocationTag_0_generation;
+      else if (_GEN_23) begin
+        storeBuffer_9_tag_index <= _rob_io_allocationTag_0_index;
+        storeBuffer_9_tag_generation <= _rob_io_allocationTag_0_generation;
       end
       if (_GEN_60) begin
-        sbTag_12_index <= _rob_io_allocationTag_1_index;
-        sbTag_12_generation <= _rob_io_allocationTag_1_generation;
+        storeBuffer_10_tag_index <= _rob_io_allocationTag_1_index;
+        storeBuffer_10_tag_generation <= _rob_io_allocationTag_1_generation;
       end
-      else if (_GEN_27) begin
-        sbTag_12_index <= _rob_io_allocationTag_0_index;
-        sbTag_12_generation <= _rob_io_allocationTag_0_generation;
+      else if (_GEN_25) begin
+        storeBuffer_10_tag_index <= _rob_io_allocationTag_0_index;
+        storeBuffer_10_tag_generation <= _rob_io_allocationTag_0_generation;
       end
       if (_GEN_61) begin
-        sbTag_13_index <= _rob_io_allocationTag_1_index;
-        sbTag_13_generation <= _rob_io_allocationTag_1_generation;
+        storeBuffer_11_tag_index <= _rob_io_allocationTag_1_index;
+        storeBuffer_11_tag_generation <= _rob_io_allocationTag_1_generation;
       end
-      else if (_GEN_29) begin
-        sbTag_13_index <= _rob_io_allocationTag_0_index;
-        sbTag_13_generation <= _rob_io_allocationTag_0_generation;
+      else if (_GEN_27) begin
+        storeBuffer_11_tag_index <= _rob_io_allocationTag_0_index;
+        storeBuffer_11_tag_generation <= _rob_io_allocationTag_0_generation;
       end
       if (_GEN_62) begin
-        sbTag_14_index <= _rob_io_allocationTag_1_index;
-        sbTag_14_generation <= _rob_io_allocationTag_1_generation;
+        storeBuffer_12_tag_index <= _rob_io_allocationTag_1_index;
+        storeBuffer_12_tag_generation <= _rob_io_allocationTag_1_generation;
       end
-      else if (_GEN_31) begin
-        sbTag_14_index <= _rob_io_allocationTag_0_index;
-        sbTag_14_generation <= _rob_io_allocationTag_0_generation;
+      else if (_GEN_29) begin
+        storeBuffer_12_tag_index <= _rob_io_allocationTag_0_index;
+        storeBuffer_12_tag_generation <= _rob_io_allocationTag_0_generation;
       end
       if (_GEN_63) begin
-        sbTag_15_index <= _rob_io_allocationTag_1_index;
-        sbTag_15_generation <= _rob_io_allocationTag_1_generation;
+        storeBuffer_13_tag_index <= _rob_io_allocationTag_1_index;
+        storeBuffer_13_tag_generation <= _rob_io_allocationTag_1_generation;
       end
-      else if (_GEN_32) begin
-        sbTag_15_index <= _rob_io_allocationTag_0_index;
-        sbTag_15_generation <= _rob_io_allocationTag_0_generation;
+      else if (_GEN_31) begin
+        storeBuffer_13_tag_index <= _rob_io_allocationTag_0_index;
+        storeBuffer_13_tag_generation <= _rob_io_allocationTag_0_generation;
       end
-      if (alloc0Hit_10) begin
+      if (_GEN_64) begin
+        storeBuffer_14_tag_index <= _rob_io_allocationTag_1_index;
+        storeBuffer_14_tag_generation <= _rob_io_allocationTag_1_generation;
+      end
+      else if (_GEN_33) begin
+        storeBuffer_14_tag_index <= _rob_io_allocationTag_0_index;
+        storeBuffer_14_tag_generation <= _rob_io_allocationTag_0_generation;
+      end
+      if (_GEN_65) begin
+        storeBuffer_15_tag_index <= _rob_io_allocationTag_1_index;
+        storeBuffer_15_tag_generation <= _rob_io_allocationTag_1_generation;
+      end
+      else if (_GEN_34) begin
+        storeBuffer_15_tag_index <= _rob_io_allocationTag_0_index;
+        storeBuffer_15_tag_generation <= _rob_io_allocationTag_0_generation;
+      end
+    end
+    if (_GEN_77) begin
+      storeBuffer_0_addr <= _execute_io_out_2_addr;
+      storeBuffer_0_data <= _storeBuffer_data_T[31:0];
+      storeBuffer_0_mask <= _storeBuffer_mask_T_1[3:0];
+    end
+    if (_GEN_78) begin
+      storeBuffer_1_addr <= _execute_io_out_2_addr;
+      storeBuffer_1_data <= _storeBuffer_data_T[31:0];
+      storeBuffer_1_mask <= _storeBuffer_mask_T_1[3:0];
+    end
+    if (_GEN_79) begin
+      storeBuffer_2_addr <= _execute_io_out_2_addr;
+      storeBuffer_2_data <= _storeBuffer_data_T[31:0];
+      storeBuffer_2_mask <= _storeBuffer_mask_T_1[3:0];
+    end
+    if (_GEN_80) begin
+      storeBuffer_3_addr <= _execute_io_out_2_addr;
+      storeBuffer_3_data <= _storeBuffer_data_T[31:0];
+      storeBuffer_3_mask <= _storeBuffer_mask_T_1[3:0];
+    end
+    if (_GEN_81) begin
+      storeBuffer_4_addr <= _execute_io_out_2_addr;
+      storeBuffer_4_data <= _storeBuffer_data_T[31:0];
+      storeBuffer_4_mask <= _storeBuffer_mask_T_1[3:0];
+    end
+    if (_GEN_82) begin
+      storeBuffer_5_addr <= _execute_io_out_2_addr;
+      storeBuffer_5_data <= _storeBuffer_data_T[31:0];
+      storeBuffer_5_mask <= _storeBuffer_mask_T_1[3:0];
+    end
+    if (_GEN_83) begin
+      storeBuffer_6_addr <= _execute_io_out_2_addr;
+      storeBuffer_6_data <= _storeBuffer_data_T[31:0];
+      storeBuffer_6_mask <= _storeBuffer_mask_T_1[3:0];
+    end
+    if (_GEN_84) begin
+      storeBuffer_7_addr <= _execute_io_out_2_addr;
+      storeBuffer_7_data <= _storeBuffer_data_T[31:0];
+      storeBuffer_7_mask <= _storeBuffer_mask_T_1[3:0];
+    end
+    if (_GEN_85) begin
+      storeBuffer_8_addr <= _execute_io_out_2_addr;
+      storeBuffer_8_data <= _storeBuffer_data_T[31:0];
+      storeBuffer_8_mask <= _storeBuffer_mask_T_1[3:0];
+    end
+    if (_GEN_86) begin
+      storeBuffer_9_addr <= _execute_io_out_2_addr;
+      storeBuffer_9_data <= _storeBuffer_data_T[31:0];
+      storeBuffer_9_mask <= _storeBuffer_mask_T_1[3:0];
+    end
+    if (_GEN_87) begin
+      storeBuffer_10_addr <= _execute_io_out_2_addr;
+      storeBuffer_10_data <= _storeBuffer_data_T[31:0];
+      storeBuffer_10_mask <= _storeBuffer_mask_T_1[3:0];
+    end
+    if (_GEN_88) begin
+      storeBuffer_11_addr <= _execute_io_out_2_addr;
+      storeBuffer_11_data <= _storeBuffer_data_T[31:0];
+      storeBuffer_11_mask <= _storeBuffer_mask_T_1[3:0];
+    end
+    if (_GEN_89) begin
+      storeBuffer_12_addr <= _execute_io_out_2_addr;
+      storeBuffer_12_data <= _storeBuffer_data_T[31:0];
+      storeBuffer_12_mask <= _storeBuffer_mask_T_1[3:0];
+    end
+    if (_GEN_90) begin
+      storeBuffer_13_addr <= _execute_io_out_2_addr;
+      storeBuffer_13_data <= _storeBuffer_data_T[31:0];
+      storeBuffer_13_mask <= _storeBuffer_mask_T_1[3:0];
+    end
+    if (_GEN_91) begin
+      storeBuffer_14_addr <= _execute_io_out_2_addr;
+      storeBuffer_14_data <= _storeBuffer_data_T[31:0];
+      storeBuffer_14_mask <= _storeBuffer_mask_T_1[3:0];
+    end
+    if (_GEN_92) begin
+      storeBuffer_15_addr <= _execute_io_out_2_addr;
+      storeBuffer_15_data <= _storeBuffer_data_T[31:0];
+      storeBuffer_15_mask <= _storeBuffer_mask_T_1[3:0];
+    end
+    if (allocatedIq[0]) begin
+      if (slots_1_iqMask[0]) begin
+        iqTag_0_index <= _rob_io_allocationTag_1_index;
+        iqTag_0_generation <= _rob_io_allocationTag_1_generation;
+        iqDecoded_0_imm <= _decoder_io_d_1_imm;
+        iqDecoded_0_fn <= _decoder_io_d_1_fn;
+        iqDecoded_0_sub <= _decoder_io_d_1_sub;
+        iqDecoded_0_pcA <= _decoder_io_d_1_pcA;
+        iqDecoded_0_immB <= _decoder_io_d_1_immB;
+        iqDecoded_0_lui <= _decoder_io_d_1_lui;
+        iqDecoded_0_branch <= _decoder_io_d_1_branch;
+        iqDecoded_0_jal <= _decoder_io_d_1_jal;
+        iqDecoded_0_jalr <= _decoder_io_d_1_jalr;
+        iqDecoded_0_load <= _decoder_io_d_1_load;
+        iqDecoded_0_store <= _decoder_io_d_1_store;
+        iqDecoded_0_muldiv <= _decoder_io_d_1_muldiv;
+        iqPc_0 <= io_fetch_packets_1_bits_pc;
+        iqStoreIdx_0 <= _slots_1_storeIndex_T;
+        iqOlderStores_0 <= slots_1_olderStores;
+      end
+      else if (slots_0_iqMask[0]) begin
         iqTag_0_index <= _rob_io_allocationTag_0_index;
         iqTag_0_generation <= _rob_io_allocationTag_0_generation;
         iqDecoded_0_imm <= _decoder_io_d_0_imm;
@@ -15635,26 +15705,32 @@ module Core(
         iqDecoded_0_muldiv <= _decoder_io_d_0_muldiv;
         iqPc_0 <= io_fetch_packets_0_bits_pc;
         iqStoreIdx_0 <= sbTail;
+        iqOlderStores_0 <= survivingStores;
       end
-      else if (alloc1Hit_10) begin
-        iqTag_0_index <= _rob_io_allocationTag_1_index;
-        iqTag_0_generation <= _rob_io_allocationTag_1_generation;
-        iqDecoded_0_imm <= _decoder_io_d_1_imm;
-        iqDecoded_0_fn <= _decoder_io_d_1_fn;
-        iqDecoded_0_sub <= _decoder_io_d_1_sub;
-        iqDecoded_0_pcA <= _decoder_io_d_1_pcA;
-        iqDecoded_0_immB <= _decoder_io_d_1_immB;
-        iqDecoded_0_lui <= _decoder_io_d_1_lui;
-        iqDecoded_0_branch <= _decoder_io_d_1_branch;
-        iqDecoded_0_jal <= _decoder_io_d_1_jal;
-        iqDecoded_0_jalr <= _decoder_io_d_1_jalr;
-        iqDecoded_0_load <= _decoder_io_d_1_load;
-        iqDecoded_0_store <= _decoder_io_d_1_store;
-        iqDecoded_0_muldiv <= _decoder_io_d_1_muldiv;
-        iqPc_0 <= io_fetch_packets_1_bits_pc;
-        iqStoreIdx_0 <= _sbSlot1_T;
+    end
+    else
+      iqOlderStores_0 <= _GEN_66 ? 16'h0 : _GEN_67 & iqOlderStores_0;
+    if (allocatedIq[1]) begin
+      if (slots_1_iqMask[1]) begin
+        iqTag_1_index <= _rob_io_allocationTag_1_index;
+        iqTag_1_generation <= _rob_io_allocationTag_1_generation;
+        iqDecoded_1_imm <= _decoder_io_d_1_imm;
+        iqDecoded_1_fn <= _decoder_io_d_1_fn;
+        iqDecoded_1_sub <= _decoder_io_d_1_sub;
+        iqDecoded_1_pcA <= _decoder_io_d_1_pcA;
+        iqDecoded_1_immB <= _decoder_io_d_1_immB;
+        iqDecoded_1_lui <= _decoder_io_d_1_lui;
+        iqDecoded_1_branch <= _decoder_io_d_1_branch;
+        iqDecoded_1_jal <= _decoder_io_d_1_jal;
+        iqDecoded_1_jalr <= _decoder_io_d_1_jalr;
+        iqDecoded_1_load <= _decoder_io_d_1_load;
+        iqDecoded_1_store <= _decoder_io_d_1_store;
+        iqDecoded_1_muldiv <= _decoder_io_d_1_muldiv;
+        iqPc_1 <= io_fetch_packets_1_bits_pc;
+        iqStoreIdx_1 <= _slots_1_storeIndex_T;
+        iqOlderStores_1 <= slots_1_olderStores;
       end
-      if (alloc0Hit_11) begin
+      else if (slots_0_iqMask[1]) begin
         iqTag_1_index <= _rob_io_allocationTag_0_index;
         iqTag_1_generation <= _rob_io_allocationTag_0_generation;
         iqDecoded_1_imm <= _decoder_io_d_0_imm;
@@ -15671,26 +15747,32 @@ module Core(
         iqDecoded_1_muldiv <= _decoder_io_d_0_muldiv;
         iqPc_1 <= io_fetch_packets_0_bits_pc;
         iqStoreIdx_1 <= sbTail;
+        iqOlderStores_1 <= survivingStores;
       end
-      else if (alloc1Hit_11) begin
-        iqTag_1_index <= _rob_io_allocationTag_1_index;
-        iqTag_1_generation <= _rob_io_allocationTag_1_generation;
-        iqDecoded_1_imm <= _decoder_io_d_1_imm;
-        iqDecoded_1_fn <= _decoder_io_d_1_fn;
-        iqDecoded_1_sub <= _decoder_io_d_1_sub;
-        iqDecoded_1_pcA <= _decoder_io_d_1_pcA;
-        iqDecoded_1_immB <= _decoder_io_d_1_immB;
-        iqDecoded_1_lui <= _decoder_io_d_1_lui;
-        iqDecoded_1_branch <= _decoder_io_d_1_branch;
-        iqDecoded_1_jal <= _decoder_io_d_1_jal;
-        iqDecoded_1_jalr <= _decoder_io_d_1_jalr;
-        iqDecoded_1_load <= _decoder_io_d_1_load;
-        iqDecoded_1_store <= _decoder_io_d_1_store;
-        iqDecoded_1_muldiv <= _decoder_io_d_1_muldiv;
-        iqPc_1 <= io_fetch_packets_1_bits_pc;
-        iqStoreIdx_1 <= _sbSlot1_T;
+    end
+    else
+      iqOlderStores_1 <= _GEN_68 ? 16'h0 : _GEN_67 & iqOlderStores_1;
+    if (allocatedIq[2]) begin
+      if (slots_1_iqMask[2]) begin
+        iqTag_2_index <= _rob_io_allocationTag_1_index;
+        iqTag_2_generation <= _rob_io_allocationTag_1_generation;
+        iqDecoded_2_imm <= _decoder_io_d_1_imm;
+        iqDecoded_2_fn <= _decoder_io_d_1_fn;
+        iqDecoded_2_sub <= _decoder_io_d_1_sub;
+        iqDecoded_2_pcA <= _decoder_io_d_1_pcA;
+        iqDecoded_2_immB <= _decoder_io_d_1_immB;
+        iqDecoded_2_lui <= _decoder_io_d_1_lui;
+        iqDecoded_2_branch <= _decoder_io_d_1_branch;
+        iqDecoded_2_jal <= _decoder_io_d_1_jal;
+        iqDecoded_2_jalr <= _decoder_io_d_1_jalr;
+        iqDecoded_2_load <= _decoder_io_d_1_load;
+        iqDecoded_2_store <= _decoder_io_d_1_store;
+        iqDecoded_2_muldiv <= _decoder_io_d_1_muldiv;
+        iqPc_2 <= io_fetch_packets_1_bits_pc;
+        iqStoreIdx_2 <= _slots_1_storeIndex_T;
+        iqOlderStores_2 <= slots_1_olderStores;
       end
-      if (alloc0Hit_12) begin
+      else if (slots_0_iqMask[2]) begin
         iqTag_2_index <= _rob_io_allocationTag_0_index;
         iqTag_2_generation <= _rob_io_allocationTag_0_generation;
         iqDecoded_2_imm <= _decoder_io_d_0_imm;
@@ -15707,26 +15789,32 @@ module Core(
         iqDecoded_2_muldiv <= _decoder_io_d_0_muldiv;
         iqPc_2 <= io_fetch_packets_0_bits_pc;
         iqStoreIdx_2 <= sbTail;
+        iqOlderStores_2 <= survivingStores;
       end
-      else if (alloc1Hit_12) begin
-        iqTag_2_index <= _rob_io_allocationTag_1_index;
-        iqTag_2_generation <= _rob_io_allocationTag_1_generation;
-        iqDecoded_2_imm <= _decoder_io_d_1_imm;
-        iqDecoded_2_fn <= _decoder_io_d_1_fn;
-        iqDecoded_2_sub <= _decoder_io_d_1_sub;
-        iqDecoded_2_pcA <= _decoder_io_d_1_pcA;
-        iqDecoded_2_immB <= _decoder_io_d_1_immB;
-        iqDecoded_2_lui <= _decoder_io_d_1_lui;
-        iqDecoded_2_branch <= _decoder_io_d_1_branch;
-        iqDecoded_2_jal <= _decoder_io_d_1_jal;
-        iqDecoded_2_jalr <= _decoder_io_d_1_jalr;
-        iqDecoded_2_load <= _decoder_io_d_1_load;
-        iqDecoded_2_store <= _decoder_io_d_1_store;
-        iqDecoded_2_muldiv <= _decoder_io_d_1_muldiv;
-        iqPc_2 <= io_fetch_packets_1_bits_pc;
-        iqStoreIdx_2 <= _sbSlot1_T;
+    end
+    else
+      iqOlderStores_2 <= _GEN_69 ? 16'h0 : _GEN_67 & iqOlderStores_2;
+    if (allocatedIq[3]) begin
+      if (slots_1_iqMask[3]) begin
+        iqTag_3_index <= _rob_io_allocationTag_1_index;
+        iqTag_3_generation <= _rob_io_allocationTag_1_generation;
+        iqDecoded_3_imm <= _decoder_io_d_1_imm;
+        iqDecoded_3_fn <= _decoder_io_d_1_fn;
+        iqDecoded_3_sub <= _decoder_io_d_1_sub;
+        iqDecoded_3_pcA <= _decoder_io_d_1_pcA;
+        iqDecoded_3_immB <= _decoder_io_d_1_immB;
+        iqDecoded_3_lui <= _decoder_io_d_1_lui;
+        iqDecoded_3_branch <= _decoder_io_d_1_branch;
+        iqDecoded_3_jal <= _decoder_io_d_1_jal;
+        iqDecoded_3_jalr <= _decoder_io_d_1_jalr;
+        iqDecoded_3_load <= _decoder_io_d_1_load;
+        iqDecoded_3_store <= _decoder_io_d_1_store;
+        iqDecoded_3_muldiv <= _decoder_io_d_1_muldiv;
+        iqPc_3 <= io_fetch_packets_1_bits_pc;
+        iqStoreIdx_3 <= _slots_1_storeIndex_T;
+        iqOlderStores_3 <= slots_1_olderStores;
       end
-      if (alloc0Hit_13) begin
+      else if (slots_0_iqMask[3]) begin
         iqTag_3_index <= _rob_io_allocationTag_0_index;
         iqTag_3_generation <= _rob_io_allocationTag_0_generation;
         iqDecoded_3_imm <= _decoder_io_d_0_imm;
@@ -15743,26 +15831,32 @@ module Core(
         iqDecoded_3_muldiv <= _decoder_io_d_0_muldiv;
         iqPc_3 <= io_fetch_packets_0_bits_pc;
         iqStoreIdx_3 <= sbTail;
+        iqOlderStores_3 <= survivingStores;
       end
-      else if (alloc1Hit_13) begin
-        iqTag_3_index <= _rob_io_allocationTag_1_index;
-        iqTag_3_generation <= _rob_io_allocationTag_1_generation;
-        iqDecoded_3_imm <= _decoder_io_d_1_imm;
-        iqDecoded_3_fn <= _decoder_io_d_1_fn;
-        iqDecoded_3_sub <= _decoder_io_d_1_sub;
-        iqDecoded_3_pcA <= _decoder_io_d_1_pcA;
-        iqDecoded_3_immB <= _decoder_io_d_1_immB;
-        iqDecoded_3_lui <= _decoder_io_d_1_lui;
-        iqDecoded_3_branch <= _decoder_io_d_1_branch;
-        iqDecoded_3_jal <= _decoder_io_d_1_jal;
-        iqDecoded_3_jalr <= _decoder_io_d_1_jalr;
-        iqDecoded_3_load <= _decoder_io_d_1_load;
-        iqDecoded_3_store <= _decoder_io_d_1_store;
-        iqDecoded_3_muldiv <= _decoder_io_d_1_muldiv;
-        iqPc_3 <= io_fetch_packets_1_bits_pc;
-        iqStoreIdx_3 <= _sbSlot1_T;
+    end
+    else
+      iqOlderStores_3 <= _GEN_70 ? 16'h0 : _GEN_67 & iqOlderStores_3;
+    if (allocatedIq[4]) begin
+      if (slots_1_iqMask[4]) begin
+        iqTag_4_index <= _rob_io_allocationTag_1_index;
+        iqTag_4_generation <= _rob_io_allocationTag_1_generation;
+        iqDecoded_4_imm <= _decoder_io_d_1_imm;
+        iqDecoded_4_fn <= _decoder_io_d_1_fn;
+        iqDecoded_4_sub <= _decoder_io_d_1_sub;
+        iqDecoded_4_pcA <= _decoder_io_d_1_pcA;
+        iqDecoded_4_immB <= _decoder_io_d_1_immB;
+        iqDecoded_4_lui <= _decoder_io_d_1_lui;
+        iqDecoded_4_branch <= _decoder_io_d_1_branch;
+        iqDecoded_4_jal <= _decoder_io_d_1_jal;
+        iqDecoded_4_jalr <= _decoder_io_d_1_jalr;
+        iqDecoded_4_load <= _decoder_io_d_1_load;
+        iqDecoded_4_store <= _decoder_io_d_1_store;
+        iqDecoded_4_muldiv <= _decoder_io_d_1_muldiv;
+        iqPc_4 <= io_fetch_packets_1_bits_pc;
+        iqStoreIdx_4 <= _slots_1_storeIndex_T;
+        iqOlderStores_4 <= slots_1_olderStores;
       end
-      if (alloc0Hit_14) begin
+      else if (slots_0_iqMask[4]) begin
         iqTag_4_index <= _rob_io_allocationTag_0_index;
         iqTag_4_generation <= _rob_io_allocationTag_0_generation;
         iqDecoded_4_imm <= _decoder_io_d_0_imm;
@@ -15779,26 +15873,32 @@ module Core(
         iqDecoded_4_muldiv <= _decoder_io_d_0_muldiv;
         iqPc_4 <= io_fetch_packets_0_bits_pc;
         iqStoreIdx_4 <= sbTail;
+        iqOlderStores_4 <= survivingStores;
       end
-      else if (alloc1Hit_14) begin
-        iqTag_4_index <= _rob_io_allocationTag_1_index;
-        iqTag_4_generation <= _rob_io_allocationTag_1_generation;
-        iqDecoded_4_imm <= _decoder_io_d_1_imm;
-        iqDecoded_4_fn <= _decoder_io_d_1_fn;
-        iqDecoded_4_sub <= _decoder_io_d_1_sub;
-        iqDecoded_4_pcA <= _decoder_io_d_1_pcA;
-        iqDecoded_4_immB <= _decoder_io_d_1_immB;
-        iqDecoded_4_lui <= _decoder_io_d_1_lui;
-        iqDecoded_4_branch <= _decoder_io_d_1_branch;
-        iqDecoded_4_jal <= _decoder_io_d_1_jal;
-        iqDecoded_4_jalr <= _decoder_io_d_1_jalr;
-        iqDecoded_4_load <= _decoder_io_d_1_load;
-        iqDecoded_4_store <= _decoder_io_d_1_store;
-        iqDecoded_4_muldiv <= _decoder_io_d_1_muldiv;
-        iqPc_4 <= io_fetch_packets_1_bits_pc;
-        iqStoreIdx_4 <= _sbSlot1_T;
+    end
+    else
+      iqOlderStores_4 <= _GEN_71 ? 16'h0 : _GEN_67 & iqOlderStores_4;
+    if (allocatedIq[5]) begin
+      if (slots_1_iqMask[5]) begin
+        iqTag_5_index <= _rob_io_allocationTag_1_index;
+        iqTag_5_generation <= _rob_io_allocationTag_1_generation;
+        iqDecoded_5_imm <= _decoder_io_d_1_imm;
+        iqDecoded_5_fn <= _decoder_io_d_1_fn;
+        iqDecoded_5_sub <= _decoder_io_d_1_sub;
+        iqDecoded_5_pcA <= _decoder_io_d_1_pcA;
+        iqDecoded_5_immB <= _decoder_io_d_1_immB;
+        iqDecoded_5_lui <= _decoder_io_d_1_lui;
+        iqDecoded_5_branch <= _decoder_io_d_1_branch;
+        iqDecoded_5_jal <= _decoder_io_d_1_jal;
+        iqDecoded_5_jalr <= _decoder_io_d_1_jalr;
+        iqDecoded_5_load <= _decoder_io_d_1_load;
+        iqDecoded_5_store <= _decoder_io_d_1_store;
+        iqDecoded_5_muldiv <= _decoder_io_d_1_muldiv;
+        iqPc_5 <= io_fetch_packets_1_bits_pc;
+        iqStoreIdx_5 <= _slots_1_storeIndex_T;
+        iqOlderStores_5 <= slots_1_olderStores;
       end
-      if (alloc0Hit_15) begin
+      else if (slots_0_iqMask[5]) begin
         iqTag_5_index <= _rob_io_allocationTag_0_index;
         iqTag_5_generation <= _rob_io_allocationTag_0_generation;
         iqDecoded_5_imm <= _decoder_io_d_0_imm;
@@ -15815,26 +15915,32 @@ module Core(
         iqDecoded_5_muldiv <= _decoder_io_d_0_muldiv;
         iqPc_5 <= io_fetch_packets_0_bits_pc;
         iqStoreIdx_5 <= sbTail;
+        iqOlderStores_5 <= survivingStores;
       end
-      else if (alloc1Hit_15) begin
-        iqTag_5_index <= _rob_io_allocationTag_1_index;
-        iqTag_5_generation <= _rob_io_allocationTag_1_generation;
-        iqDecoded_5_imm <= _decoder_io_d_1_imm;
-        iqDecoded_5_fn <= _decoder_io_d_1_fn;
-        iqDecoded_5_sub <= _decoder_io_d_1_sub;
-        iqDecoded_5_pcA <= _decoder_io_d_1_pcA;
-        iqDecoded_5_immB <= _decoder_io_d_1_immB;
-        iqDecoded_5_lui <= _decoder_io_d_1_lui;
-        iqDecoded_5_branch <= _decoder_io_d_1_branch;
-        iqDecoded_5_jal <= _decoder_io_d_1_jal;
-        iqDecoded_5_jalr <= _decoder_io_d_1_jalr;
-        iqDecoded_5_load <= _decoder_io_d_1_load;
-        iqDecoded_5_store <= _decoder_io_d_1_store;
-        iqDecoded_5_muldiv <= _decoder_io_d_1_muldiv;
-        iqPc_5 <= io_fetch_packets_1_bits_pc;
-        iqStoreIdx_5 <= _sbSlot1_T;
+    end
+    else
+      iqOlderStores_5 <= _GEN_72 ? 16'h0 : _GEN_67 & iqOlderStores_5;
+    if (allocatedIq[6]) begin
+      if (slots_1_iqMask[6]) begin
+        iqTag_6_index <= _rob_io_allocationTag_1_index;
+        iqTag_6_generation <= _rob_io_allocationTag_1_generation;
+        iqDecoded_6_imm <= _decoder_io_d_1_imm;
+        iqDecoded_6_fn <= _decoder_io_d_1_fn;
+        iqDecoded_6_sub <= _decoder_io_d_1_sub;
+        iqDecoded_6_pcA <= _decoder_io_d_1_pcA;
+        iqDecoded_6_immB <= _decoder_io_d_1_immB;
+        iqDecoded_6_lui <= _decoder_io_d_1_lui;
+        iqDecoded_6_branch <= _decoder_io_d_1_branch;
+        iqDecoded_6_jal <= _decoder_io_d_1_jal;
+        iqDecoded_6_jalr <= _decoder_io_d_1_jalr;
+        iqDecoded_6_load <= _decoder_io_d_1_load;
+        iqDecoded_6_store <= _decoder_io_d_1_store;
+        iqDecoded_6_muldiv <= _decoder_io_d_1_muldiv;
+        iqPc_6 <= io_fetch_packets_1_bits_pc;
+        iqStoreIdx_6 <= _slots_1_storeIndex_T;
+        iqOlderStores_6 <= slots_1_olderStores;
       end
-      if (alloc0Hit_16) begin
+      else if (slots_0_iqMask[6]) begin
         iqTag_6_index <= _rob_io_allocationTag_0_index;
         iqTag_6_generation <= _rob_io_allocationTag_0_generation;
         iqDecoded_6_imm <= _decoder_io_d_0_imm;
@@ -15851,26 +15957,32 @@ module Core(
         iqDecoded_6_muldiv <= _decoder_io_d_0_muldiv;
         iqPc_6 <= io_fetch_packets_0_bits_pc;
         iqStoreIdx_6 <= sbTail;
+        iqOlderStores_6 <= survivingStores;
       end
-      else if (alloc1Hit_16) begin
-        iqTag_6_index <= _rob_io_allocationTag_1_index;
-        iqTag_6_generation <= _rob_io_allocationTag_1_generation;
-        iqDecoded_6_imm <= _decoder_io_d_1_imm;
-        iqDecoded_6_fn <= _decoder_io_d_1_fn;
-        iqDecoded_6_sub <= _decoder_io_d_1_sub;
-        iqDecoded_6_pcA <= _decoder_io_d_1_pcA;
-        iqDecoded_6_immB <= _decoder_io_d_1_immB;
-        iqDecoded_6_lui <= _decoder_io_d_1_lui;
-        iqDecoded_6_branch <= _decoder_io_d_1_branch;
-        iqDecoded_6_jal <= _decoder_io_d_1_jal;
-        iqDecoded_6_jalr <= _decoder_io_d_1_jalr;
-        iqDecoded_6_load <= _decoder_io_d_1_load;
-        iqDecoded_6_store <= _decoder_io_d_1_store;
-        iqDecoded_6_muldiv <= _decoder_io_d_1_muldiv;
-        iqPc_6 <= io_fetch_packets_1_bits_pc;
-        iqStoreIdx_6 <= _sbSlot1_T;
+    end
+    else
+      iqOlderStores_6 <= _GEN_73 ? 16'h0 : _GEN_67 & iqOlderStores_6;
+    if (allocatedIq[7]) begin
+      if (slots_1_iqMask[7]) begin
+        iqTag_7_index <= _rob_io_allocationTag_1_index;
+        iqTag_7_generation <= _rob_io_allocationTag_1_generation;
+        iqDecoded_7_imm <= _decoder_io_d_1_imm;
+        iqDecoded_7_fn <= _decoder_io_d_1_fn;
+        iqDecoded_7_sub <= _decoder_io_d_1_sub;
+        iqDecoded_7_pcA <= _decoder_io_d_1_pcA;
+        iqDecoded_7_immB <= _decoder_io_d_1_immB;
+        iqDecoded_7_lui <= _decoder_io_d_1_lui;
+        iqDecoded_7_branch <= _decoder_io_d_1_branch;
+        iqDecoded_7_jal <= _decoder_io_d_1_jal;
+        iqDecoded_7_jalr <= _decoder_io_d_1_jalr;
+        iqDecoded_7_load <= _decoder_io_d_1_load;
+        iqDecoded_7_store <= _decoder_io_d_1_store;
+        iqDecoded_7_muldiv <= _decoder_io_d_1_muldiv;
+        iqPc_7 <= io_fetch_packets_1_bits_pc;
+        iqStoreIdx_7 <= _slots_1_storeIndex_T;
+        iqOlderStores_7 <= slots_1_olderStores;
       end
-      if (alloc0Hit_17) begin
+      else if (slots_0_iqMask[7]) begin
         iqTag_7_index <= _rob_io_allocationTag_0_index;
         iqTag_7_generation <= _rob_io_allocationTag_0_generation;
         iqDecoded_7_imm <= _decoder_io_d_0_imm;
@@ -15887,26 +15999,32 @@ module Core(
         iqDecoded_7_muldiv <= _decoder_io_d_0_muldiv;
         iqPc_7 <= io_fetch_packets_0_bits_pc;
         iqStoreIdx_7 <= sbTail;
+        iqOlderStores_7 <= survivingStores;
       end
-      else if (alloc1Hit_17) begin
-        iqTag_7_index <= _rob_io_allocationTag_1_index;
-        iqTag_7_generation <= _rob_io_allocationTag_1_generation;
-        iqDecoded_7_imm <= _decoder_io_d_1_imm;
-        iqDecoded_7_fn <= _decoder_io_d_1_fn;
-        iqDecoded_7_sub <= _decoder_io_d_1_sub;
-        iqDecoded_7_pcA <= _decoder_io_d_1_pcA;
-        iqDecoded_7_immB <= _decoder_io_d_1_immB;
-        iqDecoded_7_lui <= _decoder_io_d_1_lui;
-        iqDecoded_7_branch <= _decoder_io_d_1_branch;
-        iqDecoded_7_jal <= _decoder_io_d_1_jal;
-        iqDecoded_7_jalr <= _decoder_io_d_1_jalr;
-        iqDecoded_7_load <= _decoder_io_d_1_load;
-        iqDecoded_7_store <= _decoder_io_d_1_store;
-        iqDecoded_7_muldiv <= _decoder_io_d_1_muldiv;
-        iqPc_7 <= io_fetch_packets_1_bits_pc;
-        iqStoreIdx_7 <= _sbSlot1_T;
+    end
+    else
+      iqOlderStores_7 <= _GEN_74 ? 16'h0 : _GEN_67 & iqOlderStores_7;
+    if (allocatedIq[8]) begin
+      if (slots_1_iqMask[8]) begin
+        iqTag_8_index <= _rob_io_allocationTag_1_index;
+        iqTag_8_generation <= _rob_io_allocationTag_1_generation;
+        iqDecoded_8_imm <= _decoder_io_d_1_imm;
+        iqDecoded_8_fn <= _decoder_io_d_1_fn;
+        iqDecoded_8_sub <= _decoder_io_d_1_sub;
+        iqDecoded_8_pcA <= _decoder_io_d_1_pcA;
+        iqDecoded_8_immB <= _decoder_io_d_1_immB;
+        iqDecoded_8_lui <= _decoder_io_d_1_lui;
+        iqDecoded_8_branch <= _decoder_io_d_1_branch;
+        iqDecoded_8_jal <= _decoder_io_d_1_jal;
+        iqDecoded_8_jalr <= _decoder_io_d_1_jalr;
+        iqDecoded_8_load <= _decoder_io_d_1_load;
+        iqDecoded_8_store <= _decoder_io_d_1_store;
+        iqDecoded_8_muldiv <= _decoder_io_d_1_muldiv;
+        iqPc_8 <= io_fetch_packets_1_bits_pc;
+        iqStoreIdx_8 <= _slots_1_storeIndex_T;
+        iqOlderStores_8 <= slots_1_olderStores;
       end
-      if (alloc0Hit_18) begin
+      else if (slots_0_iqMask[8]) begin
         iqTag_8_index <= _rob_io_allocationTag_0_index;
         iqTag_8_generation <= _rob_io_allocationTag_0_generation;
         iqDecoded_8_imm <= _decoder_io_d_0_imm;
@@ -15923,26 +16041,32 @@ module Core(
         iqDecoded_8_muldiv <= _decoder_io_d_0_muldiv;
         iqPc_8 <= io_fetch_packets_0_bits_pc;
         iqStoreIdx_8 <= sbTail;
+        iqOlderStores_8 <= survivingStores;
       end
-      else if (alloc1Hit_18) begin
-        iqTag_8_index <= _rob_io_allocationTag_1_index;
-        iqTag_8_generation <= _rob_io_allocationTag_1_generation;
-        iqDecoded_8_imm <= _decoder_io_d_1_imm;
-        iqDecoded_8_fn <= _decoder_io_d_1_fn;
-        iqDecoded_8_sub <= _decoder_io_d_1_sub;
-        iqDecoded_8_pcA <= _decoder_io_d_1_pcA;
-        iqDecoded_8_immB <= _decoder_io_d_1_immB;
-        iqDecoded_8_lui <= _decoder_io_d_1_lui;
-        iqDecoded_8_branch <= _decoder_io_d_1_branch;
-        iqDecoded_8_jal <= _decoder_io_d_1_jal;
-        iqDecoded_8_jalr <= _decoder_io_d_1_jalr;
-        iqDecoded_8_load <= _decoder_io_d_1_load;
-        iqDecoded_8_store <= _decoder_io_d_1_store;
-        iqDecoded_8_muldiv <= _decoder_io_d_1_muldiv;
-        iqPc_8 <= io_fetch_packets_1_bits_pc;
-        iqStoreIdx_8 <= _sbSlot1_T;
+    end
+    else
+      iqOlderStores_8 <= _GEN_75 ? 16'h0 : _GEN_67 & iqOlderStores_8;
+    if (allocatedIq[9]) begin
+      if (slots_1_iqMask[9]) begin
+        iqTag_9_index <= _rob_io_allocationTag_1_index;
+        iqTag_9_generation <= _rob_io_allocationTag_1_generation;
+        iqDecoded_9_imm <= _decoder_io_d_1_imm;
+        iqDecoded_9_fn <= _decoder_io_d_1_fn;
+        iqDecoded_9_sub <= _decoder_io_d_1_sub;
+        iqDecoded_9_pcA <= _decoder_io_d_1_pcA;
+        iqDecoded_9_immB <= _decoder_io_d_1_immB;
+        iqDecoded_9_lui <= _decoder_io_d_1_lui;
+        iqDecoded_9_branch <= _decoder_io_d_1_branch;
+        iqDecoded_9_jal <= _decoder_io_d_1_jal;
+        iqDecoded_9_jalr <= _decoder_io_d_1_jalr;
+        iqDecoded_9_load <= _decoder_io_d_1_load;
+        iqDecoded_9_store <= _decoder_io_d_1_store;
+        iqDecoded_9_muldiv <= _decoder_io_d_1_muldiv;
+        iqPc_9 <= io_fetch_packets_1_bits_pc;
+        iqStoreIdx_9 <= _slots_1_storeIndex_T;
+        iqOlderStores_9 <= slots_1_olderStores;
       end
-      if (alloc0Hit_19) begin
+      else if (slots_0_iqMask[9]) begin
         iqTag_9_index <= _rob_io_allocationTag_0_index;
         iqTag_9_generation <= _rob_io_allocationTag_0_generation;
         iqDecoded_9_imm <= _decoder_io_d_0_imm;
@@ -15959,186 +16083,11 @@ module Core(
         iqDecoded_9_muldiv <= _decoder_io_d_0_muldiv;
         iqPc_9 <= io_fetch_packets_0_bits_pc;
         iqStoreIdx_9 <= sbTail;
-      end
-      else if (alloc1Hit_19) begin
-        iqTag_9_index <= _rob_io_allocationTag_1_index;
-        iqTag_9_generation <= _rob_io_allocationTag_1_generation;
-        iqDecoded_9_imm <= _decoder_io_d_1_imm;
-        iqDecoded_9_fn <= _decoder_io_d_1_fn;
-        iqDecoded_9_sub <= _decoder_io_d_1_sub;
-        iqDecoded_9_pcA <= _decoder_io_d_1_pcA;
-        iqDecoded_9_immB <= _decoder_io_d_1_immB;
-        iqDecoded_9_lui <= _decoder_io_d_1_lui;
-        iqDecoded_9_branch <= _decoder_io_d_1_branch;
-        iqDecoded_9_jal <= _decoder_io_d_1_jal;
-        iqDecoded_9_jalr <= _decoder_io_d_1_jalr;
-        iqDecoded_9_load <= _decoder_io_d_1_load;
-        iqDecoded_9_store <= _decoder_io_d_1_store;
-        iqDecoded_9_muldiv <= _decoder_io_d_1_muldiv;
-        iqPc_9 <= io_fetch_packets_1_bits_pc;
-        iqStoreIdx_9 <= _sbSlot1_T;
+        iqOlderStores_9 <= survivingStores;
       end
     end
-    if (_GEN_65) begin
-      sbAddr_0 <= _execute_io_out_2_addr;
-      sbData_0 <= _sbData_T[31:0];
-      sbMask_0 <= _sbMask_T_1[3:0];
-    end
-    if (_GEN_66) begin
-      sbAddr_1 <= _execute_io_out_2_addr;
-      sbData_1 <= _sbData_T[31:0];
-      sbMask_1 <= _sbMask_T_1[3:0];
-    end
-    if (_GEN_67) begin
-      sbAddr_2 <= _execute_io_out_2_addr;
-      sbData_2 <= _sbData_T[31:0];
-      sbMask_2 <= _sbMask_T_1[3:0];
-    end
-    if (_GEN_68) begin
-      sbAddr_3 <= _execute_io_out_2_addr;
-      sbData_3 <= _sbData_T[31:0];
-      sbMask_3 <= _sbMask_T_1[3:0];
-    end
-    if (_GEN_69) begin
-      sbAddr_4 <= _execute_io_out_2_addr;
-      sbData_4 <= _sbData_T[31:0];
-      sbMask_4 <= _sbMask_T_1[3:0];
-    end
-    if (_GEN_70) begin
-      sbAddr_5 <= _execute_io_out_2_addr;
-      sbData_5 <= _sbData_T[31:0];
-      sbMask_5 <= _sbMask_T_1[3:0];
-    end
-    if (_GEN_71) begin
-      sbAddr_6 <= _execute_io_out_2_addr;
-      sbData_6 <= _sbData_T[31:0];
-      sbMask_6 <= _sbMask_T_1[3:0];
-    end
-    if (_GEN_72) begin
-      sbAddr_7 <= _execute_io_out_2_addr;
-      sbData_7 <= _sbData_T[31:0];
-      sbMask_7 <= _sbMask_T_1[3:0];
-    end
-    if (_GEN_73) begin
-      sbAddr_8 <= _execute_io_out_2_addr;
-      sbData_8 <= _sbData_T[31:0];
-      sbMask_8 <= _sbMask_T_1[3:0];
-    end
-    if (_GEN_74) begin
-      sbAddr_9 <= _execute_io_out_2_addr;
-      sbData_9 <= _sbData_T[31:0];
-      sbMask_9 <= _sbMask_T_1[3:0];
-    end
-    if (_GEN_75) begin
-      sbAddr_10 <= _execute_io_out_2_addr;
-      sbData_10 <= _sbData_T[31:0];
-      sbMask_10 <= _sbMask_T_1[3:0];
-    end
-    if (_GEN_76) begin
-      sbAddr_11 <= _execute_io_out_2_addr;
-      sbData_11 <= _sbData_T[31:0];
-      sbMask_11 <= _sbMask_T_1[3:0];
-    end
-    if (_GEN_77) begin
-      sbAddr_12 <= _execute_io_out_2_addr;
-      sbData_12 <= _sbData_T[31:0];
-      sbMask_12 <= _sbMask_T_1[3:0];
-    end
-    if (_GEN_78) begin
-      sbAddr_13 <= _execute_io_out_2_addr;
-      sbData_13 <= _sbData_T[31:0];
-      sbMask_13 <= _sbMask_T_1[3:0];
-    end
-    if (_GEN_79) begin
-      sbAddr_14 <= _execute_io_out_2_addr;
-      sbData_14 <= _sbData_T[31:0];
-      sbMask_14 <= _sbMask_T_1[3:0];
-    end
-    if (_GEN_80) begin
-      sbAddr_15 <= _execute_io_out_2_addr;
-      sbData_15 <= _sbData_T[31:0];
-      sbMask_15 <= _sbMask_T_1[3:0];
-    end
-    iqOlderStores_0 <=
-      _rob_io_redirect_valid
-        ? 16'h0
-        : alloc0Hit_10
-            ? sbSnapshot0
-            : alloc1Hit_10
-                ? sbSnapshot1
-                : iqConsumedMask[0] ? 16'h0 : _GEN_64 & iqOlderStores_0;
-    iqOlderStores_1 <=
-      _rob_io_redirect_valid
-        ? 16'h0
-        : alloc0Hit_11
-            ? sbSnapshot0
-            : alloc1Hit_11
-                ? sbSnapshot1
-                : iqConsumedMask[1] ? 16'h0 : _GEN_64 & iqOlderStores_1;
-    iqOlderStores_2 <=
-      _rob_io_redirect_valid
-        ? 16'h0
-        : alloc0Hit_12
-            ? sbSnapshot0
-            : alloc1Hit_12
-                ? sbSnapshot1
-                : iqConsumedMask[2] ? 16'h0 : _GEN_64 & iqOlderStores_2;
-    iqOlderStores_3 <=
-      _rob_io_redirect_valid
-        ? 16'h0
-        : alloc0Hit_13
-            ? sbSnapshot0
-            : alloc1Hit_13
-                ? sbSnapshot1
-                : iqConsumedMask[3] ? 16'h0 : _GEN_64 & iqOlderStores_3;
-    iqOlderStores_4 <=
-      _rob_io_redirect_valid
-        ? 16'h0
-        : alloc0Hit_14
-            ? sbSnapshot0
-            : alloc1Hit_14
-                ? sbSnapshot1
-                : iqConsumedMask[4] ? 16'h0 : _GEN_64 & iqOlderStores_4;
-    iqOlderStores_5 <=
-      _rob_io_redirect_valid
-        ? 16'h0
-        : alloc0Hit_15
-            ? sbSnapshot0
-            : alloc1Hit_15
-                ? sbSnapshot1
-                : iqConsumedMask[5] ? 16'h0 : _GEN_64 & iqOlderStores_5;
-    iqOlderStores_6 <=
-      _rob_io_redirect_valid
-        ? 16'h0
-        : alloc0Hit_16
-            ? sbSnapshot0
-            : alloc1Hit_16
-                ? sbSnapshot1
-                : iqConsumedMask[6] ? 16'h0 : _GEN_64 & iqOlderStores_6;
-    iqOlderStores_7 <=
-      _rob_io_redirect_valid
-        ? 16'h0
-        : alloc0Hit_17
-            ? sbSnapshot0
-            : alloc1Hit_17
-                ? sbSnapshot1
-                : iqConsumedMask[7] ? 16'h0 : _GEN_64 & iqOlderStores_7;
-    iqOlderStores_8 <=
-      _rob_io_redirect_valid
-        ? 16'h0
-        : alloc0Hit_18
-            ? sbSnapshot0
-            : alloc1Hit_18
-                ? sbSnapshot1
-                : iqConsumedMask[8] ? 16'h0 : _GEN_64 & iqOlderStores_8;
-    iqOlderStores_9 <=
-      _rob_io_redirect_valid
-        ? 16'h0
-        : alloc0Hit_19
-            ? sbSnapshot0
-            : alloc1Hit_19
-                ? sbSnapshot1
-                : iqConsumedMask[9] ? 16'h0 : _GEN_64 & iqOlderStores_9;
+    else
+      iqOlderStores_9 <= _GEN_76 ? 16'h0 : _GEN_67 & iqOlderStores_9;
     if (_rob_io_redirect_valid | ~(|_issueChoice_io_grant_0)) begin
     end
     else begin
@@ -16631,13 +16580,13 @@ module Core(
   Rename rename (
     .clock                         (clock),
     .reset                         (reset),
-    .io_dispatch_0_valid           (dispatchFire_0),
-    .io_dispatch_0_writes          (_decoder_io_d_0_writes & ~_decoder_io_d_0_store),
+    .io_dispatch_0_valid           (prefixReady_1),
+    .io_dispatch_0_writes          (rob_io_allocate_0_bits_writesRd),
     .io_dispatch_0_rd              (_decoder_io_d_0_rd),
     .io_dispatch_0_tag_index       (_rob_io_allocationTag_0_index),
     .io_dispatch_0_tag_generation  (_rob_io_allocationTag_0_generation),
-    .io_dispatch_1_valid           (dispatchFire_1),
-    .io_dispatch_1_writes          (_decoder_io_d_1_writes & ~_decoder_io_d_1_store),
+    .io_dispatch_1_valid           (rename_io_dispatch_1_valid),
+    .io_dispatch_1_writes          (rob_io_allocate_1_bits_writesRd),
     .io_dispatch_1_rd              (_decoder_io_d_1_rd),
     .io_dispatch_1_tag_index       (_rob_io_allocationTag_1_index),
     .io_dispatch_1_tag_generation  (_rob_io_allocationTag_1_generation),
@@ -16681,22 +16630,20 @@ module Core(
     .clock                                (clock),
     .reset                                (reset),
     .io_allocate_0_ready                  (_rob_io_allocate_0_ready),
-    .io_allocate_0_valid                  (canDispatch),
+    .io_allocate_0_valid                  (rob_io_allocate_0_valid),
     .io_allocate_0_bits_pc                (io_fetch_packets_0_bits_pc),
     .io_allocate_0_bits_predictedNext     (io_fetch_packets_0_bits_next),
     .io_allocate_0_bits_rd                (_decoder_io_d_0_rd),
-    .io_allocate_0_bits_writesRd
-      (_decoder_io_d_0_writes & ~_decoder_io_d_0_store),
+    .io_allocate_0_bits_writesRd          (rob_io_allocate_0_bits_writesRd),
     .io_allocate_0_bits_isControl
       (_decoder_io_d_0_branch | _decoder_io_d_0_jal | _decoder_io_d_0_jalr),
     .io_allocate_0_bits_isStore           (_decoder_io_d_0_store),
     .io_allocate_1_ready                  (_rob_io_allocate_1_ready),
-    .io_allocate_1_valid                  (canDispatch_1),
+    .io_allocate_1_valid                  (rob_io_allocate_1_valid),
     .io_allocate_1_bits_pc                (io_fetch_packets_1_bits_pc),
     .io_allocate_1_bits_predictedNext     (io_fetch_packets_1_bits_next),
     .io_allocate_1_bits_rd                (_decoder_io_d_1_rd),
-    .io_allocate_1_bits_writesRd
-      (_decoder_io_d_1_writes & ~_decoder_io_d_1_store),
+    .io_allocate_1_bits_writesRd          (rob_io_allocate_1_bits_writesRd),
     .io_allocate_1_bits_isControl
       (_decoder_io_d_1_branch | _decoder_io_d_1_jal | _decoder_io_d_1_jalr),
     .io_allocate_1_bits_isStore           (_decoder_io_d_1_store),
@@ -16726,20 +16673,20 @@ module Core(
       (_mulDiv_io_rsp_valid ? 32'h0 : _execute_io_out_1_actualNext),
     .io_complete_1_bits_taken
       (~_mulDiv_io_rsp_valid & _execute_io_out_1_taken),
-    .io_complete_2_valid                  (_GEN ? ~_rob_io_redirect_valid : _GEN_0),
+    .io_complete_2_valid                  (_GEN_0 ? ~_rob_io_redirect_valid : _GEN_1),
     .io_complete_2_bits_tag_index
-      (_GEN
+      (_GEN_0
          ? io_mem_loadRsp_bits_tag_index
-         : _GEN_0 ? _execute_io_out_2_tag_index : 5'h0),
+         : _GEN_1 ? _execute_io_out_2_tag_index : 5'h0),
     .io_complete_2_bits_tag_generation
-      (_GEN
+      (_GEN_0
          ? io_mem_loadRsp_bits_tag_generation
-         : _GEN_0 ? _execute_io_out_2_tag_generation : 2'h0),
+         : _GEN_1 ? _execute_io_out_2_tag_generation : 2'h0),
     .io_complete_2_bits_data
-      (_GEN ? _loadRspFormatter_io_value : _GEN_0 ? _execute_io_out_2_data : 32'h0),
+      (_GEN_0 ? _loadRspFormatter_io_value : _GEN_1 ? _execute_io_out_2_data : 32'h0),
     .io_complete_2_bits_actualNext
-      (_GEN | ~_GEN_0 ? 32'h0 : _execute_io_out_2_actualNext),
-    .io_complete_2_bits_taken             (~_GEN & _GEN_0 & _execute_io_out_2_taken),
+      (_GEN_0 | ~_GEN_1 ? 32'h0 : _execute_io_out_2_actualNext),
+    .io_complete_2_bits_taken             (~_GEN_0 & _GEN_1 & _execute_io_out_2_taken),
     .io_writebacks_0_valid                (_rob_io_writebacks_0_valid),
     .io_writebacks_0_bits_tag_index       (_rob_io_writebacks_0_bits_tag_index),
     .io_writebacks_0_bits_tag_generation  (_rob_io_writebacks_0_bits_tag_generation),
@@ -16768,9 +16715,8 @@ module Core(
     .io_results_1_0_bits                  (_rob_io_results_1_0_bits),
     .io_results_1_1_valid                 (_rob_io_results_1_1_valid),
     .io_results_1_1_bits                  (_rob_io_results_1_1_bits),
-    .io_postable                          (casez_tmp[31:28] == 4'h0),
-    .io_storeAuthorize_ready
-      (headStoreReady & io_mem_storeReq_ready & ~halted),
+    .io_postable                          (casez_tmp_3[31:28] == 4'h0),
+    .io_storeAuthorize_ready              (canSendStore & io_mem_storeReq_ready),
     .io_storeAuthorize_valid              (_rob_io_storeAuthorize_valid),
     .io_storeAuthorize_bits_index         (_rob_io_storeAuthorize_bits_index),
     .io_storeAuthorize_bits_generation    (_rob_io_storeAuthorize_bits_generation),
@@ -16910,34 +16856,34 @@ module Core(
         ~halted & ~iqDecoded_0_load & ~iqDecoded_0_store & ~iqDecoded_0_muldiv}),
     .io_allowed_2
       ({~halted
-          & (iqDecoded_9_load & (iqOlderStores_9 & sbValidMask & ~sbExecutedMask) == 16'h0
+          & (iqDecoded_9_load & (iqOlderStores_9 & pendingStores) == 16'h0
              | iqDecoded_9_store | iqDecoded_9_muldiv & _mulDiv_io_req_ready),
         ~halted
-          & (iqDecoded_8_load & (iqOlderStores_8 & sbValidMask & ~sbExecutedMask) == 16'h0
+          & (iqDecoded_8_load & (iqOlderStores_8 & pendingStores) == 16'h0
              | iqDecoded_8_store | iqDecoded_8_muldiv & _mulDiv_io_req_ready),
         ~halted
-          & (iqDecoded_7_load & (iqOlderStores_7 & sbValidMask & ~sbExecutedMask) == 16'h0
+          & (iqDecoded_7_load & (iqOlderStores_7 & pendingStores) == 16'h0
              | iqDecoded_7_store | iqDecoded_7_muldiv & _mulDiv_io_req_ready),
         ~halted
-          & (iqDecoded_6_load & (iqOlderStores_6 & sbValidMask & ~sbExecutedMask) == 16'h0
+          & (iqDecoded_6_load & (iqOlderStores_6 & pendingStores) == 16'h0
              | iqDecoded_6_store | iqDecoded_6_muldiv & _mulDiv_io_req_ready),
         ~halted
-          & (iqDecoded_5_load & (iqOlderStores_5 & sbValidMask & ~sbExecutedMask) == 16'h0
+          & (iqDecoded_5_load & (iqOlderStores_5 & pendingStores) == 16'h0
              | iqDecoded_5_store | iqDecoded_5_muldiv & _mulDiv_io_req_ready),
         ~halted
-          & (iqDecoded_4_load & (iqOlderStores_4 & sbValidMask & ~sbExecutedMask) == 16'h0
+          & (iqDecoded_4_load & (iqOlderStores_4 & pendingStores) == 16'h0
              | iqDecoded_4_store | iqDecoded_4_muldiv & _mulDiv_io_req_ready),
         ~halted
-          & (iqDecoded_3_load & (iqOlderStores_3 & sbValidMask & ~sbExecutedMask) == 16'h0
+          & (iqDecoded_3_load & (iqOlderStores_3 & pendingStores) == 16'h0
              | iqDecoded_3_store | iqDecoded_3_muldiv & _mulDiv_io_req_ready),
         ~halted
-          & (iqDecoded_2_load & (iqOlderStores_2 & sbValidMask & ~sbExecutedMask) == 16'h0
+          & (iqDecoded_2_load & (iqOlderStores_2 & pendingStores) == 16'h0
              | iqDecoded_2_store | iqDecoded_2_muldiv & _mulDiv_io_req_ready),
         ~halted
-          & (iqDecoded_1_load & (iqOlderStores_1 & sbValidMask & ~sbExecutedMask) == 16'h0
+          & (iqDecoded_1_load & (iqOlderStores_1 & pendingStores) == 16'h0
              | iqDecoded_1_store | iqDecoded_1_muldiv & _mulDiv_io_req_ready),
         ~halted
-          & (iqDecoded_0_load & (iqOlderStores_0 & sbValidMask & ~sbExecutedMask) == 16'h0
+          & (iqDecoded_0_load & (iqOlderStores_0 & pendingStores) == 16'h0
              | iqDecoded_0_store | iqDecoded_0_muldiv & _mulDiv_io_req_ready)}),
     .io_grant_0   (_issueChoice_io_grant_0),
     .io_grant_1   (_issueChoice_io_grant_1),
@@ -17022,21 +16968,21 @@ module Core(
   OperandEntry iqOperandA_0 (
     .clock                               (clock),
     .reset                               (reset),
-    .io_prepare_valid                    (allocHit),
+    .io_prepare_valid                    (allocatedIq[0]),
     .io_prepare_bits_tag_index
-      (alloc1Hit
+      (slots_1_iqMask[0]
          ? _sourceOperand_io_operands_1_0_tag_index
          : _sourceOperand_io_operands_0_0_tag_index),
     .io_prepare_bits_tag_generation
-      (alloc1Hit
+      (slots_1_iqMask[0]
          ? _sourceOperand_io_operands_1_0_tag_generation
          : _sourceOperand_io_operands_0_0_tag_generation),
     .io_prepare_bits_ready
-      (alloc1Hit
+      (slots_1_iqMask[0]
          ? _sourceOperand_io_operands_1_0_ready
          : _sourceOperand_io_operands_0_0_ready),
     .io_prepare_bits_data
-      (alloc1Hit
+      (slots_1_iqMask[0]
          ? _sourceOperand_io_operands_1_0_data
          : _sourceOperand_io_operands_0_0_data),
     .io_writebacks_0_valid               (_rob_io_writebacks_0_valid),
@@ -17058,21 +17004,21 @@ module Core(
   OperandEntry iqOperandA_1 (
     .clock                               (clock),
     .reset                               (reset),
-    .io_prepare_valid                    (allocHit_1),
+    .io_prepare_valid                    (allocatedIq[1]),
     .io_prepare_bits_tag_index
-      (alloc1Hit_1
+      (slots_1_iqMask[1]
          ? _sourceOperand_io_operands_1_0_tag_index
          : _sourceOperand_io_operands_0_0_tag_index),
     .io_prepare_bits_tag_generation
-      (alloc1Hit_1
+      (slots_1_iqMask[1]
          ? _sourceOperand_io_operands_1_0_tag_generation
          : _sourceOperand_io_operands_0_0_tag_generation),
     .io_prepare_bits_ready
-      (alloc1Hit_1
+      (slots_1_iqMask[1]
          ? _sourceOperand_io_operands_1_0_ready
          : _sourceOperand_io_operands_0_0_ready),
     .io_prepare_bits_data
-      (alloc1Hit_1
+      (slots_1_iqMask[1]
          ? _sourceOperand_io_operands_1_0_data
          : _sourceOperand_io_operands_0_0_data),
     .io_writebacks_0_valid               (_rob_io_writebacks_0_valid),
@@ -17094,21 +17040,21 @@ module Core(
   OperandEntry iqOperandA_2 (
     .clock                               (clock),
     .reset                               (reset),
-    .io_prepare_valid                    (allocHit_2),
+    .io_prepare_valid                    (allocatedIq[2]),
     .io_prepare_bits_tag_index
-      (alloc1Hit_2
+      (slots_1_iqMask[2]
          ? _sourceOperand_io_operands_1_0_tag_index
          : _sourceOperand_io_operands_0_0_tag_index),
     .io_prepare_bits_tag_generation
-      (alloc1Hit_2
+      (slots_1_iqMask[2]
          ? _sourceOperand_io_operands_1_0_tag_generation
          : _sourceOperand_io_operands_0_0_tag_generation),
     .io_prepare_bits_ready
-      (alloc1Hit_2
+      (slots_1_iqMask[2]
          ? _sourceOperand_io_operands_1_0_ready
          : _sourceOperand_io_operands_0_0_ready),
     .io_prepare_bits_data
-      (alloc1Hit_2
+      (slots_1_iqMask[2]
          ? _sourceOperand_io_operands_1_0_data
          : _sourceOperand_io_operands_0_0_data),
     .io_writebacks_0_valid               (_rob_io_writebacks_0_valid),
@@ -17130,21 +17076,21 @@ module Core(
   OperandEntry iqOperandA_3 (
     .clock                               (clock),
     .reset                               (reset),
-    .io_prepare_valid                    (allocHit_3),
+    .io_prepare_valid                    (allocatedIq[3]),
     .io_prepare_bits_tag_index
-      (alloc1Hit_3
+      (slots_1_iqMask[3]
          ? _sourceOperand_io_operands_1_0_tag_index
          : _sourceOperand_io_operands_0_0_tag_index),
     .io_prepare_bits_tag_generation
-      (alloc1Hit_3
+      (slots_1_iqMask[3]
          ? _sourceOperand_io_operands_1_0_tag_generation
          : _sourceOperand_io_operands_0_0_tag_generation),
     .io_prepare_bits_ready
-      (alloc1Hit_3
+      (slots_1_iqMask[3]
          ? _sourceOperand_io_operands_1_0_ready
          : _sourceOperand_io_operands_0_0_ready),
     .io_prepare_bits_data
-      (alloc1Hit_3
+      (slots_1_iqMask[3]
          ? _sourceOperand_io_operands_1_0_data
          : _sourceOperand_io_operands_0_0_data),
     .io_writebacks_0_valid               (_rob_io_writebacks_0_valid),
@@ -17166,21 +17112,21 @@ module Core(
   OperandEntry iqOperandA_4 (
     .clock                               (clock),
     .reset                               (reset),
-    .io_prepare_valid                    (allocHit_4),
+    .io_prepare_valid                    (allocatedIq[4]),
     .io_prepare_bits_tag_index
-      (alloc1Hit_4
+      (slots_1_iqMask[4]
          ? _sourceOperand_io_operands_1_0_tag_index
          : _sourceOperand_io_operands_0_0_tag_index),
     .io_prepare_bits_tag_generation
-      (alloc1Hit_4
+      (slots_1_iqMask[4]
          ? _sourceOperand_io_operands_1_0_tag_generation
          : _sourceOperand_io_operands_0_0_tag_generation),
     .io_prepare_bits_ready
-      (alloc1Hit_4
+      (slots_1_iqMask[4]
          ? _sourceOperand_io_operands_1_0_ready
          : _sourceOperand_io_operands_0_0_ready),
     .io_prepare_bits_data
-      (alloc1Hit_4
+      (slots_1_iqMask[4]
          ? _sourceOperand_io_operands_1_0_data
          : _sourceOperand_io_operands_0_0_data),
     .io_writebacks_0_valid               (_rob_io_writebacks_0_valid),
@@ -17202,21 +17148,21 @@ module Core(
   OperandEntry iqOperandA_5 (
     .clock                               (clock),
     .reset                               (reset),
-    .io_prepare_valid                    (allocHit_5),
+    .io_prepare_valid                    (allocatedIq[5]),
     .io_prepare_bits_tag_index
-      (alloc1Hit_5
+      (slots_1_iqMask[5]
          ? _sourceOperand_io_operands_1_0_tag_index
          : _sourceOperand_io_operands_0_0_tag_index),
     .io_prepare_bits_tag_generation
-      (alloc1Hit_5
+      (slots_1_iqMask[5]
          ? _sourceOperand_io_operands_1_0_tag_generation
          : _sourceOperand_io_operands_0_0_tag_generation),
     .io_prepare_bits_ready
-      (alloc1Hit_5
+      (slots_1_iqMask[5]
          ? _sourceOperand_io_operands_1_0_ready
          : _sourceOperand_io_operands_0_0_ready),
     .io_prepare_bits_data
-      (alloc1Hit_5
+      (slots_1_iqMask[5]
          ? _sourceOperand_io_operands_1_0_data
          : _sourceOperand_io_operands_0_0_data),
     .io_writebacks_0_valid               (_rob_io_writebacks_0_valid),
@@ -17238,21 +17184,21 @@ module Core(
   OperandEntry iqOperandA_6 (
     .clock                               (clock),
     .reset                               (reset),
-    .io_prepare_valid                    (allocHit_6),
+    .io_prepare_valid                    (allocatedIq[6]),
     .io_prepare_bits_tag_index
-      (alloc1Hit_6
+      (slots_1_iqMask[6]
          ? _sourceOperand_io_operands_1_0_tag_index
          : _sourceOperand_io_operands_0_0_tag_index),
     .io_prepare_bits_tag_generation
-      (alloc1Hit_6
+      (slots_1_iqMask[6]
          ? _sourceOperand_io_operands_1_0_tag_generation
          : _sourceOperand_io_operands_0_0_tag_generation),
     .io_prepare_bits_ready
-      (alloc1Hit_6
+      (slots_1_iqMask[6]
          ? _sourceOperand_io_operands_1_0_ready
          : _sourceOperand_io_operands_0_0_ready),
     .io_prepare_bits_data
-      (alloc1Hit_6
+      (slots_1_iqMask[6]
          ? _sourceOperand_io_operands_1_0_data
          : _sourceOperand_io_operands_0_0_data),
     .io_writebacks_0_valid               (_rob_io_writebacks_0_valid),
@@ -17274,21 +17220,21 @@ module Core(
   OperandEntry iqOperandA_7 (
     .clock                               (clock),
     .reset                               (reset),
-    .io_prepare_valid                    (allocHit_7),
+    .io_prepare_valid                    (allocatedIq[7]),
     .io_prepare_bits_tag_index
-      (alloc1Hit_7
+      (slots_1_iqMask[7]
          ? _sourceOperand_io_operands_1_0_tag_index
          : _sourceOperand_io_operands_0_0_tag_index),
     .io_prepare_bits_tag_generation
-      (alloc1Hit_7
+      (slots_1_iqMask[7]
          ? _sourceOperand_io_operands_1_0_tag_generation
          : _sourceOperand_io_operands_0_0_tag_generation),
     .io_prepare_bits_ready
-      (alloc1Hit_7
+      (slots_1_iqMask[7]
          ? _sourceOperand_io_operands_1_0_ready
          : _sourceOperand_io_operands_0_0_ready),
     .io_prepare_bits_data
-      (alloc1Hit_7
+      (slots_1_iqMask[7]
          ? _sourceOperand_io_operands_1_0_data
          : _sourceOperand_io_operands_0_0_data),
     .io_writebacks_0_valid               (_rob_io_writebacks_0_valid),
@@ -17310,21 +17256,21 @@ module Core(
   OperandEntry iqOperandA_8 (
     .clock                               (clock),
     .reset                               (reset),
-    .io_prepare_valid                    (allocHit_8),
+    .io_prepare_valid                    (allocatedIq[8]),
     .io_prepare_bits_tag_index
-      (alloc1Hit_8
+      (slots_1_iqMask[8]
          ? _sourceOperand_io_operands_1_0_tag_index
          : _sourceOperand_io_operands_0_0_tag_index),
     .io_prepare_bits_tag_generation
-      (alloc1Hit_8
+      (slots_1_iqMask[8]
          ? _sourceOperand_io_operands_1_0_tag_generation
          : _sourceOperand_io_operands_0_0_tag_generation),
     .io_prepare_bits_ready
-      (alloc1Hit_8
+      (slots_1_iqMask[8]
          ? _sourceOperand_io_operands_1_0_ready
          : _sourceOperand_io_operands_0_0_ready),
     .io_prepare_bits_data
-      (alloc1Hit_8
+      (slots_1_iqMask[8]
          ? _sourceOperand_io_operands_1_0_data
          : _sourceOperand_io_operands_0_0_data),
     .io_writebacks_0_valid               (_rob_io_writebacks_0_valid),
@@ -17346,21 +17292,21 @@ module Core(
   OperandEntry iqOperandA_9 (
     .clock                               (clock),
     .reset                               (reset),
-    .io_prepare_valid                    (allocHit_9),
+    .io_prepare_valid                    (allocatedIq[9]),
     .io_prepare_bits_tag_index
-      (alloc1Hit_9
+      (slots_1_iqMask[9]
          ? _sourceOperand_io_operands_1_0_tag_index
          : _sourceOperand_io_operands_0_0_tag_index),
     .io_prepare_bits_tag_generation
-      (alloc1Hit_9
+      (slots_1_iqMask[9]
          ? _sourceOperand_io_operands_1_0_tag_generation
          : _sourceOperand_io_operands_0_0_tag_generation),
     .io_prepare_bits_ready
-      (alloc1Hit_9
+      (slots_1_iqMask[9]
          ? _sourceOperand_io_operands_1_0_ready
          : _sourceOperand_io_operands_0_0_ready),
     .io_prepare_bits_data
-      (alloc1Hit_9
+      (slots_1_iqMask[9]
          ? _sourceOperand_io_operands_1_0_data
          : _sourceOperand_io_operands_0_0_data),
     .io_writebacks_0_valid               (_rob_io_writebacks_0_valid),
@@ -17382,21 +17328,21 @@ module Core(
   OperandEntry iqOperandB_0 (
     .clock                               (clock),
     .reset                               (reset),
-    .io_prepare_valid                    (allocHit),
+    .io_prepare_valid                    (allocatedIq[0]),
     .io_prepare_bits_tag_index
-      (alloc1Hit
+      (slots_1_iqMask[0]
          ? _sourceOperand_io_operands_1_1_tag_index
          : _sourceOperand_io_operands_0_1_tag_index),
     .io_prepare_bits_tag_generation
-      (alloc1Hit
+      (slots_1_iqMask[0]
          ? _sourceOperand_io_operands_1_1_tag_generation
          : _sourceOperand_io_operands_0_1_tag_generation),
     .io_prepare_bits_ready
-      (alloc1Hit
+      (slots_1_iqMask[0]
          ? _sourceOperand_io_operands_1_1_ready
          : _sourceOperand_io_operands_0_1_ready),
     .io_prepare_bits_data
-      (alloc1Hit
+      (slots_1_iqMask[0]
          ? _sourceOperand_io_operands_1_1_data
          : _sourceOperand_io_operands_0_1_data),
     .io_writebacks_0_valid               (_rob_io_writebacks_0_valid),
@@ -17418,21 +17364,21 @@ module Core(
   OperandEntry iqOperandB_1 (
     .clock                               (clock),
     .reset                               (reset),
-    .io_prepare_valid                    (allocHit_1),
+    .io_prepare_valid                    (allocatedIq[1]),
     .io_prepare_bits_tag_index
-      (alloc1Hit_1
+      (slots_1_iqMask[1]
          ? _sourceOperand_io_operands_1_1_tag_index
          : _sourceOperand_io_operands_0_1_tag_index),
     .io_prepare_bits_tag_generation
-      (alloc1Hit_1
+      (slots_1_iqMask[1]
          ? _sourceOperand_io_operands_1_1_tag_generation
          : _sourceOperand_io_operands_0_1_tag_generation),
     .io_prepare_bits_ready
-      (alloc1Hit_1
+      (slots_1_iqMask[1]
          ? _sourceOperand_io_operands_1_1_ready
          : _sourceOperand_io_operands_0_1_ready),
     .io_prepare_bits_data
-      (alloc1Hit_1
+      (slots_1_iqMask[1]
          ? _sourceOperand_io_operands_1_1_data
          : _sourceOperand_io_operands_0_1_data),
     .io_writebacks_0_valid               (_rob_io_writebacks_0_valid),
@@ -17454,21 +17400,21 @@ module Core(
   OperandEntry iqOperandB_2 (
     .clock                               (clock),
     .reset                               (reset),
-    .io_prepare_valid                    (allocHit_2),
+    .io_prepare_valid                    (allocatedIq[2]),
     .io_prepare_bits_tag_index
-      (alloc1Hit_2
+      (slots_1_iqMask[2]
          ? _sourceOperand_io_operands_1_1_tag_index
          : _sourceOperand_io_operands_0_1_tag_index),
     .io_prepare_bits_tag_generation
-      (alloc1Hit_2
+      (slots_1_iqMask[2]
          ? _sourceOperand_io_operands_1_1_tag_generation
          : _sourceOperand_io_operands_0_1_tag_generation),
     .io_prepare_bits_ready
-      (alloc1Hit_2
+      (slots_1_iqMask[2]
          ? _sourceOperand_io_operands_1_1_ready
          : _sourceOperand_io_operands_0_1_ready),
     .io_prepare_bits_data
-      (alloc1Hit_2
+      (slots_1_iqMask[2]
          ? _sourceOperand_io_operands_1_1_data
          : _sourceOperand_io_operands_0_1_data),
     .io_writebacks_0_valid               (_rob_io_writebacks_0_valid),
@@ -17490,21 +17436,21 @@ module Core(
   OperandEntry iqOperandB_3 (
     .clock                               (clock),
     .reset                               (reset),
-    .io_prepare_valid                    (allocHit_3),
+    .io_prepare_valid                    (allocatedIq[3]),
     .io_prepare_bits_tag_index
-      (alloc1Hit_3
+      (slots_1_iqMask[3]
          ? _sourceOperand_io_operands_1_1_tag_index
          : _sourceOperand_io_operands_0_1_tag_index),
     .io_prepare_bits_tag_generation
-      (alloc1Hit_3
+      (slots_1_iqMask[3]
          ? _sourceOperand_io_operands_1_1_tag_generation
          : _sourceOperand_io_operands_0_1_tag_generation),
     .io_prepare_bits_ready
-      (alloc1Hit_3
+      (slots_1_iqMask[3]
          ? _sourceOperand_io_operands_1_1_ready
          : _sourceOperand_io_operands_0_1_ready),
     .io_prepare_bits_data
-      (alloc1Hit_3
+      (slots_1_iqMask[3]
          ? _sourceOperand_io_operands_1_1_data
          : _sourceOperand_io_operands_0_1_data),
     .io_writebacks_0_valid               (_rob_io_writebacks_0_valid),
@@ -17526,21 +17472,21 @@ module Core(
   OperandEntry iqOperandB_4 (
     .clock                               (clock),
     .reset                               (reset),
-    .io_prepare_valid                    (allocHit_4),
+    .io_prepare_valid                    (allocatedIq[4]),
     .io_prepare_bits_tag_index
-      (alloc1Hit_4
+      (slots_1_iqMask[4]
          ? _sourceOperand_io_operands_1_1_tag_index
          : _sourceOperand_io_operands_0_1_tag_index),
     .io_prepare_bits_tag_generation
-      (alloc1Hit_4
+      (slots_1_iqMask[4]
          ? _sourceOperand_io_operands_1_1_tag_generation
          : _sourceOperand_io_operands_0_1_tag_generation),
     .io_prepare_bits_ready
-      (alloc1Hit_4
+      (slots_1_iqMask[4]
          ? _sourceOperand_io_operands_1_1_ready
          : _sourceOperand_io_operands_0_1_ready),
     .io_prepare_bits_data
-      (alloc1Hit_4
+      (slots_1_iqMask[4]
          ? _sourceOperand_io_operands_1_1_data
          : _sourceOperand_io_operands_0_1_data),
     .io_writebacks_0_valid               (_rob_io_writebacks_0_valid),
@@ -17562,21 +17508,21 @@ module Core(
   OperandEntry iqOperandB_5 (
     .clock                               (clock),
     .reset                               (reset),
-    .io_prepare_valid                    (allocHit_5),
+    .io_prepare_valid                    (allocatedIq[5]),
     .io_prepare_bits_tag_index
-      (alloc1Hit_5
+      (slots_1_iqMask[5]
          ? _sourceOperand_io_operands_1_1_tag_index
          : _sourceOperand_io_operands_0_1_tag_index),
     .io_prepare_bits_tag_generation
-      (alloc1Hit_5
+      (slots_1_iqMask[5]
          ? _sourceOperand_io_operands_1_1_tag_generation
          : _sourceOperand_io_operands_0_1_tag_generation),
     .io_prepare_bits_ready
-      (alloc1Hit_5
+      (slots_1_iqMask[5]
          ? _sourceOperand_io_operands_1_1_ready
          : _sourceOperand_io_operands_0_1_ready),
     .io_prepare_bits_data
-      (alloc1Hit_5
+      (slots_1_iqMask[5]
          ? _sourceOperand_io_operands_1_1_data
          : _sourceOperand_io_operands_0_1_data),
     .io_writebacks_0_valid               (_rob_io_writebacks_0_valid),
@@ -17598,21 +17544,21 @@ module Core(
   OperandEntry iqOperandB_6 (
     .clock                               (clock),
     .reset                               (reset),
-    .io_prepare_valid                    (allocHit_6),
+    .io_prepare_valid                    (allocatedIq[6]),
     .io_prepare_bits_tag_index
-      (alloc1Hit_6
+      (slots_1_iqMask[6]
          ? _sourceOperand_io_operands_1_1_tag_index
          : _sourceOperand_io_operands_0_1_tag_index),
     .io_prepare_bits_tag_generation
-      (alloc1Hit_6
+      (slots_1_iqMask[6]
          ? _sourceOperand_io_operands_1_1_tag_generation
          : _sourceOperand_io_operands_0_1_tag_generation),
     .io_prepare_bits_ready
-      (alloc1Hit_6
+      (slots_1_iqMask[6]
          ? _sourceOperand_io_operands_1_1_ready
          : _sourceOperand_io_operands_0_1_ready),
     .io_prepare_bits_data
-      (alloc1Hit_6
+      (slots_1_iqMask[6]
          ? _sourceOperand_io_operands_1_1_data
          : _sourceOperand_io_operands_0_1_data),
     .io_writebacks_0_valid               (_rob_io_writebacks_0_valid),
@@ -17634,21 +17580,21 @@ module Core(
   OperandEntry iqOperandB_7 (
     .clock                               (clock),
     .reset                               (reset),
-    .io_prepare_valid                    (allocHit_7),
+    .io_prepare_valid                    (allocatedIq[7]),
     .io_prepare_bits_tag_index
-      (alloc1Hit_7
+      (slots_1_iqMask[7]
          ? _sourceOperand_io_operands_1_1_tag_index
          : _sourceOperand_io_operands_0_1_tag_index),
     .io_prepare_bits_tag_generation
-      (alloc1Hit_7
+      (slots_1_iqMask[7]
          ? _sourceOperand_io_operands_1_1_tag_generation
          : _sourceOperand_io_operands_0_1_tag_generation),
     .io_prepare_bits_ready
-      (alloc1Hit_7
+      (slots_1_iqMask[7]
          ? _sourceOperand_io_operands_1_1_ready
          : _sourceOperand_io_operands_0_1_ready),
     .io_prepare_bits_data
-      (alloc1Hit_7
+      (slots_1_iqMask[7]
          ? _sourceOperand_io_operands_1_1_data
          : _sourceOperand_io_operands_0_1_data),
     .io_writebacks_0_valid               (_rob_io_writebacks_0_valid),
@@ -17670,21 +17616,21 @@ module Core(
   OperandEntry iqOperandB_8 (
     .clock                               (clock),
     .reset                               (reset),
-    .io_prepare_valid                    (allocHit_8),
+    .io_prepare_valid                    (allocatedIq[8]),
     .io_prepare_bits_tag_index
-      (alloc1Hit_8
+      (slots_1_iqMask[8]
          ? _sourceOperand_io_operands_1_1_tag_index
          : _sourceOperand_io_operands_0_1_tag_index),
     .io_prepare_bits_tag_generation
-      (alloc1Hit_8
+      (slots_1_iqMask[8]
          ? _sourceOperand_io_operands_1_1_tag_generation
          : _sourceOperand_io_operands_0_1_tag_generation),
     .io_prepare_bits_ready
-      (alloc1Hit_8
+      (slots_1_iqMask[8]
          ? _sourceOperand_io_operands_1_1_ready
          : _sourceOperand_io_operands_0_1_ready),
     .io_prepare_bits_data
-      (alloc1Hit_8
+      (slots_1_iqMask[8]
          ? _sourceOperand_io_operands_1_1_data
          : _sourceOperand_io_operands_0_1_data),
     .io_writebacks_0_valid               (_rob_io_writebacks_0_valid),
@@ -17706,21 +17652,21 @@ module Core(
   OperandEntry iqOperandB_9 (
     .clock                               (clock),
     .reset                               (reset),
-    .io_prepare_valid                    (allocHit_9),
+    .io_prepare_valid                    (allocatedIq[9]),
     .io_prepare_bits_tag_index
-      (alloc1Hit_9
+      (slots_1_iqMask[9]
          ? _sourceOperand_io_operands_1_1_tag_index
          : _sourceOperand_io_operands_0_1_tag_index),
     .io_prepare_bits_tag_generation
-      (alloc1Hit_9
+      (slots_1_iqMask[9]
          ? _sourceOperand_io_operands_1_1_tag_generation
          : _sourceOperand_io_operands_0_1_tag_generation),
     .io_prepare_bits_ready
-      (alloc1Hit_9
+      (slots_1_iqMask[9]
          ? _sourceOperand_io_operands_1_1_ready
          : _sourceOperand_io_operands_0_1_ready),
     .io_prepare_bits_data
-      (alloc1Hit_9
+      (slots_1_iqMask[9]
          ? _sourceOperand_io_operands_1_1_data
          : _sourceOperand_io_operands_0_1_data),
     .io_writebacks_0_valid               (_rob_io_writebacks_0_valid),
@@ -17748,85 +17694,84 @@ module Core(
   StoreForward forward (
     .io_live         (execOlderStores & sbValidMask & sbExecutedMask),
     .io_head         (sbHead),
-    .io_rows_0_data  (sbData_0),
-    .io_rows_0_mask  (sbMask_0),
-    .io_rows_0_addr  (sbAddr_0),
-    .io_rows_1_data  (sbData_1),
-    .io_rows_1_mask  (sbMask_1),
-    .io_rows_1_addr  (sbAddr_1),
-    .io_rows_2_data  (sbData_2),
-    .io_rows_2_mask  (sbMask_2),
-    .io_rows_2_addr  (sbAddr_2),
-    .io_rows_3_data  (sbData_3),
-    .io_rows_3_mask  (sbMask_3),
-    .io_rows_3_addr  (sbAddr_3),
-    .io_rows_4_data  (sbData_4),
-    .io_rows_4_mask  (sbMask_4),
-    .io_rows_4_addr  (sbAddr_4),
-    .io_rows_5_data  (sbData_5),
-    .io_rows_5_mask  (sbMask_5),
-    .io_rows_5_addr  (sbAddr_5),
-    .io_rows_6_data  (sbData_6),
-    .io_rows_6_mask  (sbMask_6),
-    .io_rows_6_addr  (sbAddr_6),
-    .io_rows_7_data  (sbData_7),
-    .io_rows_7_mask  (sbMask_7),
-    .io_rows_7_addr  (sbAddr_7),
-    .io_rows_8_data  (sbData_8),
-    .io_rows_8_mask  (sbMask_8),
-    .io_rows_8_addr  (sbAddr_8),
-    .io_rows_9_data  (sbData_9),
-    .io_rows_9_mask  (sbMask_9),
-    .io_rows_9_addr  (sbAddr_9),
-    .io_rows_10_data (sbData_10),
-    .io_rows_10_mask (sbMask_10),
-    .io_rows_10_addr (sbAddr_10),
-    .io_rows_11_data (sbData_11),
-    .io_rows_11_mask (sbMask_11),
-    .io_rows_11_addr (sbAddr_11),
-    .io_rows_12_data (sbData_12),
-    .io_rows_12_mask (sbMask_12),
-    .io_rows_12_addr (sbAddr_12),
-    .io_rows_13_data (sbData_13),
-    .io_rows_13_mask (sbMask_13),
-    .io_rows_13_addr (sbAddr_13),
-    .io_rows_14_data (sbData_14),
-    .io_rows_14_mask (sbMask_14),
-    .io_rows_14_addr (sbAddr_14),
-    .io_rows_15_data (sbData_15),
-    .io_rows_15_mask (sbMask_15),
-    .io_rows_15_addr (sbAddr_15),
+    .io_rows_0_data  (storeBuffer_0_data),
+    .io_rows_0_mask  (storeBuffer_0_mask),
+    .io_rows_0_addr  (storeBuffer_0_addr),
+    .io_rows_1_data  (storeBuffer_1_data),
+    .io_rows_1_mask  (storeBuffer_1_mask),
+    .io_rows_1_addr  (storeBuffer_1_addr),
+    .io_rows_2_data  (storeBuffer_2_data),
+    .io_rows_2_mask  (storeBuffer_2_mask),
+    .io_rows_2_addr  (storeBuffer_2_addr),
+    .io_rows_3_data  (storeBuffer_3_data),
+    .io_rows_3_mask  (storeBuffer_3_mask),
+    .io_rows_3_addr  (storeBuffer_3_addr),
+    .io_rows_4_data  (storeBuffer_4_data),
+    .io_rows_4_mask  (storeBuffer_4_mask),
+    .io_rows_4_addr  (storeBuffer_4_addr),
+    .io_rows_5_data  (storeBuffer_5_data),
+    .io_rows_5_mask  (storeBuffer_5_mask),
+    .io_rows_5_addr  (storeBuffer_5_addr),
+    .io_rows_6_data  (storeBuffer_6_data),
+    .io_rows_6_mask  (storeBuffer_6_mask),
+    .io_rows_6_addr  (storeBuffer_6_addr),
+    .io_rows_7_data  (storeBuffer_7_data),
+    .io_rows_7_mask  (storeBuffer_7_mask),
+    .io_rows_7_addr  (storeBuffer_7_addr),
+    .io_rows_8_data  (storeBuffer_8_data),
+    .io_rows_8_mask  (storeBuffer_8_mask),
+    .io_rows_8_addr  (storeBuffer_8_addr),
+    .io_rows_9_data  (storeBuffer_9_data),
+    .io_rows_9_mask  (storeBuffer_9_mask),
+    .io_rows_9_addr  (storeBuffer_9_addr),
+    .io_rows_10_data (storeBuffer_10_data),
+    .io_rows_10_mask (storeBuffer_10_mask),
+    .io_rows_10_addr (storeBuffer_10_addr),
+    .io_rows_11_data (storeBuffer_11_data),
+    .io_rows_11_mask (storeBuffer_11_mask),
+    .io_rows_11_addr (storeBuffer_11_addr),
+    .io_rows_12_data (storeBuffer_12_data),
+    .io_rows_12_mask (storeBuffer_12_mask),
+    .io_rows_12_addr (storeBuffer_12_addr),
+    .io_rows_13_data (storeBuffer_13_data),
+    .io_rows_13_mask (storeBuffer_13_mask),
+    .io_rows_13_addr (storeBuffer_13_addr),
+    .io_rows_14_data (storeBuffer_14_data),
+    .io_rows_14_mask (storeBuffer_14_mask),
+    .io_rows_14_addr (storeBuffer_14_addr),
+    .io_rows_15_data (storeBuffer_15_data),
+    .io_rows_15_mask (storeBuffer_15_mask),
+    .io_rows_15_addr (storeBuffer_15_addr),
     .io_addr         (_execute_io_out_2_addr),
     .io_bytes_data   (io_mem_loadReq_bits_forwarded_data),
     .io_bytes_mask   (io_mem_loadReq_bits_forwarded_mask)
   );
-  assign io_fetch_popCount = {1'h0, dispatchFire_0} + {1'h0, dispatchFire_1};
+  assign io_fetch_popCount = {1'h0, prefixReady_1} + {1'h0, rename_io_dispatch_1_valid};
   assign io_fetch_redirect_valid = _rob_io_redirect_valid;
-  assign io_fetch_train_valid = train0Valid | _GEN_1;
+  assign io_fetch_train_valid = _GEN_3 | _GEN_2;
   assign io_fetch_train_bits_pc =
-    train0Valid
+    _GEN_3
       ? _rob_io_retire_0_bits_allocation_pc
-      : _GEN_1 ? _rob_io_retire_1_bits_allocation_pc : 32'h0;
+      : _GEN_2 ? _rob_io_retire_1_bits_allocation_pc : 32'h0;
   assign io_fetch_train_bits_target =
-    train0Valid
+    _GEN_3
       ? _rob_io_retire_0_bits_actualNext
-      : _GEN_1 ? _rob_io_retire_1_bits_actualNext : 32'h0;
+      : _GEN_2 ? _rob_io_retire_1_bits_actualNext : 32'h0;
   assign io_fetch_train_bits_taken =
-    train0Valid ? _rob_io_retire_0_bits_taken : _GEN_1 & _rob_io_retire_1_bits_taken;
-  assign io_fetch_train_bits_conditional =
-    train0Valid ? casez_tmp_8 : _GEN_1 & casez_tmp_11;
+    _GEN_3 ? _rob_io_retire_0_bits_taken : _GEN_2 & _rob_io_retire_1_bits_taken;
+  assign io_fetch_train_bits_conditional = _GEN_3 ? casez_tmp_11 : _GEN_2 & casez_tmp_8;
   assign io_fetch_train_bits_history =
-    train0Valid ? casez_tmp_10 : _GEN_1 ? casez_tmp_13 : 2'h0;
+    _GEN_3 ? casez_tmp_13 : _GEN_2 ? casez_tmp_10 : 2'h0;
   assign io_mem_loadReq_valid = io_mem_loadReq_valid_0;
   assign io_mem_loadReq_bits_tag_index = execReq_2_tag_index;
   assign io_mem_loadReq_bits_tag_generation = execReq_2_tag_generation;
   assign io_mem_loadReq_bits_addr = _execute_io_out_2_addr;
   assign io_mem_loadReq_bits_fn = execReq_2_d_fn;
   assign io_mem_loadRsp_ready = ~_rob_io_redirect_valid;
-  assign io_mem_storeReq_valid = _rob_io_storeAuthorize_valid & headStoreReady & ~halted;
-  assign io_mem_storeReq_bits_tag_index = casez_tmp_2;
-  assign io_mem_storeReq_bits_tag_generation = casez_tmp_3;
-  assign io_mem_storeReq_bits_addr = casez_tmp;
+  assign io_mem_storeReq_valid = _rob_io_storeAuthorize_valid & canSendStore;
+  assign io_mem_storeReq_bits_tag_index = casez_tmp_1;
+  assign io_mem_storeReq_bits_tag_generation = casez_tmp_2;
+  assign io_mem_storeReq_bits_addr = casez_tmp_3;
   assign io_mem_storeReq_bits_data = casez_tmp_4;
   assign io_mem_storeReq_bits_mask = casez_tmp_5;
   assign io_mem_flush = _rob_io_redirect_valid;
@@ -25917,76 +25862,6 @@ module DCache(
   wire        io_mem_req_valid_0 = ~reset & pending & _owners_io_enq_ready;
   wire        owners_io_enq_valid = io_mem_req_ready & io_mem_req_valid_0;
   wire        outFree = ~pending | owners_io_enq_valid;
-  wire        io_mem_rsp_ready_0 = ~reset & _owners_io_deq_valid;
-  wire        owners_io_deq_ready = io_mem_rsp_ready_0 & io_mem_rsp_valid;
-  wire        returning = owners_io_deq_ready & ~_owners_io_deq_bits_write;
-  wire [15:0] _GEN = {12'h0, _owners_io_deq_bits_word};
-  reg  [25:0] casez_tmp;
-  always_comb begin
-    casez (_owners_io_deq_bits_slot)
-      2'b00:
-        casez_tmp = misses_0_base;
-      2'b01:
-        casez_tmp = misses_1_base;
-      2'b10:
-        casez_tmp = misses_2_base;
-      default:
-        casez_tmp = misses_3_base;
-    endcase
-  end // always_comb
-  reg         casez_tmp_0;
-  always_comb begin
-    casez (_owners_io_deq_bits_slot)
-      2'b00:
-        casez_tmp_0 = misses_0_way;
-      2'b01:
-        casez_tmp_0 = misses_1_way;
-      2'b10:
-        casez_tmp_0 = misses_2_way;
-      default:
-        casez_tmp_0 = misses_3_way;
-    endcase
-  end // always_comb
-  reg  [15:0] casez_tmp_1;
-  always_comb begin
-    casez (_owners_io_deq_bits_slot)
-      2'b00:
-        casez_tmp_1 = misses_0_received;
-      2'b01:
-        casez_tmp_1 = misses_1_received;
-      2'b10:
-        casez_tmp_1 = misses_2_received;
-      default:
-        casez_tmp_1 = misses_3_received;
-    endcase
-  end // always_comb
-  reg  [15:0] casez_tmp_2;
-  always_comb begin
-    casez (_owners_io_deq_bits_slot)
-      2'b00:
-        casez_tmp_2 = misses_0_failed;
-      2'b01:
-        casez_tmp_2 = misses_1_failed;
-      2'b10:
-        casez_tmp_2 = misses_2_failed;
-      default:
-        casez_tmp_2 = misses_3_failed;
-    endcase
-  end // always_comb
-  reg         casez_tmp_3;
-  always_comb begin
-    casez (_owners_io_deq_bits_slot)
-      2'b00:
-        casez_tmp_3 = misses_0_draining;
-      2'b01:
-        casez_tmp_3 = misses_1_draining;
-      2'b10:
-        casez_tmp_3 = misses_2_draining;
-      default:
-        casez_tmp_3 = misses_3_draining;
-    endcase
-  end // always_comb
-  wire        io_ack_valid_0 = owners_io_deq_ready & _owners_io_deq_bits_write;
   wire        _arb_io_out_ready_T = ~reset & outFree;
   wire        io_store_ready_0 =
     _arb_io_out_ready_T
@@ -26000,19 +25875,90 @@ module DCache(
   wire        arb_io_in_3_valid = busy_3 & ~(misses_3_sent[4]);
   wire        _request_addr_T = io_store_ready_0 & io_store_valid;
   wire        arb_io_out_ready = _arb_io_out_ready_T & ~_request_addr_T;
-  reg  [25:0] casez_tmp_4;
+  reg  [25:0] casez_tmp;
   always_comb begin
     casez (_arb_io_out_bits_slot)
       2'b00:
-        casez_tmp_4 = misses_0_base;
+        casez_tmp = misses_0_base;
       2'b01:
-        casez_tmp_4 = misses_1_base;
+        casez_tmp = misses_1_base;
       2'b10:
-        casez_tmp_4 = misses_2_base;
+        casez_tmp = misses_2_base;
       default:
-        casez_tmp_4 = misses_3_base;
+        casez_tmp = misses_3_base;
     endcase
   end // always_comb
+  wire        io_mem_rsp_ready_0 = ~reset & _owners_io_deq_valid;
+  wire        owners_io_deq_ready = io_mem_rsp_ready_0 & io_mem_rsp_valid;
+  wire        returning = owners_io_deq_ready & ~_owners_io_deq_bits_write;
+  wire [15:0] _GEN = {12'h0, _owners_io_deq_bits_word};
+  reg  [25:0] casez_tmp_0;
+  always_comb begin
+    casez (_owners_io_deq_bits_slot)
+      2'b00:
+        casez_tmp_0 = misses_0_base;
+      2'b01:
+        casez_tmp_0 = misses_1_base;
+      2'b10:
+        casez_tmp_0 = misses_2_base;
+      default:
+        casez_tmp_0 = misses_3_base;
+    endcase
+  end // always_comb
+  reg         casez_tmp_1;
+  always_comb begin
+    casez (_owners_io_deq_bits_slot)
+      2'b00:
+        casez_tmp_1 = misses_0_way;
+      2'b01:
+        casez_tmp_1 = misses_1_way;
+      2'b10:
+        casez_tmp_1 = misses_2_way;
+      default:
+        casez_tmp_1 = misses_3_way;
+    endcase
+  end // always_comb
+  reg  [15:0] casez_tmp_2;
+  always_comb begin
+    casez (_owners_io_deq_bits_slot)
+      2'b00:
+        casez_tmp_2 = misses_0_received;
+      2'b01:
+        casez_tmp_2 = misses_1_received;
+      2'b10:
+        casez_tmp_2 = misses_2_received;
+      default:
+        casez_tmp_2 = misses_3_received;
+    endcase
+  end // always_comb
+  reg  [15:0] casez_tmp_3;
+  always_comb begin
+    casez (_owners_io_deq_bits_slot)
+      2'b00:
+        casez_tmp_3 = misses_0_failed;
+      2'b01:
+        casez_tmp_3 = misses_1_failed;
+      2'b10:
+        casez_tmp_3 = misses_2_failed;
+      default:
+        casez_tmp_3 = misses_3_failed;
+    endcase
+  end // always_comb
+  reg         casez_tmp_4;
+  always_comb begin
+    casez (_owners_io_deq_bits_slot)
+      2'b00:
+        casez_tmp_4 = misses_0_draining;
+      2'b01:
+        casez_tmp_4 = misses_1_draining;
+      2'b10:
+        casez_tmp_4 = misses_2_draining;
+      default:
+        casez_tmp_4 = misses_3_draining;
+    endcase
+  end // always_comb
+  wire        fillOK = returning & ~io_mem_rsp_bits_error;
+  wire        io_ack_valid_0 = owners_io_deq_ready & _owners_io_deq_bits_write;
   reg  [20:0] casez_tmp_5;
   always_comb begin
     casez (io_read_bits[10:6])
@@ -26296,21 +26242,27 @@ module DCache(
   wire        _existing_T_1 = busy_1 & misses_1_base == io_read_bits[31:6];
   wire        _existing_T_2 = busy_2 & misses_2_base == io_read_bits[31:6];
   wire        _existing_T_3 = busy_3 & misses_3_base == io_read_bits[31:6];
-  wire [3:0]  merge = {_existing_T_3, _existing_T_2, _existing_T_1, _existing_T};
+  wire [3:0]  sameLine = {_existing_T_3, _existing_T_2, _existing_T_1, _existing_T};
   wire [15:0] _GEN_0 = {12'h0, io_read_bits[5:2]};
   wire [15:0] _received_T_1 =
     ((_existing_T ? misses_0_received : 16'h0)
      | (_existing_T_1 ? misses_1_received : 16'h0)
      | (_existing_T_2 ? misses_2_received : 16'h0)
      | (_existing_T_3 ? misses_3_received : 16'h0)) >> _GEN_0;
-  wire        incoming =
-    returning & {casez_tmp, _owners_io_deq_bits_word} == io_read_bits[31:2];
-  wire        bypass = incoming & ~casez_tmp_3 & ~io_mem_rsp_bits_error;
   wire [15:0] _partialHit_T_2 =
     ((_existing_T ? misses_0_failed : 16'h0) | (_existing_T_1 ? misses_1_failed : 16'h0)
      | (_existing_T_2 ? misses_2_failed : 16'h0)
      | (_existing_T_3 ? misses_3_failed : 16'h0)) >> _GEN_0;
-  wire        partialHit = (|merge) & _received_T_1[0] & ~(_partialHit_T_2[0]);
+  wire        partialHit = (|sameLine) & _received_T_1[0] & ~(_partialHit_T_2[0]);
+  wire        incoming =
+    returning & {casez_tmp_0, _owners_io_deq_bits_word} == io_read_bits[31:2];
+  wire        bypass = incoming & ~casez_tmp_4 & ~io_mem_rsp_bits_error;
+  wire [1:0]  readWays =
+    partialHit
+      ? 2'h1
+        << (_existing_T & misses_0_way | _existing_T_1 & misses_1_way | _existing_T_2
+            & misses_2_way | _existing_T_3 & misses_3_way)
+      : matches_0;
   wire        io_hit_0 = (|matches_0) | partialHit | bypass;
   wire [3:0]  _available_T_20 =
     {busy_3 & misses_3_base[4:0] == io_read_bits[10:6] & ~misses_3_way,
@@ -26672,49 +26624,35 @@ module DCache(
     endcase
   end // always_comb
   wire        _writeStore_T_28 = casez_tmp_13 & casez_tmp_12 == io_oldest_addr[31:11];
-  wire [1:0]  readWays =
-    partialHit
-      ? 2'h1
-        << (_existing_T & misses_0_way | _existing_T_1 & misses_1_way | _existing_T_2
-            & misses_2_way | _existing_T_3 & misses_3_way)
-      : matches_0;
   wire        io_read_ready_0 =
     ~reset & ~io_flush
     & ~(incoming & ~bypass | returning
         & _owners_io_deq_bits_word[1:0] == io_read_bits[3:2]
-        & (|(readWays & 2'h1 << casez_tmp_0)) | update
+        & (|(readWays & 2'h1 << casez_tmp_1)) | update
         & io_oldest_addr[3:2] == io_read_bits[3:2]
         & (|(readWays & {_writeStore_T_28, _writeStore_T_12})))
     & (io_hit_0 | ~io_postedLine
-       & ((|merge)
+       & ((|sameLine)
             ? ~(_existing_T & misses_0_draining | _existing_T_1 & misses_1_draining
                 | _existing_T_2 & misses_2_draining | _existing_T_3 & misses_3_draining)
               & ~(_received_T_1[0])
             : _io_idle_T != 4'hF & (|available)));
   wire        _read_T_35 = io_read_ready_0 & io_read_valid;
   reg  [1:0]  readBank;
-  wire        writeFill =
-    returning & ~casez_tmp_0 & ~io_mem_rsp_bits_error
-    & ~(|(_owners_io_deq_bits_word[1:0]));
+  wire        writeFill = fillOK & ~casez_tmp_1 & ~(|(_owners_io_deq_bits_word[1:0]));
   wire        writeStore = update & _writeStore_T_12 & ~(|(io_oldest_addr[3:2]));
   wire        read = _read_T_35 & readWays[0] & ~(|(io_read_bits[3:2]));
   wire        _GEN_1 = writeFill | writeStore;
-  wire [6:0]  _GEN_2 = {casez_tmp[4:0], _owners_io_deq_bits_word[3:2]};
-  wire        writeFill_1 =
-    returning & ~casez_tmp_0 & ~io_mem_rsp_bits_error
-    & _owners_io_deq_bits_word[1:0] == 2'h1;
+  wire [6:0]  _GEN_2 = {casez_tmp_0[4:0], _owners_io_deq_bits_word[3:2]};
+  wire        writeFill_1 = fillOK & ~casez_tmp_1 & _owners_io_deq_bits_word[1:0] == 2'h1;
   wire        writeStore_1 = update & _writeStore_T_12 & io_oldest_addr[3:2] == 2'h1;
   wire        read_1 = _read_T_35 & readWays[0] & io_read_bits[3:2] == 2'h1;
   wire        _GEN_3 = writeFill_1 | writeStore_1;
-  wire        writeFill_2 =
-    returning & ~casez_tmp_0 & ~io_mem_rsp_bits_error
-    & _owners_io_deq_bits_word[1:0] == 2'h2;
+  wire        writeFill_2 = fillOK & ~casez_tmp_1 & _owners_io_deq_bits_word[1:0] == 2'h2;
   wire        writeStore_2 = update & _writeStore_T_12 & io_oldest_addr[3:2] == 2'h2;
   wire        read_2 = _read_T_35 & readWays[0] & io_read_bits[3:2] == 2'h2;
   wire        _GEN_4 = writeFill_2 | writeStore_2;
-  wire        writeFill_3 =
-    returning & ~casez_tmp_0 & ~io_mem_rsp_bits_error
-    & (&(_owners_io_deq_bits_word[1:0]));
+  wire        writeFill_3 = fillOK & ~casez_tmp_1 & (&(_owners_io_deq_bits_word[1:0]));
   wire        writeStore_3 = update & _writeStore_T_12 & (&(io_oldest_addr[3:2]));
   wire        read_3 = _read_T_35 & readWays[0] & (&(io_read_bits[3:2]));
   wire        _GEN_5 = writeFill_3 | writeStore_3;
@@ -26731,26 +26669,19 @@ module DCache(
         casez_tmp_14 = _sram_fakeram_3_rdata;
     endcase
   end // always_comb
-  wire        writeFill_4 =
-    returning & casez_tmp_0 & ~io_mem_rsp_bits_error
-    & ~(|(_owners_io_deq_bits_word[1:0]));
+  wire        writeFill_4 = fillOK & casez_tmp_1 & ~(|(_owners_io_deq_bits_word[1:0]));
   wire        writeStore_4 = update & _writeStore_T_28 & ~(|(io_oldest_addr[3:2]));
   wire        read_4 = _read_T_35 & readWays[1] & ~(|(io_read_bits[3:2]));
   wire        _GEN_6 = writeFill_4 | writeStore_4;
-  wire        writeFill_5 =
-    returning & casez_tmp_0 & ~io_mem_rsp_bits_error
-    & _owners_io_deq_bits_word[1:0] == 2'h1;
+  wire        writeFill_5 = fillOK & casez_tmp_1 & _owners_io_deq_bits_word[1:0] == 2'h1;
   wire        writeStore_5 = update & _writeStore_T_28 & io_oldest_addr[3:2] == 2'h1;
   wire        read_5 = _read_T_35 & readWays[1] & io_read_bits[3:2] == 2'h1;
   wire        _GEN_7 = writeFill_5 | writeStore_5;
-  wire        writeFill_6 =
-    returning & casez_tmp_0 & ~io_mem_rsp_bits_error
-    & _owners_io_deq_bits_word[1:0] == 2'h2;
+  wire        writeFill_6 = fillOK & casez_tmp_1 & _owners_io_deq_bits_word[1:0] == 2'h2;
   wire        writeStore_6 = update & _writeStore_T_28 & io_oldest_addr[3:2] == 2'h2;
   wire        read_6 = _read_T_35 & readWays[1] & io_read_bits[3:2] == 2'h2;
   wire        _GEN_8 = writeFill_6 | writeStore_6;
-  wire        writeFill_7 =
-    returning & casez_tmp_0 & ~io_mem_rsp_bits_error & (&(_owners_io_deq_bits_word[1:0]));
+  wire        writeFill_7 = fillOK & casez_tmp_1 & (&(_owners_io_deq_bits_word[1:0]));
   wire        writeStore_7 = update & _writeStore_T_28 & (&(io_oldest_addr[3:2]));
   wire        read_7 = _read_T_35 & readWays[1] & (&(io_read_bits[3:2]));
   wire        _GEN_9 = writeFill_7 | writeStore_7;
@@ -26784,7 +26715,7 @@ module DCache(
     endcase
   end // always_comb
   `ifndef SYNTHESIS
-    wire [15:0] _GEN_10 = casez_tmp_1 >> _GEN;
+    wire [15:0] _GEN_10 = casez_tmp_2 >> _GEN;
     wire [3:0]  _GEN_11 =
       {2'h0, {1'h0, _matches_WIRE_0} + {1'h0, _matches_WIRE_1}}
       + {1'h0,
@@ -26793,61 +26724,61 @@ module DCache(
     always @(posedge clock) begin
       if (~reset & read & _GEN_1) begin
         if (`ASSERT_VERBOSE_COND_)
-          $error("Assertion failed at D-cache.scala:187\n");
+          $error("Assertion failed at D-cache.scala:213\n");
         if (`STOP_COND_)
           $fatal;
       end
       if (~reset & read_1 & _GEN_3) begin
         if (`ASSERT_VERBOSE_COND_)
-          $error("Assertion failed at D-cache.scala:187\n");
+          $error("Assertion failed at D-cache.scala:213\n");
         if (`STOP_COND_)
           $fatal;
       end
       if (~reset & read_2 & _GEN_4) begin
         if (`ASSERT_VERBOSE_COND_)
-          $error("Assertion failed at D-cache.scala:187\n");
+          $error("Assertion failed at D-cache.scala:213\n");
         if (`STOP_COND_)
           $fatal;
       end
       if (~reset & read_3 & _GEN_5) begin
         if (`ASSERT_VERBOSE_COND_)
-          $error("Assertion failed at D-cache.scala:187\n");
+          $error("Assertion failed at D-cache.scala:213\n");
         if (`STOP_COND_)
           $fatal;
       end
       if (~reset & read_4 & _GEN_6) begin
         if (`ASSERT_VERBOSE_COND_)
-          $error("Assertion failed at D-cache.scala:187\n");
+          $error("Assertion failed at D-cache.scala:213\n");
         if (`STOP_COND_)
           $fatal;
       end
       if (~reset & read_5 & _GEN_7) begin
         if (`ASSERT_VERBOSE_COND_)
-          $error("Assertion failed at D-cache.scala:187\n");
+          $error("Assertion failed at D-cache.scala:213\n");
         if (`STOP_COND_)
           $fatal;
       end
       if (~reset & read_6 & _GEN_8) begin
         if (`ASSERT_VERBOSE_COND_)
-          $error("Assertion failed at D-cache.scala:187\n");
+          $error("Assertion failed at D-cache.scala:213\n");
         if (`STOP_COND_)
           $fatal;
       end
       if (~reset & read_7 & _GEN_9) begin
         if (`ASSERT_VERBOSE_COND_)
-          $error("Assertion failed at D-cache.scala:187\n");
+          $error("Assertion failed at D-cache.scala:213\n");
         if (`STOP_COND_)
           $fatal;
       end
       if (returning & ~reset & ~(casez_tmp_16 & ~(_GEN_10[0]))) begin
         if (`ASSERT_VERBOSE_COND_)
-          $error("Assertion failed at D-cache.scala:200\n");
+          $error("Assertion failed at D-cache.scala:229\n");
         if (`STOP_COND_)
           $fatal;
       end
       if (_read_T_35 & ~reset & (|(_GEN_11[3:1]))) begin
         if (`ASSERT_VERBOSE_COND_)
-          $error("Assertion failed at D-cache.scala:217\n");
+          $error("Assertion failed at D-cache.scala:246\n");
         if (`STOP_COND_)
           $fatal;
       end
@@ -26884,124 +26815,124 @@ module DCache(
   wire        _GEN_40 = io_read_bits[10:6] == 5'h1C;
   wire        _GEN_41 = io_read_bits[10:6] == 5'h1D;
   wire        _GEN_42 = io_read_bits[10:6] == 5'h1E;
-  wire [15:0] arrived = casez_tmp_1 | 16'h1 << _GEN;
-  wire [1:0]  _victim_T_4 = available >> casez_tmp_9;
+  wire [15:0] wordMask = 16'h1 << _GEN;
+  wire [15:0] arrived = casez_tmp_2 | wordMask;
+  wire        publishLine = fillOK & (&arrived) & casez_tmp_3 == 16'h0;
+  wire [1:0]  _victim_T_7 = available >> casez_tmp_9;
   wire        victim =
     (|(available & {~casez_tmp_8, ~casez_tmp_6}))
       ? ~(~(|_available_T_20) & ~casez_tmp_6)
-      : _victim_T_4[0] ? casez_tmp_9 : (|_available_T_20);
+      : _victim_T_7[0] ? casez_tmp_9 : (|_available_T_20);
   wire [2:0]  free = ~{busy_2, busy_1, busy_0};
   wire [1:0]  allocate = free[0] ? 2'h0 : free[1] ? 2'h1 : {1'h1, ~(free[2])};
-  wire        io_miss = _read_T_35 & ~io_hit_0 & ~(|merge);
-  wire        _GEN_43 = returning & (&arrived);
-  wire        _GEN_44 = casez_tmp_2 == 16'h0;
-  wire        _GEN_45 = _GEN_43 & ~casez_tmp_0 & _GEN_44 & ~io_mem_rsp_bits_error;
-  wire        _GEN_46 = casez_tmp[4:0] == 5'h0;
-  wire        _GEN_47 = _GEN_45 & _GEN_46;
-  wire        _GEN_48 = casez_tmp[4:0] == 5'h1;
-  wire        _GEN_49 = _GEN_45 & _GEN_48;
-  wire        _GEN_50 = casez_tmp[4:0] == 5'h2;
-  wire        _GEN_51 = _GEN_45 & _GEN_50;
-  wire        _GEN_52 = casez_tmp[4:0] == 5'h3;
-  wire        _GEN_53 = _GEN_45 & _GEN_52;
-  wire        _GEN_54 = casez_tmp[4:0] == 5'h4;
-  wire        _GEN_55 = _GEN_45 & _GEN_54;
-  wire        _GEN_56 = casez_tmp[4:0] == 5'h5;
-  wire        _GEN_57 = _GEN_45 & _GEN_56;
-  wire        _GEN_58 = casez_tmp[4:0] == 5'h6;
-  wire        _GEN_59 = _GEN_45 & _GEN_58;
-  wire        _GEN_60 = casez_tmp[4:0] == 5'h7;
-  wire        _GEN_61 = _GEN_45 & _GEN_60;
-  wire        _GEN_62 = casez_tmp[4:0] == 5'h8;
-  wire        _GEN_63 = _GEN_45 & _GEN_62;
-  wire        _GEN_64 = casez_tmp[4:0] == 5'h9;
-  wire        _GEN_65 = _GEN_45 & _GEN_64;
-  wire        _GEN_66 = casez_tmp[4:0] == 5'hA;
-  wire        _GEN_67 = _GEN_45 & _GEN_66;
-  wire        _GEN_68 = casez_tmp[4:0] == 5'hB;
-  wire        _GEN_69 = _GEN_45 & _GEN_68;
-  wire        _GEN_70 = casez_tmp[4:0] == 5'hC;
-  wire        _GEN_71 = _GEN_45 & _GEN_70;
-  wire        _GEN_72 = casez_tmp[4:0] == 5'hD;
-  wire        _GEN_73 = _GEN_45 & _GEN_72;
-  wire        _GEN_74 = casez_tmp[4:0] == 5'hE;
-  wire        _GEN_75 = _GEN_45 & _GEN_74;
-  wire        _GEN_76 = casez_tmp[4:0] == 5'hF;
-  wire        _GEN_77 = _GEN_45 & _GEN_76;
-  wire        _GEN_78 = casez_tmp[4:0] == 5'h10;
-  wire        _GEN_79 = _GEN_45 & _GEN_78;
-  wire        _GEN_80 = casez_tmp[4:0] == 5'h11;
-  wire        _GEN_81 = _GEN_45 & _GEN_80;
-  wire        _GEN_82 = casez_tmp[4:0] == 5'h12;
-  wire        _GEN_83 = _GEN_45 & _GEN_82;
-  wire        _GEN_84 = casez_tmp[4:0] == 5'h13;
-  wire        _GEN_85 = _GEN_45 & _GEN_84;
-  wire        _GEN_86 = casez_tmp[4:0] == 5'h14;
-  wire        _GEN_87 = _GEN_45 & _GEN_86;
-  wire        _GEN_88 = casez_tmp[4:0] == 5'h15;
-  wire        _GEN_89 = _GEN_45 & _GEN_88;
-  wire        _GEN_90 = casez_tmp[4:0] == 5'h16;
-  wire        _GEN_91 = _GEN_45 & _GEN_90;
-  wire        _GEN_92 = casez_tmp[4:0] == 5'h17;
-  wire        _GEN_93 = _GEN_45 & _GEN_92;
-  wire        _GEN_94 = casez_tmp[4:0] == 5'h18;
-  wire        _GEN_95 = _GEN_45 & _GEN_94;
-  wire        _GEN_96 = casez_tmp[4:0] == 5'h19;
-  wire        _GEN_97 = _GEN_45 & _GEN_96;
-  wire        _GEN_98 = casez_tmp[4:0] == 5'h1A;
-  wire        _GEN_99 = _GEN_45 & _GEN_98;
-  wire        _GEN_100 = casez_tmp[4:0] == 5'h1B;
-  wire        _GEN_101 = _GEN_45 & _GEN_100;
-  wire        _GEN_102 = casez_tmp[4:0] == 5'h1C;
-  wire        _GEN_103 = _GEN_45 & _GEN_102;
-  wire        _GEN_104 = casez_tmp[4:0] == 5'h1D;
-  wire        _GEN_105 = _GEN_45 & _GEN_104;
-  wire        _GEN_106 = casez_tmp[4:0] == 5'h1E;
-  wire        _GEN_107 = _GEN_45 & _GEN_106;
-  wire        _GEN_108 = _GEN_45 & (&(casez_tmp[4:0]));
-  wire        _GEN_109 = _GEN_43 & casez_tmp_0 & _GEN_44 & ~io_mem_rsp_bits_error;
-  wire        _GEN_110 = _GEN_109 & _GEN_46;
-  wire        _GEN_111 = _GEN_109 & _GEN_48;
-  wire        _GEN_112 = _GEN_109 & _GEN_50;
-  wire        _GEN_113 = _GEN_109 & _GEN_52;
-  wire        _GEN_114 = _GEN_109 & _GEN_54;
-  wire        _GEN_115 = _GEN_109 & _GEN_56;
-  wire        _GEN_116 = _GEN_109 & _GEN_58;
-  wire        _GEN_117 = _GEN_109 & _GEN_60;
-  wire        _GEN_118 = _GEN_109 & _GEN_62;
-  wire        _GEN_119 = _GEN_109 & _GEN_64;
-  wire        _GEN_120 = _GEN_109 & _GEN_66;
-  wire        _GEN_121 = _GEN_109 & _GEN_68;
-  wire        _GEN_122 = _GEN_109 & _GEN_70;
-  wire        _GEN_123 = _GEN_109 & _GEN_72;
-  wire        _GEN_124 = _GEN_109 & _GEN_74;
-  wire        _GEN_125 = _GEN_109 & _GEN_76;
-  wire        _GEN_126 = _GEN_109 & _GEN_78;
-  wire        _GEN_127 = _GEN_109 & _GEN_80;
-  wire        _GEN_128 = _GEN_109 & _GEN_82;
-  wire        _GEN_129 = _GEN_109 & _GEN_84;
-  wire        _GEN_130 = _GEN_109 & _GEN_86;
-  wire        _GEN_131 = _GEN_109 & _GEN_88;
-  wire        _GEN_132 = _GEN_109 & _GEN_90;
-  wire        _GEN_133 = _GEN_109 & _GEN_92;
-  wire        _GEN_134 = _GEN_109 & _GEN_94;
-  wire        _GEN_135 = _GEN_109 & _GEN_96;
-  wire        _GEN_136 = _GEN_109 & _GEN_98;
-  wire        _GEN_137 = _GEN_109 & _GEN_100;
-  wire        _GEN_138 = _GEN_109 & _GEN_102;
-  wire        _GEN_139 = _GEN_109 & _GEN_104;
-  wire        _GEN_140 = _GEN_109 & _GEN_106;
-  wire        _GEN_141 = _GEN_109 & (&(casez_tmp[4:0]));
-  wire        _GEN_142 = _owners_io_deq_bits_slot == 2'h0;
-  wire        _GEN_143 = _owners_io_deq_bits_slot == 2'h1;
-  wire        _GEN_144 = _owners_io_deq_bits_slot == 2'h2;
-  wire [15:0] _misses_failed_T_2 = casez_tmp_2 | 16'h1 << _GEN;
-  wire        _GEN_145 = io_miss & allocate == 2'h0;
-  wire        _GEN_146 = io_miss & allocate == 2'h1;
-  wire        _GEN_147 = io_miss & allocate == 2'h2;
-  wire        _GEN_148 = io_miss & (&allocate);
-  wire        _GEN_149 = io_miss & ~victim;
-  wire        _GEN_150 = io_miss & victim;
+  wire        io_miss = _read_T_35 & ~io_hit_0 & ~(|sameLine);
+  wire        _GEN_43 = publishLine & ~casez_tmp_1;
+  wire        _GEN_44 = casez_tmp_0[4:0] == 5'h0;
+  wire        _GEN_45 = _GEN_43 & _GEN_44;
+  wire        _GEN_46 = casez_tmp_0[4:0] == 5'h1;
+  wire        _GEN_47 = _GEN_43 & _GEN_46;
+  wire        _GEN_48 = casez_tmp_0[4:0] == 5'h2;
+  wire        _GEN_49 = _GEN_43 & _GEN_48;
+  wire        _GEN_50 = casez_tmp_0[4:0] == 5'h3;
+  wire        _GEN_51 = _GEN_43 & _GEN_50;
+  wire        _GEN_52 = casez_tmp_0[4:0] == 5'h4;
+  wire        _GEN_53 = _GEN_43 & _GEN_52;
+  wire        _GEN_54 = casez_tmp_0[4:0] == 5'h5;
+  wire        _GEN_55 = _GEN_43 & _GEN_54;
+  wire        _GEN_56 = casez_tmp_0[4:0] == 5'h6;
+  wire        _GEN_57 = _GEN_43 & _GEN_56;
+  wire        _GEN_58 = casez_tmp_0[4:0] == 5'h7;
+  wire        _GEN_59 = _GEN_43 & _GEN_58;
+  wire        _GEN_60 = casez_tmp_0[4:0] == 5'h8;
+  wire        _GEN_61 = _GEN_43 & _GEN_60;
+  wire        _GEN_62 = casez_tmp_0[4:0] == 5'h9;
+  wire        _GEN_63 = _GEN_43 & _GEN_62;
+  wire        _GEN_64 = casez_tmp_0[4:0] == 5'hA;
+  wire        _GEN_65 = _GEN_43 & _GEN_64;
+  wire        _GEN_66 = casez_tmp_0[4:0] == 5'hB;
+  wire        _GEN_67 = _GEN_43 & _GEN_66;
+  wire        _GEN_68 = casez_tmp_0[4:0] == 5'hC;
+  wire        _GEN_69 = _GEN_43 & _GEN_68;
+  wire        _GEN_70 = casez_tmp_0[4:0] == 5'hD;
+  wire        _GEN_71 = _GEN_43 & _GEN_70;
+  wire        _GEN_72 = casez_tmp_0[4:0] == 5'hE;
+  wire        _GEN_73 = _GEN_43 & _GEN_72;
+  wire        _GEN_74 = casez_tmp_0[4:0] == 5'hF;
+  wire        _GEN_75 = _GEN_43 & _GEN_74;
+  wire        _GEN_76 = casez_tmp_0[4:0] == 5'h10;
+  wire        _GEN_77 = _GEN_43 & _GEN_76;
+  wire        _GEN_78 = casez_tmp_0[4:0] == 5'h11;
+  wire        _GEN_79 = _GEN_43 & _GEN_78;
+  wire        _GEN_80 = casez_tmp_0[4:0] == 5'h12;
+  wire        _GEN_81 = _GEN_43 & _GEN_80;
+  wire        _GEN_82 = casez_tmp_0[4:0] == 5'h13;
+  wire        _GEN_83 = _GEN_43 & _GEN_82;
+  wire        _GEN_84 = casez_tmp_0[4:0] == 5'h14;
+  wire        _GEN_85 = _GEN_43 & _GEN_84;
+  wire        _GEN_86 = casez_tmp_0[4:0] == 5'h15;
+  wire        _GEN_87 = _GEN_43 & _GEN_86;
+  wire        _GEN_88 = casez_tmp_0[4:0] == 5'h16;
+  wire        _GEN_89 = _GEN_43 & _GEN_88;
+  wire        _GEN_90 = casez_tmp_0[4:0] == 5'h17;
+  wire        _GEN_91 = _GEN_43 & _GEN_90;
+  wire        _GEN_92 = casez_tmp_0[4:0] == 5'h18;
+  wire        _GEN_93 = _GEN_43 & _GEN_92;
+  wire        _GEN_94 = casez_tmp_0[4:0] == 5'h19;
+  wire        _GEN_95 = _GEN_43 & _GEN_94;
+  wire        _GEN_96 = casez_tmp_0[4:0] == 5'h1A;
+  wire        _GEN_97 = _GEN_43 & _GEN_96;
+  wire        _GEN_98 = casez_tmp_0[4:0] == 5'h1B;
+  wire        _GEN_99 = _GEN_43 & _GEN_98;
+  wire        _GEN_100 = casez_tmp_0[4:0] == 5'h1C;
+  wire        _GEN_101 = _GEN_43 & _GEN_100;
+  wire        _GEN_102 = casez_tmp_0[4:0] == 5'h1D;
+  wire        _GEN_103 = _GEN_43 & _GEN_102;
+  wire        _GEN_104 = casez_tmp_0[4:0] == 5'h1E;
+  wire        _GEN_105 = _GEN_43 & _GEN_104;
+  wire        _GEN_106 = _GEN_43 & (&(casez_tmp_0[4:0]));
+  wire        _GEN_107 = publishLine & casez_tmp_1;
+  wire        _GEN_108 = _GEN_107 & _GEN_44;
+  wire        _GEN_109 = _GEN_107 & _GEN_46;
+  wire        _GEN_110 = _GEN_107 & _GEN_48;
+  wire        _GEN_111 = _GEN_107 & _GEN_50;
+  wire        _GEN_112 = _GEN_107 & _GEN_52;
+  wire        _GEN_113 = _GEN_107 & _GEN_54;
+  wire        _GEN_114 = _GEN_107 & _GEN_56;
+  wire        _GEN_115 = _GEN_107 & _GEN_58;
+  wire        _GEN_116 = _GEN_107 & _GEN_60;
+  wire        _GEN_117 = _GEN_107 & _GEN_62;
+  wire        _GEN_118 = _GEN_107 & _GEN_64;
+  wire        _GEN_119 = _GEN_107 & _GEN_66;
+  wire        _GEN_120 = _GEN_107 & _GEN_68;
+  wire        _GEN_121 = _GEN_107 & _GEN_70;
+  wire        _GEN_122 = _GEN_107 & _GEN_72;
+  wire        _GEN_123 = _GEN_107 & _GEN_74;
+  wire        _GEN_124 = _GEN_107 & _GEN_76;
+  wire        _GEN_125 = _GEN_107 & _GEN_78;
+  wire        _GEN_126 = _GEN_107 & _GEN_80;
+  wire        _GEN_127 = _GEN_107 & _GEN_82;
+  wire        _GEN_128 = _GEN_107 & _GEN_84;
+  wire        _GEN_129 = _GEN_107 & _GEN_86;
+  wire        _GEN_130 = _GEN_107 & _GEN_88;
+  wire        _GEN_131 = _GEN_107 & _GEN_90;
+  wire        _GEN_132 = _GEN_107 & _GEN_92;
+  wire        _GEN_133 = _GEN_107 & _GEN_94;
+  wire        _GEN_134 = _GEN_107 & _GEN_96;
+  wire        _GEN_135 = _GEN_107 & _GEN_98;
+  wire        _GEN_136 = _GEN_107 & _GEN_100;
+  wire        _GEN_137 = _GEN_107 & _GEN_102;
+  wire        _GEN_138 = _GEN_107 & _GEN_104;
+  wire        _GEN_139 = _GEN_107 & (&(casez_tmp_0[4:0]));
+  wire        _GEN_140 = _owners_io_deq_bits_slot == 2'h0;
+  wire        _GEN_141 = _owners_io_deq_bits_slot == 2'h1;
+  wire        _GEN_142 = _owners_io_deq_bits_slot == 2'h2;
+  wire [15:0] _misses_failed_T = casez_tmp_3 | wordMask;
+  wire        _GEN_143 = io_miss & allocate == 2'h0;
+  wire        _GEN_144 = io_miss & allocate == 2'h1;
+  wire        _GEN_145 = io_miss & allocate == 2'h2;
+  wire        _GEN_146 = io_miss & (&allocate);
+  wire        _GEN_147 = io_miss & ~victim;
+  wire        _GEN_148 = io_miss & victim;
   wire        _nextWay_T = victim - 1'h1;
   always @(posedge clock) begin
     if (reset) begin
@@ -27108,70 +27039,70 @@ module DCache(
       pending <= 1'h0;
     end
     else begin
-      valid_0_0 <= _GEN_47 | ~(_GEN_149 & _GEN_12) & valid_0_0;
-      valid_0_1 <= _GEN_49 | ~(_GEN_149 & _GEN_13) & valid_0_1;
-      valid_0_2 <= _GEN_51 | ~(_GEN_149 & _GEN_14) & valid_0_2;
-      valid_0_3 <= _GEN_53 | ~(_GEN_149 & _GEN_15) & valid_0_3;
-      valid_0_4 <= _GEN_55 | ~(_GEN_149 & _GEN_16) & valid_0_4;
-      valid_0_5 <= _GEN_57 | ~(_GEN_149 & _GEN_17) & valid_0_5;
-      valid_0_6 <= _GEN_59 | ~(_GEN_149 & _GEN_18) & valid_0_6;
-      valid_0_7 <= _GEN_61 | ~(_GEN_149 & _GEN_19) & valid_0_7;
-      valid_0_8 <= _GEN_63 | ~(_GEN_149 & _GEN_20) & valid_0_8;
-      valid_0_9 <= _GEN_65 | ~(_GEN_149 & _GEN_21) & valid_0_9;
-      valid_0_10 <= _GEN_67 | ~(_GEN_149 & _GEN_22) & valid_0_10;
-      valid_0_11 <= _GEN_69 | ~(_GEN_149 & _GEN_23) & valid_0_11;
-      valid_0_12 <= _GEN_71 | ~(_GEN_149 & _GEN_24) & valid_0_12;
-      valid_0_13 <= _GEN_73 | ~(_GEN_149 & _GEN_25) & valid_0_13;
-      valid_0_14 <= _GEN_75 | ~(_GEN_149 & _GEN_26) & valid_0_14;
-      valid_0_15 <= _GEN_77 | ~(_GEN_149 & _GEN_27) & valid_0_15;
-      valid_0_16 <= _GEN_79 | ~(_GEN_149 & _GEN_28) & valid_0_16;
-      valid_0_17 <= _GEN_81 | ~(_GEN_149 & _GEN_29) & valid_0_17;
-      valid_0_18 <= _GEN_83 | ~(_GEN_149 & _GEN_30) & valid_0_18;
-      valid_0_19 <= _GEN_85 | ~(_GEN_149 & _GEN_31) & valid_0_19;
-      valid_0_20 <= _GEN_87 | ~(_GEN_149 & _GEN_32) & valid_0_20;
-      valid_0_21 <= _GEN_89 | ~(_GEN_149 & _GEN_33) & valid_0_21;
-      valid_0_22 <= _GEN_91 | ~(_GEN_149 & _GEN_34) & valid_0_22;
-      valid_0_23 <= _GEN_93 | ~(_GEN_149 & _GEN_35) & valid_0_23;
-      valid_0_24 <= _GEN_95 | ~(_GEN_149 & _GEN_36) & valid_0_24;
-      valid_0_25 <= _GEN_97 | ~(_GEN_149 & _GEN_37) & valid_0_25;
-      valid_0_26 <= _GEN_99 | ~(_GEN_149 & _GEN_38) & valid_0_26;
-      valid_0_27 <= _GEN_101 | ~(_GEN_149 & _GEN_39) & valid_0_27;
-      valid_0_28 <= _GEN_103 | ~(_GEN_149 & _GEN_40) & valid_0_28;
-      valid_0_29 <= _GEN_105 | ~(_GEN_149 & _GEN_41) & valid_0_29;
-      valid_0_30 <= _GEN_107 | ~(_GEN_149 & _GEN_42) & valid_0_30;
-      valid_0_31 <= _GEN_108 | ~(_GEN_149 & (&(io_read_bits[10:6]))) & valid_0_31;
-      valid_1_0 <= _GEN_110 | ~(_GEN_150 & _GEN_12) & valid_1_0;
-      valid_1_1 <= _GEN_111 | ~(_GEN_150 & _GEN_13) & valid_1_1;
-      valid_1_2 <= _GEN_112 | ~(_GEN_150 & _GEN_14) & valid_1_2;
-      valid_1_3 <= _GEN_113 | ~(_GEN_150 & _GEN_15) & valid_1_3;
-      valid_1_4 <= _GEN_114 | ~(_GEN_150 & _GEN_16) & valid_1_4;
-      valid_1_5 <= _GEN_115 | ~(_GEN_150 & _GEN_17) & valid_1_5;
-      valid_1_6 <= _GEN_116 | ~(_GEN_150 & _GEN_18) & valid_1_6;
-      valid_1_7 <= _GEN_117 | ~(_GEN_150 & _GEN_19) & valid_1_7;
-      valid_1_8 <= _GEN_118 | ~(_GEN_150 & _GEN_20) & valid_1_8;
-      valid_1_9 <= _GEN_119 | ~(_GEN_150 & _GEN_21) & valid_1_9;
-      valid_1_10 <= _GEN_120 | ~(_GEN_150 & _GEN_22) & valid_1_10;
-      valid_1_11 <= _GEN_121 | ~(_GEN_150 & _GEN_23) & valid_1_11;
-      valid_1_12 <= _GEN_122 | ~(_GEN_150 & _GEN_24) & valid_1_12;
-      valid_1_13 <= _GEN_123 | ~(_GEN_150 & _GEN_25) & valid_1_13;
-      valid_1_14 <= _GEN_124 | ~(_GEN_150 & _GEN_26) & valid_1_14;
-      valid_1_15 <= _GEN_125 | ~(_GEN_150 & _GEN_27) & valid_1_15;
-      valid_1_16 <= _GEN_126 | ~(_GEN_150 & _GEN_28) & valid_1_16;
-      valid_1_17 <= _GEN_127 | ~(_GEN_150 & _GEN_29) & valid_1_17;
-      valid_1_18 <= _GEN_128 | ~(_GEN_150 & _GEN_30) & valid_1_18;
-      valid_1_19 <= _GEN_129 | ~(_GEN_150 & _GEN_31) & valid_1_19;
-      valid_1_20 <= _GEN_130 | ~(_GEN_150 & _GEN_32) & valid_1_20;
-      valid_1_21 <= _GEN_131 | ~(_GEN_150 & _GEN_33) & valid_1_21;
-      valid_1_22 <= _GEN_132 | ~(_GEN_150 & _GEN_34) & valid_1_22;
-      valid_1_23 <= _GEN_133 | ~(_GEN_150 & _GEN_35) & valid_1_23;
-      valid_1_24 <= _GEN_134 | ~(_GEN_150 & _GEN_36) & valid_1_24;
-      valid_1_25 <= _GEN_135 | ~(_GEN_150 & _GEN_37) & valid_1_25;
-      valid_1_26 <= _GEN_136 | ~(_GEN_150 & _GEN_38) & valid_1_26;
-      valid_1_27 <= _GEN_137 | ~(_GEN_150 & _GEN_39) & valid_1_27;
-      valid_1_28 <= _GEN_138 | ~(_GEN_150 & _GEN_40) & valid_1_28;
-      valid_1_29 <= _GEN_139 | ~(_GEN_150 & _GEN_41) & valid_1_29;
-      valid_1_30 <= _GEN_140 | ~(_GEN_150 & _GEN_42) & valid_1_30;
-      valid_1_31 <= _GEN_141 | ~(_GEN_150 & (&(io_read_bits[10:6]))) & valid_1_31;
+      valid_0_0 <= _GEN_45 | ~(_GEN_147 & _GEN_12) & valid_0_0;
+      valid_0_1 <= _GEN_47 | ~(_GEN_147 & _GEN_13) & valid_0_1;
+      valid_0_2 <= _GEN_49 | ~(_GEN_147 & _GEN_14) & valid_0_2;
+      valid_0_3 <= _GEN_51 | ~(_GEN_147 & _GEN_15) & valid_0_3;
+      valid_0_4 <= _GEN_53 | ~(_GEN_147 & _GEN_16) & valid_0_4;
+      valid_0_5 <= _GEN_55 | ~(_GEN_147 & _GEN_17) & valid_0_5;
+      valid_0_6 <= _GEN_57 | ~(_GEN_147 & _GEN_18) & valid_0_6;
+      valid_0_7 <= _GEN_59 | ~(_GEN_147 & _GEN_19) & valid_0_7;
+      valid_0_8 <= _GEN_61 | ~(_GEN_147 & _GEN_20) & valid_0_8;
+      valid_0_9 <= _GEN_63 | ~(_GEN_147 & _GEN_21) & valid_0_9;
+      valid_0_10 <= _GEN_65 | ~(_GEN_147 & _GEN_22) & valid_0_10;
+      valid_0_11 <= _GEN_67 | ~(_GEN_147 & _GEN_23) & valid_0_11;
+      valid_0_12 <= _GEN_69 | ~(_GEN_147 & _GEN_24) & valid_0_12;
+      valid_0_13 <= _GEN_71 | ~(_GEN_147 & _GEN_25) & valid_0_13;
+      valid_0_14 <= _GEN_73 | ~(_GEN_147 & _GEN_26) & valid_0_14;
+      valid_0_15 <= _GEN_75 | ~(_GEN_147 & _GEN_27) & valid_0_15;
+      valid_0_16 <= _GEN_77 | ~(_GEN_147 & _GEN_28) & valid_0_16;
+      valid_0_17 <= _GEN_79 | ~(_GEN_147 & _GEN_29) & valid_0_17;
+      valid_0_18 <= _GEN_81 | ~(_GEN_147 & _GEN_30) & valid_0_18;
+      valid_0_19 <= _GEN_83 | ~(_GEN_147 & _GEN_31) & valid_0_19;
+      valid_0_20 <= _GEN_85 | ~(_GEN_147 & _GEN_32) & valid_0_20;
+      valid_0_21 <= _GEN_87 | ~(_GEN_147 & _GEN_33) & valid_0_21;
+      valid_0_22 <= _GEN_89 | ~(_GEN_147 & _GEN_34) & valid_0_22;
+      valid_0_23 <= _GEN_91 | ~(_GEN_147 & _GEN_35) & valid_0_23;
+      valid_0_24 <= _GEN_93 | ~(_GEN_147 & _GEN_36) & valid_0_24;
+      valid_0_25 <= _GEN_95 | ~(_GEN_147 & _GEN_37) & valid_0_25;
+      valid_0_26 <= _GEN_97 | ~(_GEN_147 & _GEN_38) & valid_0_26;
+      valid_0_27 <= _GEN_99 | ~(_GEN_147 & _GEN_39) & valid_0_27;
+      valid_0_28 <= _GEN_101 | ~(_GEN_147 & _GEN_40) & valid_0_28;
+      valid_0_29 <= _GEN_103 | ~(_GEN_147 & _GEN_41) & valid_0_29;
+      valid_0_30 <= _GEN_105 | ~(_GEN_147 & _GEN_42) & valid_0_30;
+      valid_0_31 <= _GEN_106 | ~(_GEN_147 & (&(io_read_bits[10:6]))) & valid_0_31;
+      valid_1_0 <= _GEN_108 | ~(_GEN_148 & _GEN_12) & valid_1_0;
+      valid_1_1 <= _GEN_109 | ~(_GEN_148 & _GEN_13) & valid_1_1;
+      valid_1_2 <= _GEN_110 | ~(_GEN_148 & _GEN_14) & valid_1_2;
+      valid_1_3 <= _GEN_111 | ~(_GEN_148 & _GEN_15) & valid_1_3;
+      valid_1_4 <= _GEN_112 | ~(_GEN_148 & _GEN_16) & valid_1_4;
+      valid_1_5 <= _GEN_113 | ~(_GEN_148 & _GEN_17) & valid_1_5;
+      valid_1_6 <= _GEN_114 | ~(_GEN_148 & _GEN_18) & valid_1_6;
+      valid_1_7 <= _GEN_115 | ~(_GEN_148 & _GEN_19) & valid_1_7;
+      valid_1_8 <= _GEN_116 | ~(_GEN_148 & _GEN_20) & valid_1_8;
+      valid_1_9 <= _GEN_117 | ~(_GEN_148 & _GEN_21) & valid_1_9;
+      valid_1_10 <= _GEN_118 | ~(_GEN_148 & _GEN_22) & valid_1_10;
+      valid_1_11 <= _GEN_119 | ~(_GEN_148 & _GEN_23) & valid_1_11;
+      valid_1_12 <= _GEN_120 | ~(_GEN_148 & _GEN_24) & valid_1_12;
+      valid_1_13 <= _GEN_121 | ~(_GEN_148 & _GEN_25) & valid_1_13;
+      valid_1_14 <= _GEN_122 | ~(_GEN_148 & _GEN_26) & valid_1_14;
+      valid_1_15 <= _GEN_123 | ~(_GEN_148 & _GEN_27) & valid_1_15;
+      valid_1_16 <= _GEN_124 | ~(_GEN_148 & _GEN_28) & valid_1_16;
+      valid_1_17 <= _GEN_125 | ~(_GEN_148 & _GEN_29) & valid_1_17;
+      valid_1_18 <= _GEN_126 | ~(_GEN_148 & _GEN_30) & valid_1_18;
+      valid_1_19 <= _GEN_127 | ~(_GEN_148 & _GEN_31) & valid_1_19;
+      valid_1_20 <= _GEN_128 | ~(_GEN_148 & _GEN_32) & valid_1_20;
+      valid_1_21 <= _GEN_129 | ~(_GEN_148 & _GEN_33) & valid_1_21;
+      valid_1_22 <= _GEN_130 | ~(_GEN_148 & _GEN_34) & valid_1_22;
+      valid_1_23 <= _GEN_131 | ~(_GEN_148 & _GEN_35) & valid_1_23;
+      valid_1_24 <= _GEN_132 | ~(_GEN_148 & _GEN_36) & valid_1_24;
+      valid_1_25 <= _GEN_133 | ~(_GEN_148 & _GEN_37) & valid_1_25;
+      valid_1_26 <= _GEN_134 | ~(_GEN_148 & _GEN_38) & valid_1_26;
+      valid_1_27 <= _GEN_135 | ~(_GEN_148 & _GEN_39) & valid_1_27;
+      valid_1_28 <= _GEN_136 | ~(_GEN_148 & _GEN_40) & valid_1_28;
+      valid_1_29 <= _GEN_137 | ~(_GEN_148 & _GEN_41) & valid_1_29;
+      valid_1_30 <= _GEN_138 | ~(_GEN_148 & _GEN_42) & valid_1_30;
+      valid_1_31 <= _GEN_139 | ~(_GEN_148 & (&(io_read_bits[10:6]))) & valid_1_31;
       if (io_miss & _GEN_12)
         nextWay_0 <= _nextWay_T;
       if (io_miss & _GEN_13)
@@ -27236,143 +27167,143 @@ module DCache(
         nextWay_30 <= _nextWay_T;
       if (io_miss & (&(io_read_bits[10:6])))
         nextWay_31 <= _nextWay_T;
-      busy_0 <= _GEN_145 | ~(returning & (&arrived) & _GEN_142) & busy_0;
-      busy_1 <= _GEN_146 | ~(returning & (&arrived) & _GEN_143) & busy_1;
-      busy_2 <= _GEN_147 | ~(returning & (&arrived) & _GEN_144) & busy_2;
+      busy_0 <= _GEN_143 | ~(returning & (&arrived) & _GEN_140) & busy_0;
+      busy_1 <= _GEN_144 | ~(returning & (&arrived) & _GEN_141) & busy_1;
+      busy_2 <= _GEN_145 | ~(returning & (&arrived) & _GEN_142) & busy_2;
       busy_3 <=
-        _GEN_148 | ~(returning & (&arrived) & (&_owners_io_deq_bits_slot)) & busy_3;
+        _GEN_146 | ~(returning & (&arrived) & (&_owners_io_deq_bits_slot)) & busy_3;
       if (outFree)
         pending <= _request_addr_T | arb_io_out_ready & _arb_io_out_valid;
     end
+    if (_GEN_45)
+      tags_0_0 <= casez_tmp_0[25:5];
     if (_GEN_47)
-      tags_0_0 <= casez_tmp[25:5];
+      tags_0_1 <= casez_tmp_0[25:5];
     if (_GEN_49)
-      tags_0_1 <= casez_tmp[25:5];
+      tags_0_2 <= casez_tmp_0[25:5];
     if (_GEN_51)
-      tags_0_2 <= casez_tmp[25:5];
+      tags_0_3 <= casez_tmp_0[25:5];
     if (_GEN_53)
-      tags_0_3 <= casez_tmp[25:5];
+      tags_0_4 <= casez_tmp_0[25:5];
     if (_GEN_55)
-      tags_0_4 <= casez_tmp[25:5];
+      tags_0_5 <= casez_tmp_0[25:5];
     if (_GEN_57)
-      tags_0_5 <= casez_tmp[25:5];
+      tags_0_6 <= casez_tmp_0[25:5];
     if (_GEN_59)
-      tags_0_6 <= casez_tmp[25:5];
+      tags_0_7 <= casez_tmp_0[25:5];
     if (_GEN_61)
-      tags_0_7 <= casez_tmp[25:5];
+      tags_0_8 <= casez_tmp_0[25:5];
     if (_GEN_63)
-      tags_0_8 <= casez_tmp[25:5];
+      tags_0_9 <= casez_tmp_0[25:5];
     if (_GEN_65)
-      tags_0_9 <= casez_tmp[25:5];
+      tags_0_10 <= casez_tmp_0[25:5];
     if (_GEN_67)
-      tags_0_10 <= casez_tmp[25:5];
+      tags_0_11 <= casez_tmp_0[25:5];
     if (_GEN_69)
-      tags_0_11 <= casez_tmp[25:5];
+      tags_0_12 <= casez_tmp_0[25:5];
     if (_GEN_71)
-      tags_0_12 <= casez_tmp[25:5];
+      tags_0_13 <= casez_tmp_0[25:5];
     if (_GEN_73)
-      tags_0_13 <= casez_tmp[25:5];
+      tags_0_14 <= casez_tmp_0[25:5];
     if (_GEN_75)
-      tags_0_14 <= casez_tmp[25:5];
+      tags_0_15 <= casez_tmp_0[25:5];
     if (_GEN_77)
-      tags_0_15 <= casez_tmp[25:5];
+      tags_0_16 <= casez_tmp_0[25:5];
     if (_GEN_79)
-      tags_0_16 <= casez_tmp[25:5];
+      tags_0_17 <= casez_tmp_0[25:5];
     if (_GEN_81)
-      tags_0_17 <= casez_tmp[25:5];
+      tags_0_18 <= casez_tmp_0[25:5];
     if (_GEN_83)
-      tags_0_18 <= casez_tmp[25:5];
+      tags_0_19 <= casez_tmp_0[25:5];
     if (_GEN_85)
-      tags_0_19 <= casez_tmp[25:5];
+      tags_0_20 <= casez_tmp_0[25:5];
     if (_GEN_87)
-      tags_0_20 <= casez_tmp[25:5];
+      tags_0_21 <= casez_tmp_0[25:5];
     if (_GEN_89)
-      tags_0_21 <= casez_tmp[25:5];
+      tags_0_22 <= casez_tmp_0[25:5];
     if (_GEN_91)
-      tags_0_22 <= casez_tmp[25:5];
+      tags_0_23 <= casez_tmp_0[25:5];
     if (_GEN_93)
-      tags_0_23 <= casez_tmp[25:5];
+      tags_0_24 <= casez_tmp_0[25:5];
     if (_GEN_95)
-      tags_0_24 <= casez_tmp[25:5];
+      tags_0_25 <= casez_tmp_0[25:5];
     if (_GEN_97)
-      tags_0_25 <= casez_tmp[25:5];
+      tags_0_26 <= casez_tmp_0[25:5];
     if (_GEN_99)
-      tags_0_26 <= casez_tmp[25:5];
+      tags_0_27 <= casez_tmp_0[25:5];
     if (_GEN_101)
-      tags_0_27 <= casez_tmp[25:5];
+      tags_0_28 <= casez_tmp_0[25:5];
     if (_GEN_103)
-      tags_0_28 <= casez_tmp[25:5];
+      tags_0_29 <= casez_tmp_0[25:5];
     if (_GEN_105)
-      tags_0_29 <= casez_tmp[25:5];
-    if (_GEN_107)
-      tags_0_30 <= casez_tmp[25:5];
+      tags_0_30 <= casez_tmp_0[25:5];
+    if (_GEN_106)
+      tags_0_31 <= casez_tmp_0[25:5];
     if (_GEN_108)
-      tags_0_31 <= casez_tmp[25:5];
+      tags_1_0 <= casez_tmp_0[25:5];
+    if (_GEN_109)
+      tags_1_1 <= casez_tmp_0[25:5];
     if (_GEN_110)
-      tags_1_0 <= casez_tmp[25:5];
+      tags_1_2 <= casez_tmp_0[25:5];
     if (_GEN_111)
-      tags_1_1 <= casez_tmp[25:5];
+      tags_1_3 <= casez_tmp_0[25:5];
     if (_GEN_112)
-      tags_1_2 <= casez_tmp[25:5];
+      tags_1_4 <= casez_tmp_0[25:5];
     if (_GEN_113)
-      tags_1_3 <= casez_tmp[25:5];
+      tags_1_5 <= casez_tmp_0[25:5];
     if (_GEN_114)
-      tags_1_4 <= casez_tmp[25:5];
+      tags_1_6 <= casez_tmp_0[25:5];
     if (_GEN_115)
-      tags_1_5 <= casez_tmp[25:5];
+      tags_1_7 <= casez_tmp_0[25:5];
     if (_GEN_116)
-      tags_1_6 <= casez_tmp[25:5];
+      tags_1_8 <= casez_tmp_0[25:5];
     if (_GEN_117)
-      tags_1_7 <= casez_tmp[25:5];
+      tags_1_9 <= casez_tmp_0[25:5];
     if (_GEN_118)
-      tags_1_8 <= casez_tmp[25:5];
+      tags_1_10 <= casez_tmp_0[25:5];
     if (_GEN_119)
-      tags_1_9 <= casez_tmp[25:5];
+      tags_1_11 <= casez_tmp_0[25:5];
     if (_GEN_120)
-      tags_1_10 <= casez_tmp[25:5];
+      tags_1_12 <= casez_tmp_0[25:5];
     if (_GEN_121)
-      tags_1_11 <= casez_tmp[25:5];
+      tags_1_13 <= casez_tmp_0[25:5];
     if (_GEN_122)
-      tags_1_12 <= casez_tmp[25:5];
+      tags_1_14 <= casez_tmp_0[25:5];
     if (_GEN_123)
-      tags_1_13 <= casez_tmp[25:5];
+      tags_1_15 <= casez_tmp_0[25:5];
     if (_GEN_124)
-      tags_1_14 <= casez_tmp[25:5];
+      tags_1_16 <= casez_tmp_0[25:5];
     if (_GEN_125)
-      tags_1_15 <= casez_tmp[25:5];
+      tags_1_17 <= casez_tmp_0[25:5];
     if (_GEN_126)
-      tags_1_16 <= casez_tmp[25:5];
+      tags_1_18 <= casez_tmp_0[25:5];
     if (_GEN_127)
-      tags_1_17 <= casez_tmp[25:5];
+      tags_1_19 <= casez_tmp_0[25:5];
     if (_GEN_128)
-      tags_1_18 <= casez_tmp[25:5];
+      tags_1_20 <= casez_tmp_0[25:5];
     if (_GEN_129)
-      tags_1_19 <= casez_tmp[25:5];
+      tags_1_21 <= casez_tmp_0[25:5];
     if (_GEN_130)
-      tags_1_20 <= casez_tmp[25:5];
+      tags_1_22 <= casez_tmp_0[25:5];
     if (_GEN_131)
-      tags_1_21 <= casez_tmp[25:5];
+      tags_1_23 <= casez_tmp_0[25:5];
     if (_GEN_132)
-      tags_1_22 <= casez_tmp[25:5];
+      tags_1_24 <= casez_tmp_0[25:5];
     if (_GEN_133)
-      tags_1_23 <= casez_tmp[25:5];
+      tags_1_25 <= casez_tmp_0[25:5];
     if (_GEN_134)
-      tags_1_24 <= casez_tmp[25:5];
+      tags_1_26 <= casez_tmp_0[25:5];
     if (_GEN_135)
-      tags_1_25 <= casez_tmp[25:5];
+      tags_1_27 <= casez_tmp_0[25:5];
     if (_GEN_136)
-      tags_1_26 <= casez_tmp[25:5];
+      tags_1_28 <= casez_tmp_0[25:5];
     if (_GEN_137)
-      tags_1_27 <= casez_tmp[25:5];
+      tags_1_29 <= casez_tmp_0[25:5];
     if (_GEN_138)
-      tags_1_28 <= casez_tmp[25:5];
+      tags_1_30 <= casez_tmp_0[25:5];
     if (_GEN_139)
-      tags_1_29 <= casez_tmp[25:5];
-    if (_GEN_140)
-      tags_1_30 <= casez_tmp[25:5];
-    if (_GEN_141)
-      tags_1_31 <= casez_tmp[25:5];
-    if (_GEN_145) begin
+      tags_1_31 <= casez_tmp_0[25:5];
+    if (_GEN_143) begin
       misses_0_base <= io_read_bits[31:6];
       misses_0_way <= victim;
       misses_0_first <= io_read_bits[5:2];
@@ -27383,13 +27314,13 @@ module DCache(
     else begin
       if (_arb_io_in_0_ready & arb_io_in_0_valid)
         misses_0_sent <= misses_0_sent + 5'h1;
-      if (returning & _GEN_142)
+      if (returning & _GEN_140)
         misses_0_received <= arrived;
-      if (returning & io_mem_rsp_bits_error & _GEN_142)
-        misses_0_failed <= _misses_failed_T_2;
+      if (returning & io_mem_rsp_bits_error & _GEN_140)
+        misses_0_failed <= _misses_failed_T;
     end
-    misses_0_draining <= ~_GEN_145 & (io_flush | misses_0_draining);
-    if (_GEN_146) begin
+    misses_0_draining <= ~_GEN_143 & (io_flush | misses_0_draining);
+    if (_GEN_144) begin
       misses_1_base <= io_read_bits[31:6];
       misses_1_way <= victim;
       misses_1_first <= io_read_bits[5:2];
@@ -27400,13 +27331,13 @@ module DCache(
     else begin
       if (_arb_io_in_1_ready & arb_io_in_1_valid)
         misses_1_sent <= misses_1_sent + 5'h1;
-      if (returning & _GEN_143)
+      if (returning & _GEN_141)
         misses_1_received <= arrived;
-      if (returning & io_mem_rsp_bits_error & _GEN_143)
-        misses_1_failed <= _misses_failed_T_2;
+      if (returning & io_mem_rsp_bits_error & _GEN_141)
+        misses_1_failed <= _misses_failed_T;
     end
-    misses_1_draining <= ~_GEN_146 & (io_flush | misses_1_draining);
-    if (_GEN_147) begin
+    misses_1_draining <= ~_GEN_144 & (io_flush | misses_1_draining);
+    if (_GEN_145) begin
       misses_2_base <= io_read_bits[31:6];
       misses_2_way <= victim;
       misses_2_first <= io_read_bits[5:2];
@@ -27417,13 +27348,13 @@ module DCache(
     else begin
       if (_arb_io_in_2_ready & arb_io_in_2_valid)
         misses_2_sent <= misses_2_sent + 5'h1;
-      if (returning & _GEN_144)
+      if (returning & _GEN_142)
         misses_2_received <= arrived;
-      if (returning & io_mem_rsp_bits_error & _GEN_144)
-        misses_2_failed <= _misses_failed_T_2;
+      if (returning & io_mem_rsp_bits_error & _GEN_142)
+        misses_2_failed <= _misses_failed_T;
     end
-    misses_2_draining <= ~_GEN_147 & (io_flush | misses_2_draining);
-    if (_GEN_148) begin
+    misses_2_draining <= ~_GEN_145 & (io_flush | misses_2_draining);
+    if (_GEN_146) begin
       misses_3_base <= io_read_bits[31:6];
       misses_3_way <= victim;
       misses_3_first <= io_read_bits[5:2];
@@ -27437,12 +27368,12 @@ module DCache(
       if (returning & (&_owners_io_deq_bits_slot))
         misses_3_received <= arrived;
       if (returning & io_mem_rsp_bits_error & (&_owners_io_deq_bits_slot))
-        misses_3_failed <= _misses_failed_T_2;
+        misses_3_failed <= _misses_failed_T;
     end
-    misses_3_draining <= ~_GEN_148 & (io_flush | misses_3_draining);
+    misses_3_draining <= ~_GEN_146 & (io_flush | misses_3_draining);
     if (outFree) begin
       request_addr <=
-        _request_addr_T ? io_store_bits_addr : {casez_tmp_4, _arb_io_out_bits_word, 2'h0};
+        _request_addr_T ? io_store_bits_addr : {casez_tmp, _arb_io_out_bits_word, 2'h0};
       request_data <= io_store_bits_data;
       request_mask <= io_store_bits_mask;
       request_write <= _request_addr_T;
@@ -27607,8 +27538,8 @@ module DCache(
       ? io_word_r
       : (io_word_REG_1[0] ? casez_tmp_14 : 32'h0)
         | (io_word_REG_1[1] ? casez_tmp_15 : 32'h0);
-  assign io_fill_valid = returning & ~casez_tmp_3;
-  assign io_fill_bits_addr = {casez_tmp, _owners_io_deq_bits_word, 2'h0};
+  assign io_fill_valid = returning & ~casez_tmp_4;
+  assign io_fill_bits_addr = {casez_tmp_0, _owners_io_deq_bits_word, 2'h0};
   assign io_fill_bits_data = io_mem_rsp_bits_data;
   assign io_fill_bits_error = io_mem_rsp_bits_error;
   assign io_store_ready = io_store_ready_0;
@@ -27697,17 +27628,17 @@ module LoadStoreUnit(
     io_cpu_storeReq_bits_addr == 32'h80000000 & (&io_cpu_storeReq_bits_mask);
   wire        badStore =
     ~exit
-    & ((|(io_cpu_storeReq_bits_addr[31:28]))
-       | ~({3'h0, io_cpu_storeReq_bits_mask} == 7'h1 << io_cpu_storeReq_bits_addr[1:0]
+    & ~(io_cpu_storeReq_bits_addr[31:28] == 4'h0
+        & ({3'h0, io_cpu_storeReq_bits_mask} == 7'h1 << io_cpu_storeReq_bits_addr[1:0]
            | ~(io_cpu_storeReq_bits_addr[0])
            & io_cpu_storeReq_bits_mask == (io_cpu_storeReq_bits_addr[1] ? 4'hC : 4'h3)
            | io_cpu_storeReq_bits_addr[1:0] == 2'h0 & (&io_cpu_storeReq_bits_mask)));
   reg         exiting;
   wire        run = ~reset & ~io_cpu_flush & ~exiting;
   wire        io_stop_0 = exiting | io_cpu_storeReq_valid & exit & run;
-  wire        permit =
+  wire        canStore =
     run & (~exit | io_drained & _cache_io_idle & _loads_io_empty & _stores_io_empty);
-  wire        io_cpu_storeReq_ready_0 = permit & _stores_io_push_ready;
+  wire        io_cpu_storeReq_ready_0 = canStore & _stores_io_push_ready;
   wire        _storeError_T = io_cpu_storeReq_ready_0 & io_cpu_storeReq_valid;
   wire        half = io_cpu_loadReq_bits_fn[1:0] == 2'h1;
   wire        word = io_cpu_loadReq_bits_fn == 3'h2;
@@ -27715,33 +27646,31 @@ module LoadStoreUnit(
     (|(io_cpu_loadReq_bits_addr[31:28])) | io_cpu_loadReq_bits_fn == 3'h3
     | io_cpu_loadReq_bits_fn > 3'h5 | half & io_cpu_loadReq_bits_addr[0] | word
     & (|(io_cpu_loadReq_bits_addr[1:0]));
-  wire [6:0]  _needed_T_3 =
+  wire [6:0]  _needed_T_1 =
     {3'h0, word ? 4'hF : {2'h0, half, 1'h1}} << io_cpu_loadReq_bits_addr[1:0];
   wire [3:0]  mask = io_cpu_loadReq_bits_forwarded_mask | _stores_io_bytes_mask;
-  wire [3:0]  _covered_T = mask & _needed_T_3[3:0];
-  wire        covered = _covered_T == _needed_T_3[3:0];
-  wire        enable = run & ~io_stop_0;
-  wire        _loads_io_push_valid_T = enable & io_cpu_loadReq_valid;
+  wire [3:0]  _covered_T = mask & _needed_T_1[3:0];
+  wire        covered = _covered_T == _needed_T_1[3:0];
+  wire        canLoad = run & ~io_stop_0;
+  wire        request = canLoad & io_cpu_loadReq_valid & ~badLoad;
+  wire        cacheReady = covered | _cache_io_read_ready;
   wire        cache_io_read_valid =
-    _loads_io_push_valid_T & ~badLoad & _covered_T != _needed_T_3[3:0]
-    & _loads_io_push_ready;
-  wire        _io_cpu_loadReq_ready_T = covered | _cache_io_read_ready;
-  wire        loads_io_push_valid =
-    _loads_io_push_valid_T & ~badLoad & _io_cpu_loadReq_ready_T;
+    request & _covered_T != _needed_T_1[3:0] & _loads_io_push_ready;
+  wire        loads_io_push_valid = request & cacheReady;
   wire        io_cpu_loadReq_ready_0 =
-    enable & (badLoad | _loads_io_push_ready & _io_cpu_loadReq_ready_T);
-  wire        storeError = _stores_io_fault_valid | _storeError_T & badStore;
+    canLoad & (badLoad | _loads_io_push_ready & cacheReady);
   `ifndef SYNTHESIS
     always @(posedge clock) begin
       if (_cache_io_read_ready & cache_io_read_valid & ~reset
           & ~(_loads_io_push_ready & loads_io_push_valid)) begin
         if (`ASSERT_VERBOSE_COND_)
-          $error("Assertion failed at LoadStoreUnit.scala:96\n");
+          $error("Assertion failed at LoadStoreUnit.scala:104\n");
         if (`STOP_COND_)
           $fatal;
       end
     end // always @(posedge)
   `endif // not def SYNTHESIS
+  wire        storeError = _stores_io_fault_valid | _storeError_T & badStore;
   always @(posedge clock) begin
     if (reset)
       exiting <= 1'h0;
@@ -27752,7 +27681,7 @@ module LoadStoreUnit(
     .clock                       (clock),
     .reset                       (reset),
     .io_push_ready               (_stores_io_push_ready),
-    .io_push_valid               (io_cpu_storeReq_valid & permit & ~badStore),
+    .io_push_valid               (io_cpu_storeReq_valid & canStore & ~badStore),
     .io_push_bits_tag_index      (io_cpu_storeReq_bits_tag_index),
     .io_push_bits_tag_generation (io_cpu_storeReq_bits_tag_generation),
     .io_push_bits_addr           (io_cpu_storeReq_bits_addr),

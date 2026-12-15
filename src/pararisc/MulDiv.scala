@@ -22,22 +22,57 @@ class MulDiv(p: BackendConfig = BackendConfig()) extends Module {
     val activeTag = Output(new RobTag(p))
   })
 
-  // 乘法：idle -> mulSum -> mulFinish -> idle
-  // 除法：idle -> divide (32 拍) -> divFinish -> idle
+  // MUL 系列经过 mulSum 再返回。DIV/REM 未命中要试除 32 拍，命中直接进入 divFinish。
   val idle :: mulSum :: mulFinish :: divide :: divFinish :: Nil = Enum(5)
   val state = RegInit(idle)
   val tag = Reg(new RobTag(p))
   val fn = Reg(UInt(3.W))
 
-  // 乘法数据寄存器
+  // 恢复与完成同拍时也不能广播被撤销的结果。
+  val cancel = reset.asBool || io.kill
+  val finished = state === mulFinish || state === divFinish
+  io.req.ready := state === idle && !cancel
+  io.activeTag := tag
+  io.rsp.valid := finished && !cancel
+  io.rsp.bits.tag := tag
+
+  val a = io.req.bits.a
+  val b = io.req.bits.b
+  val requestFn = io.req.bits.fn
+
+  val isDivision = requestFn(2)
+  val unsigned = requestFn(0) // 仅对 DIV/REM 系列有效
+  when(io.req.fire) {
+    tag := io.req.bits.tag
+    fn := requestFn
+  }
+
+  // 1. 乘法。锁存四个 16×16 无符号部分积，下一拍求和。符号只影响高半部分。
   val low = Reg(UInt(32.W))
   val high = Reg(UInt(32.W))
   val cross0 = Reg(UInt(32.W))
   val cross1 = Reg(UInt(32.W))
   val correction = Reg(UInt(32.W))
   val product = Reg(UInt(64.W))
+  when(io.req.fire && !isDivision) {
+    low := a(15, 0) * b(15, 0)
+    high := a(31, 16) * b(31, 16)
+    cross0 := a(31, 16) * b(15, 0)
+    cross1 := a(15, 0) * b(31, 16)
+    // MULH 的两个输入都有符号，MULHSU 只有 a 有符号。
+    val signedA = requestFn === 1.U || requestFn === 2.U
+    val signedB = requestFn === 1.U
+    correction := Mux(signedA && a(31), b, 0.U) + Mux(signedB && b(31), a, 0.U)
+    state := mulSum
+  }
+  when(state === mulSum) {
+    product := Cat(high, low) + ((cross0 +& cross1) << 16)
+    state := mulFinish
+  }
+  val mulData = Mux(fn === 0.U, product(31, 0), product(63, 32) - correction)
 
-  // 除法数据寄存器
+  // 2. 除法。试除运算始终使用绝对值。输入与输出共用相同的 32 位补码规则。
+  def negateIf(x: UInt, negative: Bool): UInt = Mux(negative, (~x) + 1.U, x)
   val quotient = Reg(UInt(32.W))
   val divisor = Reg(UInt(32.W))
   val rem = Reg(UInt(32.W))
@@ -52,88 +87,42 @@ class MulDiv(p: BackendConfig = BackendConfig()) extends Module {
   val divisorKey = Reg(UInt(32.W))
   val unsignedKey = Reg(Bool())
 
-  // 恢复与完成同拍时也不能广播被撤销的结果。
-  val cancel = reset.asBool || io.kill
-  val finished = state === mulFinish || state === divFinish
-  io.req.ready := state === idle && !cancel
-  io.activeTag := tag
-  io.rsp.valid := finished && !cancel
-  io.rsp.bits.tag := tag
-
-  val a = io.req.bits.a
-  val b = io.req.bits.b
-  val requestFn = io.req.bits.fn
-
-  val reuse = cached && dividendKey === a && divisorKey === b && unsignedKey === requestFn(0)
+  val reuse = cached && dividendKey === a && divisorKey === b && unsignedKey === unsigned
   when(state === divFinish && !cancel) { cached := true.B }
-  when(io.req.fire) {
-    tag := io.req.bits.tag
-    fn := requestFn
-
-    // idle -> mulSum || divide
-    when(!requestFn(2)) {
-      // 乘法第一周期：计算四个无符号部分积和符号修正项
-      low := a(15, 0) * b(15, 0)
-      high := a(31, 16) * b(31, 16)
-      cross0 := a(31, 16) * b(15, 0)
-      cross1 := a(15, 0) * b(31, 16)
-      correction := Mux(
-        a(31) && (requestFn === 1.U || requestFn === 2.U), b, 0.U(32.W)
-      ) + Mux(b(31) && requestFn === 1.U, a, 0.U(32.W))
-      state := mulSum
-    }.elsewhen(reuse) {
+  when(io.req.fire && isDivision) {
+    when(reuse) {
       state := divFinish
     }.otherwise {
       cached := false.B
       dividendKey := a
       divisorKey := b
-      unsignedKey := requestFn(0)
-      // 除法第一周期：转成无符号绝对值，并保存商和余数的最终符号
-      val signed = !requestFn(0)
-      val an = signed && a(31)
-      val bn = signed && b(31)
-
-      quotient := Mux(an, (~a) + 1.U, a)
-      divisor := Mux(bn, (~b) + 1.U, b)
+      unsignedKey := unsigned
+      val negativeA = !unsigned && a(31)
+      val negativeB = !unsigned && b(31)
+      quotient := negateIf(a, negativeA)
+      divisor := negateIf(b, negativeB)
       rem := 0.U
       count := 0.U
-      // 除数为 0 时 b.orR 为 0，保证全 1 的商不会被取反
-      qnegative := (an ^ bn) && b.orR
-      rnegative := an
+      // 除零时商为全 1，不能取反。余数的符号始终随被除数。
+      qnegative := (negativeA ^ negativeB) && b.orR
+      rnegative := negativeA
       state := divide
     }
   }
 
-  // mulSum -> mulFinish
-  when(state === mulSum) {
-    // 用 +& 保留交叉项相加的进位，再左移对齐
-    product := Cat(high, low) + ((cross0 +& cross1) << 16)
-    state := mulFinish
-  }
-
-  // divide -> divide || divFinish
+  // 每拍移入被除数的一位，并将本次试减结果作为商的最低位。
   when(state === divide) {
-    // 余数左移并拉入被除数最高位，够减则减除数并商 1
     val shifted = Cat(rem, quotient(31))
     val extendedDivisor = Cat(0.U(1.W), divisor)
     val ge = shifted >= extendedDivisor
     rem := Mux(ge, shifted - extendedDivisor, shifted)(31, 0)
     quotient := Cat(quotient(30, 0), ge)
     count := count + 1.U
-
-    when(count === 31.U) {
-      state := divFinish
-    }
+    when(count === 31.U) { state := divFinish }
   }
+  val divData = Mux(fn(1), negateIf(rem, rnegative), negateIf(quotient, qnegative))
 
-  when(finished || io.kill) { state := idle }
-
-  // 按当前完成状态与 fn 选择最终输出，并完成符号修正
-  val mulData = Mux(fn === 0.U, product(31, 0), product(63, 32) - correction)
-
-  // 除法符号修正，最终输出结果
-  val divQuotient = Mux(qnegative, (~quotient) + 1.U, quotient)
-  val divRemainder = Mux(rnegative, (~rem) + 1.U, rem)
-  val divData = Mux(fn(1), divRemainder, divQuotient)
+  // 3. 只在结果状态广播一拍。kill 优先于上述所有状态转移。
   io.rsp.bits.data := Mux(state === mulFinish, mulData, divData)
+  when(finished || io.kill) { state := idle }
 }

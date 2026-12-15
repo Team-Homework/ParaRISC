@@ -18,15 +18,18 @@ case class DCacheConfig(bytes: Int = 2048, ways: Int = 2, lineBytes: Int = 64,
   // 相邻字条带化。访问已经返回的字时，允许另一个 bank 同拍回填。
   val banks = lineWords min 4
   val bankBits = log2Ceil(banks)
-  def bank(a: UInt): UInt = a(bankBits + 1, 2)
   val lineBits = log2Ceil(lineBytes)
   val wordBits = lineBits - 2
   val wayBits = log2Ceil(ways) max 1
   val tagLow = lineBits + log2Ceil(sets)
   val slotBits = log2Ceil(mshrs) max 1
+  // 字节地址分为 tag、组号、行内字号和字节偏移。bank 由字号低位选择。
+  def tag(a: UInt): UInt = a(31, tagLow)
   def line(a: UInt): UInt = a(31, lineBits)
   def set(a: UInt): UInt = a(tagLow - 1, lineBits)
   def word(a: UInt): UInt = a(lineBits - 1, 2)
+  def bank(a: UInt): UInt = a(bankBits + 1, 2)
+  def bankRow(a: UInt): UInt = a(tagLow - 1, bankBits + 2)
 }
 
 class FillWord extends Bundle {
@@ -48,7 +51,12 @@ private[pararisc] class CacheMiss(d: DCacheConfig) extends Bundle {
   val sent = UInt((d.wordBits + 1).W)
   val received = UInt(d.lineWords.W)
   val failed = UInt(d.lineWords.W)
-  val draining = Bool()
+  val draining = Bool() // 冲刷后继续接收总线响应，不再唤醒等待者
+
+  // 从需要的字开始取，字号截断实现行内回绕。
+  def nextWord: UInt = first + sent(d.wordBits - 1, 0)
+  def address(word: UInt): UInt = Cat(base, word, 0.U(2.W))
+  def locks(set: UInt, w: Int): Bool = base(log2Ceil(d.sets) - 1, 0) === set && way === w.U
 }
 
 /** 参考 tier3 的 MSHR、关键字优先和 owner FIFO。使用课程 SRAM，
@@ -76,13 +84,16 @@ class DCache(d: DCacheConfig = DCacheConfig(), credits: Int = Bus.DefaultOutstan
   val nextWay = RegInit(VecInit(Seq.fill(d.sets)(0.U(d.wayBits.W))))
   val busy = RegInit(VecInit(Seq.fill(d.mshrs)(false.B)))
   val misses = Reg(Vec(d.mshrs, new CacheMiss(d)))
+
   def active(test: CacheMiss => Bool): UInt =
     VecInit(misses.zip(busy).map { case (m, v) => v && test(m) }).asUInt
-  def hits(a: UInt): UInt = VecInit((0 until d.ways).map(w =>
-    valid(w)(d.set(a)) && tags(w)(d.set(a)) === a(31, d.tagLow))).asUInt
+  def hits(addr: UInt): UInt = VecInit((0 until d.ways).map { way =>
+    val set = d.set(addr)
+    valid(way)(set) && tags(way)(set) === d.tag(addr)
+  }).asUInt
   def at[T <: Data](v: Vec[T], idx: UInt): T = if (v.length == 1) v(0) else v(idx)
 
-  // 发送寄存器在 Bus 背压期间保持数据和 owner。仅在真正交给 Bus 时压入 FIFO。
+  // 1. 总线请求和归属。发送寄存器受阻时不变，真正握手后才把归属压入 FIFO。
   val owners = Module(new Queue(new CacheOwner(d), credits))
   val pending = RegInit(false.B)
   val request = Reg(new MemReq)
@@ -93,127 +104,145 @@ class DCache(d: DCacheConfig = DCacheConfig(), credits: Int = Bus.DefaultOutstan
   owners.io.enq.valid := send.fire
   owners.io.enq.bits := owner
   val outFree = !pending || send.fire
-  val ret = io.mem.rsp
-  val front = owners.io.deq
-  ret.ready := run && front.valid
-  front.ready := ret.fire
-  val returning = ret.fire && !front.bits.write
-  val slot = front.bits.slot
-  val row = at(misses, slot)
-  val offset = front.bits.word
-  val arrived = row.received | UIntToOH(offset, d.lineWords)
-  val fillAddr = Cat(row.base, offset, 0.U(2.W))
-  io.fill.valid := returning && !row.draining
-  io.fill.bits.addr := fillAddr
-  io.fill.bits.data := ret.bits.data
-  io.fill.bits.error := ret.bits.error
-  io.ack.valid := ret.fire && front.bits.write
-  io.ack.bits := ret.bits.error
 
-  // 已授权写优先，但不能越过本行正在进行的回填。写响应和回填均始终可被接收。
+  // 已授权写优先，但写相同行时要等回填结束。其余机会由 MSHR 轮流取字。
   val storeBusy = active(_.base === d.line(io.store.bits.addr)).orR
   io.store.ready := run && outFree && !storeBusy
   val arb = Module(new RRArbiter(new CacheOwner(d), d.mshrs))
   for ((port, i) <- arb.io.in.zipWithIndex) {
-    val m = misses(i)
-    port.valid := busy(i) && m.sent < d.lineWords.U
+    val miss = misses(i)
+    port.valid := busy(i) && miss.sent < d.lineWords.U
     port.bits.write := false.B
     port.bits.slot := i.U
-    port.bits.word := m.first + m.sent(d.wordBits - 1, 0)
-    when(port.fire) { m.sent := m.sent + 1.U }
+    port.bits.word := miss.nextWord
+    when(port.fire) { miss.sent := miss.sent + 1.U }
   }
-  arb.io.out.ready := run && outFree && !io.store.fire
+  val refill = arb.io.out
+  refill.ready := run && outFree && !io.store.fire
   when(outFree) {
-    pending := io.store.fire || arb.io.out.fire
-    owner := arb.io.out.bits
+    val miss = at(misses, refill.bits.slot)
+    pending := io.store.fire || refill.fire
+    owner := refill.bits
     owner.write := io.store.fire
     request.write := io.store.fire
     request.data := io.store.bits.data
     request.mask := io.store.bits.mask
-    request.addr := Mux(io.store.fire, io.store.bits.addr,
-      Cat(at(misses, arb.io.out.bits.slot).base, arb.io.out.bits.word, 0.U(2.W)))
+    request.addr := Mux(io.store.fire, io.store.bits.addr, miss.address(refill.bits.word))
   }
 
-  val a = io.read.bits
-  val set = d.set(a)
-  val matches = hits(a)
-  val merge = active(_.base === d.line(a))
-  val merging = merge.orR
-  val existing = Mux1H(merge, misses)
-  val received = existing.received(d.word(a))
-  val incoming = returning && fillAddr(31,2) === a(31,2)
-  val bypass = incoming && !row.draining && !ret.bits.error
-  val partialHit = merging && received && !existing.failed(d.word(a))
+  // 2. 响应与原请求按序匹配。写响应交给写队列，读响应广播给同字的所有等待者。
+  val response = io.mem.rsp
+  val front = owners.io.deq
+  response.ready := run && front.valid
+  front.ready := response.fire
+  val returning = response.fire && !front.bits.write
+  val slot = front.bits.slot
+  val row = at(misses, slot)
+  val offset = front.bits.word
+  val wordMask = UIntToOH(offset, d.lineWords)
+  val arrived = row.received | wordMask
+  val fillAddr = row.address(offset)
+  val fillOK = returning && !response.bits.error
+  val publishLine = fillOK && arrived.andR && !row.failed.orR
+  io.fill.valid := returning && !row.draining
+  io.fill.bits.addr := fillAddr
+  io.fill.bits.data := response.bits.data
+  io.fill.bits.error := response.bits.error
+  io.ack.valid := response.fire && front.bits.write
+  io.ack.bits := response.bits.error
+
+  // 3. 命中来源有三种：完整行、回填中已经收到的字、本拍刚到达的字。
+  val addr = io.read.bits
+  val set = d.set(addr)
+  val matches = hits(addr)
+  val sameLine = active(_.base === d.line(addr))
+  val merging = sameLine.orR
+  val existing = Mux1H(sameLine, misses)
+  val received = existing.received(d.word(addr))
+  val partialHit = merging && received && !existing.failed(d.word(addr))
+  val incoming = returning && fillAddr(31, 2) === addr(31, 2)
+  val bypass = incoming && !row.draining && !response.bits.error
+  val readWays = Mux(partialHit, UIntToOH(existing.way, d.ways), matches)
   io.hit := matches.orR || partialHit || bypass
 
-  // 回填途中的路不能被驱逐。先用空路，再按组内轮转指针选未锁定的路。
-  val available = VecInit((0 until d.ways).map(w =>
-    !active(m => m.base(log2Ceil(d.sets)-1, 0) === set && m.way === w.U).orR)).asUInt
+  // 4. 缺失需要空 MSHR 和未锁定的路。先选空路，再看轮转指针，指针被锁时选编号最小的可用路。
+  val available = VecInit((0 until d.ways).map(w => !active(_.locks(set, w)).orR)).asUInt
   val empty = available & VecInit(valid.map(v => !v(set))).asUInt
-  val victim = if (d.ways == 1) 0.U(d.wayBits.W) else
-    Mux(empty.orR, PriorityEncoder(empty),
-      Mux(available(nextWay(set)), nextWay(set), PriorityEncoder(available)))
+  val victim = if (d.ways == 1) 0.U(d.wayBits.W) else {
+    val preferred = nextWay(set)
+    MuxCase(PriorityEncoder(available), Seq(
+      empty.orR -> PriorityEncoder(empty),
+      available(preferred) -> preferred
+    ))
+  }
   val free = ~busy.asUInt
   val allocate = if (d.mshrs == 1) 0.U else PriorityEncoder(free)
-  val canMiss = Mux(merging, !existing.draining && !received, free.orR && available.orR)
-  // 排队的同一行写在 B 成功前可能使外存和 Cache 内容不一致。命中时由 LSU 合并字节。
-  // 写 SRAM 的这拍不接受该端口的读，避免使用未定义的同步读数。
+  val canMerge = !existing.draining && !received
+  val canAllocate = free.orR && available.orR
+  val canMiss = !io.postedLine && Mux(merging, canMerge, canAllocate)
+
+  // 5. 只阻塞读写同一路同一 bank 的请求。出错或撤销的同字回包不能作为新读的旁路。
   val update = io.ack.valid && !io.ack.bits
   val storeHits = hits(io.oldest.addr)
-  val readWays = Mux(partialHit, UIntToOH(existing.way, d.ways), matches)
-  val conflict = (incoming && !bypass) ||
-    (returning && d.bank(fillAddr) === d.bank(a) && (readWays & UIntToOH(row.way, d.ways)).orR) ||
-    (update && d.bank(io.oldest.addr) === d.bank(a) && (readWays & storeHits).orR)
-  io.read.ready := run && !io.flush && !conflict &&
-    (io.hit || (!io.postedLine && canMiss))
+  def conflictsWith(writeAddr: UInt, ways: UInt): Bool =
+    d.bank(writeAddr) === d.bank(addr) && (readWays & ways).orR
+  val fillConflict = returning && conflictsWith(fillAddr, UIntToOH(row.way, d.ways))
+  val storeConflict = update && conflictsWith(io.oldest.addr, storeHits)
+  val conflict = (incoming && !bypass) || fillConflict || storeConflict
+  io.read.ready := run && !io.flush && !conflict && (io.hit || canMiss)
   io.miss := io.read.fire && !io.hit && !merging
   io.merge := io.read.fire && !io.hit && merging
+
+  // 6. 单端口同步 SRAM。本拍发地址，下一拍用对齐的 bank 和路选择读数。
+  val readBank = RegNext(d.bank(addr))
   val readData = Wire(Vec(d.ways, UInt(32.W)))
-  val readBank = RegNext(d.bank(a))
   for (w <- 0 until d.ways) {
     val banks = Wire(Vec(d.banks, UInt(32.W)))
     for (b <- 0 until d.banks) {
-      val writeFill = returning && row.way === w.U && !ret.bits.error && d.bank(fillAddr) === b.U
+      val writeFill = fillOK && row.way === w.U && d.bank(fillAddr) === b.U
       val writeStore = update && storeHits(w) && d.bank(io.oldest.addr) === b.U
-      val read = io.read.fire && readWays(w) && d.bank(a) === b.U
+      val read = io.read.fire && readWays(w) && d.bank(addr) === b.U
       val ram = Module(new Sram(d.depth / d.banks)).io
       ram.clk := clock
       ram.en := read || writeFill || writeStore
       ram.we := writeFill || writeStore
-      ram.addr := Mux(writeFill, fillAddr, Mux(writeStore, io.oldest.addr, a))(d.tagLow - 1, d.bankBits + 2)
+      ram.addr := d.bankRow(Mux(writeFill, fillAddr, Mux(writeStore, io.oldest.addr, addr)))
       ram.wmask := Mux(writeFill, 15.U, io.oldest.mask)
-      ram.wdata := Mux(writeFill, ret.bits.data, io.oldest.data)
+      ram.wdata := Mux(writeFill, response.bits.data, io.oldest.data)
       banks(b) := ram.rdata
       assert(!(read && ram.we))
     }
     readData(w) := banks(readBank)
+  }
+  io.word := Mux(RegNext(bypass), RegEnable(response.bits.data, bypass), Mux1H(RegNext(readWays), readData))
+
+  // 7. 分配时撤销旧 tag，所有字均成功返回后才发布新行。失败的行仍须收齐再释放。
+  for (w <- 0 until d.ways) {
     when(io.miss && victim === w.U) { valid(w)(set) := false.B }
-    when(returning && arrived.andR && row.way === w.U && !row.failed.orR && !ret.bits.error) {
+    when(publishLine && row.way === w.U) {
       valid(w)(d.set(fillAddr)) := true.B
-      tags(w)(d.set(fillAddr)) := fillAddr(31, d.tagLow)
+      tags(w)(d.set(fillAddr)) := d.tag(fillAddr)
     }
   }
-  io.word := Mux(RegNext(bypass), RegEnable(ret.bits.data, bypass), Mux1H(RegNext(readWays), readData))
-
   when(io.flush) { misses.foreach(_.draining := true.B) }
   when(returning) {
     assert(at(busy, slot) && !row.received(offset))
     row.received := arrived
-    when(ret.bits.error) { row.failed := row.failed | UIntToOH(offset, d.lineWords) }
+    when(response.bits.error) { row.failed := row.failed | wordMask }
     when(arrived.andR) { at(busy, slot) := false.B }
   }
   when(io.miss) {
-    val m = at(misses, allocate)
+    val miss = at(misses, allocate)
     at(busy, allocate) := true.B
-    m.base := d.line(a)
-    m.way := victim
-    m.first := d.word(a)
-    m.sent := 0.U
-    m.received := 0.U
-    m.failed := 0.U
-    m.draining := false.B
+    miss.base := d.line(addr)
+    miss.way := victim
+    miss.first := d.word(addr)
+    miss.sent := 0.U
+    miss.received := 0.U
+    miss.failed := 0.U
+    miss.draining := false.B
     if (d.ways > 1) nextWay(set) := victim + 1.U
   }
-  when(io.read.fire) { assert(PopCount(matches) +& PopCount(merge) <= 1.U) }
+  when(io.read.fire) { assert(PopCount(matches) +& PopCount(sameLine) <= 1.U) }
   io.idle := run && !busy.asUInt.orR && !pending && !front.valid
 }

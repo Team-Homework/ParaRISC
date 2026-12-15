@@ -68,7 +68,7 @@ class RAT(p: BackendConfig = BackendConfig()) extends Module {
     }
   }
 
-  // 读上升沿之前的映射。若生产者本拍正退休，操作数通路仍可读到它的 ROB 结果。
+  // 1. 查表与组内旁路。读上升沿之前的映射。若生产者本拍正退休，操作数通路仍可读到它的 ROB 结果。
   // lane 1 的两个源都可能依赖 lane 0。旁路直接比较 rd，无需等待整张表更新。
   for (lane <- 0 until p.dispatchWidth; operand <- 0 until 2) {
     val rs = io.rs(lane)(operand)
@@ -81,7 +81,7 @@ class RAT(p: BackendConfig = BackendConfig()) extends Module {
     source.tag := Mux(source.mapped, Mux(bypass, first.tag, current.tag), 0.U.asTypeOf(current.tag))
   }
 
-  // older(c) 记录保存 c 时仍存活的更老分支。槽号可以乱序复用，不能用编号判断年龄。
+  // 2. 检查点生命周期。older(c) 记录保存 c 时仍存活的更老分支。槽号可以乱序复用，不能用编号判断年龄。
   // 释放时同步清掉所有快照的对应位，避免新分支继承同一槽位旧分支的年龄。
   val older = Reg(Vec(p.checkpoints, UInt(p.checkpoints.W)))
   val remaining = live & ~io.release
@@ -109,53 +109,52 @@ class RAT(p: BackendConfig = BackendConfig()) extends Module {
     older(c) := Mux(saveMask(c), remaining, older(c) & survivors)
   }
 
-  // x0 永远没有生产者。无效快照的内容不参与恢复，重新分配时覆盖整张快照。
-  table(0) := 0.U.asTypeOf(new RATMapping(p))
-  for (c <- 0 until p.checkpoints) {
-    snapshots(c)(0) := 0.U.asTypeOf(new RATMapping(p))
+  // 3. 每个 rd 单独更新。较老的写者退休时，只能清除仍指向其完整 tag 的映射。
+  def retireFrom(rd: Int, entry: RATMapping): RATMapping = {
+    val result = WireDefault(entry)
+    val retiring = io.retire.map(t =>
+      t.writesRd && t.rd === rd.U && t.tag.matches(entry.tag)).reduce(_ || _)
+    when(retiring) { result.mapped := false.B }
+    result
   }
-  for (r <- 1 until 32) {
-    // WAW 时，较老的写者退休不能解除较年轻写者的依赖。
-    // 映射和每份快照独立比较完整的 index + generation，防止旧 tag 误清。
-    def retireFrom(entry: RATMapping): RATMapping = {
-      val result = WireDefault(entry)
-      val retiring = io.retire.map(t =>
-        t.writesRd && t.rd === r.U && t.tag.matches(entry.tag)).reduce(_ || _)
-      when(retiring) { result.mapped := false.B }
-      result
-    }
 
-    def writeAfter(previous: RATMapping, writer: RATUpdate): RATMapping = {
-      val result = WireDefault(previous)
-      when(writer.writesRd && writer.rd === r.U) {
-        result.mapped := true.B
-        result.tag := writer.tag
-      }
-      result
+  def applyWriter(rd: Int, previous: RATMapping, writer: RATUpdate): RATMapping = {
+    val result = WireDefault(previous)
+    when(writer.writesRd && writer.rd === rd.U) {
+      result.mapped := true.B
+      result.tag := writer.tag
     }
+    result
+  }
 
-    // 先去掉已退休的旧映射，再按程序顺序叠加本拍写入。两条写同一 rd 时后者胜出。
-    val afterFirst = writeAfter(retireFrom(table(r)), io.dispatch(0))
-    val afterAll = if (p.dispatchWidth == 1) afterFirst else writeAfter(afterFirst, io.dispatch(1))
-    // JAL/JALR 自己写的链接寄存器必须保留，分支之后的年轻指令则不能进入快照。
-    val saveValue = Mux(io.save.bits.lane.asBool, afterAll, afterFirst)
-    val cleaned = (0 until p.checkpoints).map { c =>
-      val old = retireFrom(snapshots(c)(r))
-      when(saveMask(c)) {
-        snapshots(c)(r) := saveValue
+  // x0 永远没有生产者。其他寄存器先清除退休映射，再按 lane 顺序覆盖，WAW 时年轻者胜出。
+  table(0) := 0.U.asTypeOf(new RATMapping(p))
+  for (snapshot <- snapshots) snapshot(0) := 0.U.asTypeOf(new RATMapping(p))
+  for (rd <- 1 until 32) {
+    val retired = retireFrom(rd, table(rd))
+    val afterLane = io.dispatch.scanLeft(retired) { (entry, writer) =>
+      applyWriter(rd, entry, writer)
+    }.tail
+
+    // 快照包含分支自己的链接寄存器写入，排除同组中更年轻的写入。
+    val saveValue = Mux(io.save.bits.lane.asBool, afterLane.last, afterLane.head)
+    val cleaned = snapshots.zipWithIndex.map { case (snapshot, slot) =>
+      val old = retireFrom(rd, snapshot(rd))
+      when(saveMask(slot)) {
+        snapshot(rd) := saveValue
       }.otherwise {
-        snapshots(c)(r).mapped := old.mapped
+        snapshot(rd).mapped := old.mapped
       }
       old
     }
 
-    // 恢复与退休同拍时使用已清理的快照，避免重新等待已经退出 ROB 的生产者。
+    // 全冲刷优先于恢复，恢复优先于分派。恢复与退休同拍时也要看清理后的快照。
     when(clear) {
-      table(r).mapped := false.B
+      table(rd).mapped := false.B
     }.elsewhen(io.restore.valid) {
-      table(r) := Mux1H(restoreMask.asBools, cleaned)
+      table(rd) := Mux1H(restoreMask.asBools, cleaned)
     }.otherwise {
-      table(r) := afterAll
+      table(rd) := afterLane.last
     }
   }
 }

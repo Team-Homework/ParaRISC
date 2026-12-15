@@ -44,6 +44,15 @@ class CoreMemIO(p: BackendConfig) extends Bundle {
   val flush = Output(Bool())
 }
 
+/** 分派时为一条指令确定的槽位和依赖。每拍组合计算，无额外流水级。 */
+private[pararisc] class DispatchSlot(p: BackendConfig, storeSlots: Int) extends Bundle {
+  val iqMask = UInt(p.iqEntries.W)      // 已接收时恰好一位，停顿时为零
+  val olderInGroup = UInt(p.iqEntries.W)
+  val pushStore = Bool()
+  val storeIndex = UInt(log2Ceil(storeSlots).W)
+  val olderStores = UInt(storeSlots.W)  // 不含本条 Store 自身
+}
+
 /** 多发射乱序执行、按序提交 RV32IM 核心。
   * 分派和退休宽度、发射口数、ROB 深度和 IQ 容量均由 BackendConfig 参数驱动。
   */
@@ -57,15 +66,15 @@ class Core(p: BackendConfig = BackendConfig(), storeSlots: Int = 8, posted: Bool
   require(storeSlots >= 2 && isPow2(storeSlots))
   private val sbBits = log2Ceil(storeSlots)
   private val memPort = p.issueWidth - 1
+  private val dedicatedMemory = p.issueWidth == 3
+  private val mulDivPort = if (dedicatedMemory) 1 else 0
 
-  // ---------------------------------------------------------------------------
   // 1. 子模块例化与全局控制寄存器
-  // ---------------------------------------------------------------------------
   val decoder = Module(new Decoder(p))
   val rename = Module(new Rename(p))
   val rob = Module(new ReorderBuffer(p, posted))
   val sourceOperand = Module(new SourceOperand(p))
-  val issueChoice = Module(new IssueChoice(p, dedicatedMemory = p.issueWidth == 3))
+  val issueChoice = Module(new IssueChoice(p, dedicatedMemory))
   val execute = Module(new Execute(p))
   val mulDiv = Module(new MulDiv(p))
   val iqOperandA = Seq.fill(p.iqEntries)(Module(new OperandEntry(p)))
@@ -83,8 +92,7 @@ class Core(p: BackendConfig = BackendConfig(), storeSlots: Int = 8, posted: Bool
   // 当前在 ROB 退休点执行分支重定向，暂不启用 RAT 检查点早期恢复
   rename.io.flush := flush
   rename.io.save.valid := false.B
-  rename.io.save.bits.slot := 0.U
-  rename.io.save.bits.lane := 0.U
+  rename.io.save.bits := 0.U.asTypeOf(rename.io.save.bits)
   rename.io.restore.valid := false.B
   rename.io.restore.bits := 0.U
   rename.io.release := 0.U
@@ -96,44 +104,31 @@ class Core(p: BackendConfig = BackendConfig(), storeSlots: Int = 8, posted: Bool
   val loadOffset = Reg(Vec(p.robEntries, UInt(2.W)))
   val loadFn = Reg(Vec(p.robEntries, UInt(3.W)))
 
-  // ---------------------------------------------------------------------------
-  // 2. Store Buffer（参数化环形队列：维护写地址/数据、前递给 Load 及按序提交）
-  // ---------------------------------------------------------------------------
+  // 2. 推测 Store Buffer。分派顺序决定位置，执行可乱序，只有退休能授权写出。
   val sbHead = RegInit(0.U(sbBits.W))
   val sbTail = RegInit(0.U(sbBits.W))
   val sbCount = RegInit(0.U((sbBits + 1).W))
   val sbValid = RegInit(VecInit(Seq.fill(storeSlots)(false.B)))
   val sbExecuted = RegInit(VecInit(Seq.fill(storeSlots)(false.B)))
-  val sbTag = Reg(Vec(storeSlots, new RobTag(p)))
-  val sbAddr = Reg(Vec(storeSlots, UInt(32.W)))
-  val sbData = Reg(Vec(storeSlots, UInt(32.W)))
-  val sbMask = Reg(Vec(storeSlots, UInt(4.W)))
-
+  // 仅复位控制位。分派时写 tag，执行时填入地址、数据和掩码，退休时整项交给 LSU。
+  val storeBuffer = Reg(Vec(storeSlots, new CoreStoreReq(p)))
+  val headStore = storeBuffer(sbHead)
   val sbValidMask = sbValid.asUInt
   val sbExecutedMask = sbExecuted.asUInt
-  val sbHasFree0 = sbCount < storeSlots.U
-  val sbHasFree1 = sbCount < (storeSlots - 1).U
-
   val sbPop = rob.io.retire.map(lane => lane.fire && lane.bits.allocation.isStore).reduce(_ || _)
-  rob.io.postable.foreach(_ := sbAddr(sbHead)(31, 28) === 0.U)
   val sbPopMask = Mux(sbPop, UIntToOH(sbHead, storeSlots), 0.U(storeSlots.W))
 
-  val headStoreReady =
-    sbValid(sbHead) &&
-    sbExecuted(sbHead) &&
-    sbTag(sbHead).matches(rob.io.storeAuthorize.bits)
-
-  io.mem.storeReq.valid := rob.io.storeAuthorize.valid && headStoreReady && !halted
-  io.mem.storeReq.bits.tag := sbTag(sbHead)
-  io.mem.storeReq.bits.addr := sbAddr(sbHead)
-  io.mem.storeReq.bits.data := sbData(sbHead)
-  io.mem.storeReq.bits.mask := sbMask(sbHead)
-  rob.io.storeAuthorize.ready := headStoreReady && io.mem.storeReq.ready && !halted
+  // 每拍最多授权一笔。严格模式的 Store 会在已授权后继续等待 B 响应。
+  val authorize = rob.io.storeAuthorize
+  val canSendStore = !halted && sbValid(sbHead) && sbExecuted(sbHead) &&
+    headStore.tag.matches(authorize.bits)
+  rob.io.postable.foreach(_ := headStore.addr(31, 28) === 0.U)
+  io.mem.storeReq.valid := authorize.valid && canSendStore
+  io.mem.storeReq.bits := headStore
+  authorize.ready := canSendStore && io.mem.storeReq.ready
   rob.io.storeComplete := io.mem.storeRsp
 
-  // ---------------------------------------------------------------------------
-  // 3. IQ 状态与执行级流水寄存器声明（发射与执行之间隔一拍寄存器，避免组合环）
-  // ---------------------------------------------------------------------------
+  // 3. IQ 与执行级之间隔一拍。只有执行口能接收下一条时，才移除选中的 IQ 项。
   val iqValid = RegInit(VecInit(Seq.fill(p.iqEntries)(false.B)))
   val iqOlder = RegInit(VecInit(Seq.fill(p.iqEntries)(0.U(p.iqEntries.W))))
   val iqTag = Reg(Vec(p.iqEntries, new RobTag(p)))
@@ -148,90 +143,68 @@ class Core(p: BackendConfig = BackendConfig(), storeSlots: Int = 8, posted: Bool
   val execOlderStores = RegInit(0.U(storeSlots.W))
   val execHold = Wire(Vec(p.issueWidth, Bool()))
 
-  // ---------------------------------------------------------------------------
-  // 4. 分派级（2 路前缀译码、重命名、操作数读取、分配 ROB 与 Store Buffer）
-  // ---------------------------------------------------------------------------
+  // 4. 按程序序分派。每条指令只看组内排在自己之前的 lane，前一条停顿时后续全部停顿。
+  // 不使用本拍刚释放的 IQ / Store 空位，避免把执行和退休反压串到译码级。
+  val slots = Wire(Vec(p.dispatchWidth, new DispatchSlot(p, storeSlots)))
   val iqValidMask = iqValid.asUInt
-  val iqFreeBits0 = ~iqValidMask
-  val iqHasFree0 = iqFreeBits0.orR
-  val iqFreeSlot0 = PriorityEncoder(iqFreeBits0)
-  val iqFreeMask0 = Mux(iqHasFree0, UIntToOH(iqFreeSlot0, p.iqEntries), 0.U(p.iqEntries.W))
-
-  val iqFreeBits1 = iqFreeBits0 & ~iqFreeMask0
-  val iqHasFree1 = iqFreeBits1.orR
-  val iqFreeSlot1 = PriorityEncoder(iqFreeBits1)
-  val iqFreeMask1 = Mux(iqHasFree1, UIntToOH(iqFreeSlot1, p.iqEntries), 0.U(p.iqEntries.W))
-
-  val dispatchFire = Wire(Vec(p.dispatchWidth, Bool()))
-  for (lane <- 0 until p.dispatchWidth) {
+  val survivingStores = sbValidMask & ~sbPopMask
+  for ((slot, lane) <- slots.zipWithIndex) {
     val packet = io.fetch.packets(lane)
-    val packetFault = packet.bits.fault =/= 0.U
     val d = decoder.io.d(lane)
-    decoder.io.inst(lane) := Mux(packetFault, 0.U, packet.bits.inst)
+    val alloc = rob.io.allocate(lane)
+    val tag = rob.io.allocationTag(lane)
+    val earlier = slots.take(lane)
+    val prefixReady = if (lane == 0) !halted && !flush else rob.io.allocate(lane - 1).fire
+    val storesAhead = PopCount(earlier.map(_.pushStore))
+    val storeSpace = (sbCount +& storesAhead) < storeSlots.U
+    slot.olderInGroup := earlier.foldLeft(0.U(p.iqEntries.W))(_ | _.iqMask)
+    val freeIq = ~(iqValidMask | slot.olderInGroup)
 
-    val canDispatch = Wire(Bool())
-    if (lane == 0) {
-      val sbOk = !d.store || sbHasFree0
-      canDispatch := !halted && !flush && packet.valid && iqHasFree0 && sbOk
-    } else {
-      val sbOk = !d.store || Mux(decoder.io.d(0).store, sbHasFree1, sbHasFree0)
-      canDispatch := dispatchFire(0) && packet.valid && iqHasFree1 && sbOk
-    }
+    decoder.io.inst(lane) := Mux(packet.bits.fault =/= 0.U, 0.U, packet.bits.inst)
+    alloc.valid := prefixReady && packet.valid && freeIq.orR && (!d.store || storeSpace)
+    alloc.bits.pc := packet.bits.pc
+    alloc.bits.predictedNext := packet.bits.next
+    alloc.bits.rd := d.rd
+    alloc.bits.writesRd := d.writes && !d.store
+    alloc.bits.isControl := d.branch || d.jal || d.jalr
+    alloc.bits.isStore := d.store
 
-    rob.io.allocate(lane).valid := canDispatch
-    rob.io.allocate(lane).bits.pc := packet.bits.pc
-    rob.io.allocate(lane).bits.predictedNext := packet.bits.next
-    rob.io.allocate(lane).bits.rd := d.rd
-    rob.io.allocate(lane).bits.writesRd := d.writes && !d.store
-    rob.io.allocate(lane).bits.isControl := d.branch || d.jal || d.jalr
-    rob.io.allocate(lane).bits.isStore := d.store
-
-    dispatchFire(lane) := rob.io.allocate(lane).valid && rob.io.allocate(lane).ready
-
+    val writer = rename.io.dispatch(lane)
+    writer.valid := alloc.fire
+    writer.writes := alloc.bits.writesRd
+    writer.rd := d.rd
+    writer.tag := tag
     rename.io.rs(lane)(0) := d.rs1
     rename.io.rs(lane)(1) := d.rs2
-    rename.io.dispatch(lane).valid := dispatchFire(lane)
-    rename.io.dispatch(lane).writes := d.writes && !d.store
-    rename.io.dispatch(lane).rd := d.rd
-    rename.io.dispatch(lane).tag := rob.io.allocationTag(lane)
-
-    rob.io.lookup(lane)(0) := rename.io.sources(lane)(0).tag
-    rob.io.lookup(lane)(1) := rename.io.sources(lane)(1).tag
-
+    for (src <- 0 until 2) rob.io.lookup(lane)(src) := rename.io.sources(lane)(src).tag
     sourceOperand.io.used(lane)(0) := d.use1
     sourceOperand.io.used(lane)(1) := d.use2
 
-    when(dispatchFire(lane)) {
-      val robIndex = rob.io.allocationTag(lane).index
-      robHistory(robIndex) := packet.bits.history
-      robConditional(robIndex) := d.branch
-      robJalr(robIndex) := d.jalr
+    when(alloc.fire) {
+      robHistory(tag.index) := packet.bits.history
+      robConditional(tag.index) := d.branch
+      robJalr(tag.index) := d.jalr
+    }
+
+    // 同组 SW 在本拍末才占用写槽，后面的 LW 分派时就要把它记入依赖掩码。
+    slot.iqMask := Mux(alloc.fire, PriorityEncoderOH(freeIq), 0.U)
+    slot.pushStore := alloc.fire && d.store
+    slot.storeIndex := sbTail + storesAhead
+    slot.olderStores := earlier.foldLeft(survivingStores) { (mask, prev) =>
+      mask | Mux(prev.pushStore, UIntToOH(prev.storeIndex, storeSlots), 0.U)
     }
   }
-
+  val allocatedIq = slots.map(_.iqMask).reduce(_ | _)
   sourceOperand.io.sources := rename.io.sources
   sourceOperand.io.architectural := rename.io.architectural
   sourceOperand.io.results := rob.io.results
   sourceOperand.io.writebacks := rob.io.writebacks
-  io.fetch.popCount := PopCount(dispatchFire)
+  io.fetch.popCount := PopCount(rob.io.allocate.map(_.fire))
 
-  // 计算每条分派 Store 对应的 Store Buffer 槽位和掩码，并更新队列状态
-  val lane0Store = dispatchFire(0) && decoder.io.d(0).store
-  val lane1Store =
-    if (p.dispatchWidth == 2) dispatchFire(1) && decoder.io.d(1).store else false.B
-
-  val sbSlot0 = sbTail
-  val sbSlot1 = sbTail + lane0Store.asUInt
-  val sbAlloc0Mask = Mux(lane0Store, UIntToOH(sbSlot0, storeSlots), 0.U(storeSlots.W))
-
-  val sbSnapshot0 = sbValidMask & ~sbPopMask
-  val sbSnapshot1 = sbSnapshot0 | sbAlloc0Mask
-
+  // ROB 在退休点重定向，剩余推测写全部撤销。已交给 LSU 的写由其独立排空。
   when(flush) {
-    for (i <- 0 until storeSlots) {
-      sbValid(i) := false.B
-      sbExecuted(i) := false.B
-    }
+    sbValid.foreach(_ := false.B)
+    sbExecuted.foreach(_ := false.B)
     sbHead := 0.U
     sbTail := 0.U
     sbCount := 0.U
@@ -240,159 +213,90 @@ class Core(p: BackendConfig = BackendConfig(), storeSlots: Int = 8, posted: Bool
       sbValid(sbHead) := false.B
       sbExecuted(sbHead) := false.B
       sbHead := sbHead + 1.U
-      when(sbAddr(sbHead) === "h80000000".U) {
-        halted := true.B
+      when(headStore.addr === "h80000000".U) { halted := true.B }
+    }
+    for ((slot, lane) <- slots.zipWithIndex) {
+      when(slot.pushStore) {
+        sbValid(slot.storeIndex) := true.B
+        sbExecuted(slot.storeIndex) := false.B
+        storeBuffer(slot.storeIndex).tag := rob.io.allocationTag(lane)
       }
     }
-
-    when(lane0Store) {
-      sbValid(sbSlot0) := true.B
-      sbExecuted(sbSlot0) := false.B
-      sbTag(sbSlot0) := rob.io.allocationTag(0)
-    }
-
-    if (p.dispatchWidth == 2) {
-      when(lane1Store) {
-        sbValid(sbSlot1) := true.B
-        sbExecuted(sbSlot1) := false.B
-        sbTag(sbSlot1) := rob.io.allocationTag(1)
-      }
-    }
-
-    val sbPushCount = lane0Store.asUInt +& lane1Store.asUInt
-    sbTail := sbTail + sbPushCount
-    sbCount := sbCount - sbPop.asUInt + sbPushCount
+    val pushed = PopCount(slots.map(_.pushStore))
+    sbTail := sbTail + pushed
+    sbCount := sbCount - sbPop.asUInt + pushed
   }
 
-  // ---------------------------------------------------------------------------
-  // 5. IQ 唤醒、年龄矩阵与多口发射仲裁
-  // ---------------------------------------------------------------------------
+  // 5. 发射。操作数可以在写回当拍唤醒，Load 还要等所有更老的 Store 算出地址和数据。
   val iqReadyBits = Wire(Vec(p.iqEntries, Bool()))
   val unresolvedOlderStore = Wire(Vec(p.iqEntries, Bool()))
-
+  val pendingStores = sbValidMask & ~sbExecutedMask
   for (i <- 0 until p.iqEntries) {
-    val alloc0Hit = dispatchFire(0) && (iqFreeSlot0 === i.U)
-    val alloc1Hit =
-      if (p.dispatchWidth == 2) dispatchFire(1) && (iqFreeSlot1 === i.U) else false.B
-    val allocHit = alloc0Hit || alloc1Hit
-
-    iqOperandA(i).io.writebacks := rob.io.writebacks
-    iqOperandA(i).io.clear := flush
-    iqOperandA(i).io.prepare.valid := allocHit
-    iqOperandA(i).io.prepare.bits := Mux(
-      alloc1Hit,
-      sourceOperand.io.operands(p.dispatchWidth - 1)(0),
-      sourceOperand.io.operands(0)(0)
-    )
-
-    iqOperandB(i).io.writebacks := rob.io.writebacks
-    iqOperandB(i).io.clear := flush
-    iqOperandB(i).io.prepare.valid := allocHit
-    iqOperandB(i).io.prepare.bits := Mux(
-      alloc1Hit,
-      sourceOperand.io.operands(p.dispatchWidth - 1)(1),
-      sourceOperand.io.operands(0)(1)
-    )
-
+    // 每个 IQ 空位最多接收一条。没有 lane 选中时，prepare.valid 保持为低。
+    val sources = sourceOperand.io.operands
+    val incoming = slots.zip(sources).tail.map { case (slot, values) => slot.iqMask(i) -> values }
+    val operands = MuxCase(sources.head, incoming)
+    for ((entry, src) <- Seq(iqOperandA(i), iqOperandB(i)).zipWithIndex) {
+      entry.io.writebacks := rob.io.writebacks
+      entry.io.clear := flush
+      entry.io.prepare.valid := allocatedIq(i)
+      entry.io.prepare.bits := operands(src)
+    }
     iqReadyBits(i) := iqValid(i) && iqOperandA(i).io.ready && iqOperandB(i).io.ready
-    unresolvedOlderStore(i) := (iqOlderStores(i) & sbValidMask & ~sbExecutedMask).orR
+    unresolvedOlderStore(i) := (iqOlderStores(i) & pendingStores).orR
   }
 
   issueChoice.io.ready := iqReadyBits.asUInt
   issueChoice.io.older := iqOlder
-
   for (port <- 0 until p.issueWidth) {
-    val allowedBits = Wire(Vec(p.iqEntries, Bool()))
-    for (i <- 0 until p.iqEntries) {
-      val d = iqDecoded(i)
-      // 三口配置中 LSU 与整数口的候选不相交。先选出数据，在寄存器使能处处理停顿。
-      val portReady = if (p.issueWidth == 3) !halted else !flush && !halted && !execHold(port)
-      if (port < memPort) {
-        allowedBits(i) := portReady && !d.load && !d.store && !d.muldiv
-      } else if (p.issueWidth == 3) {
-        val isMemOrMulDiv =
-          (d.load && !unresolvedOlderStore(i)) ||
-          d.store ||
-          (d.muldiv && mulDiv.io.req.ready)
-        allowedBits(i) := portReady && isMemOrMulDiv
+    // 三发射有独立的访存口，可并行选指，在执行寄存器处处理停顿。
+    // 一、二发射的最后一口还可接收整数指令，停顿时必须先退出竞争。
+    val portReady = if (dedicatedMemory) !halted else !flush && !halted && !execHold(port)
+    val allowed = iqDecoded.zipWithIndex.map { case (d, i) =>
+      val eligible = if (port < memPort) {
+        !d.load && !d.store && !d.muldiv
+      } else if (dedicatedMemory) {
+        (d.load && !unresolvedOlderStore(i)) || d.store || (d.muldiv && mulDiv.io.req.ready)
       } else {
-        val canRunOnMemPort =
-          (!d.load || !unresolvedOlderStore(i)) &&
-          (!d.muldiv || mulDiv.io.req.ready)
-        allowedBits(i) := portReady && canRunOnMemPort
+        (!d.load || !unresolvedOlderStore(i)) && (!d.muldiv || mulDiv.io.req.ready)
       }
+      portReady && eligible
     }
-    issueChoice.io.allowed(port) := allowedBits.asUInt
+    issueChoice.io.allowed(port) := VecInit(allowed).asUInt
   }
 
-  val iqConsumedMask = issueChoice.io.grant.zip(execHold).map { case (grant, hold) =>
+  // 只移除真正被执行级接收的项。幸存者比本拍所有新指令老。
+  val consumed = issueChoice.io.grant.zip(execHold).map { case (grant, hold) =>
     Mux(hold, 0.U, grant)
   }.reduce(_ | _)
-  val survivingIqMask = iqValidMask & ~iqConsumedMask
-
-  val alloc0Mask = Mux(dispatchFire(0), iqFreeMask0, 0.U(p.iqEntries.W))
-  val alloc1Mask =
-    if (p.dispatchWidth == 2) Mux(dispatchFire(1), iqFreeMask1, 0.U(p.iqEntries.W))
-    else 0.U(p.iqEntries.W)
-
-  when(flush) {
-    for (i <- 0 until p.iqEntries) {
+  val surviving = iqValidMask & ~consumed
+  for (i <- 0 until p.iqEntries) {
+    // flush 时分派已关闭。本拍分配的槽位上拍一定为空。
+    when(allocatedIq(i)) {
+      // 同一空位只会分给一个 lane，操作数和指令元数据使用同一个选择信号。
+      iqValid(i) := true.B
+      for ((slot, lane) <- slots.zipWithIndex) {
+        when(slot.iqMask(i)) {
+          iqOlder(i) := surviving | slot.olderInGroup
+          iqTag(i) := rob.io.allocationTag(lane)
+          iqDecoded(i) := decoder.io.d(lane)
+          iqPc(i) := io.fetch.packets(lane).bits.pc
+          iqStoreIdx(i) := slot.storeIndex
+          iqOlderStores(i) := slot.olderStores
+        }
+      }
+    }.elsewhen(flush || consumed(i)) {
       iqValid(i) := false.B
       iqOlder(i) := 0.U
       iqOlderStores(i) := 0.U
-    }
-  }.otherwise {
-    for (i <- 0 until p.iqEntries) {
-      val alloc0Hit = dispatchFire(0) && (iqFreeSlot0 === i.U)
-      val alloc1Hit =
-        if (p.dispatchWidth == 2) dispatchFire(1) && (iqFreeSlot1 === i.U) else false.B
-
-      when(alloc0Hit) {
-        iqValid(i) := true.B
-        iqOlder(i) := survivingIqMask
-        iqTag(i) := rob.io.allocationTag(0)
-        iqDecoded(i) := decoder.io.d(0)
-        iqPc(i) := io.fetch.packets(0).bits.pc
-        iqStoreIdx(i) := sbSlot0
-        iqOlderStores(i) := sbSnapshot0
-      }.elsewhen(alloc1Hit) {
-        // Chisel 会展开条件为 false 的分支，单路分派时不能访问第二个端口。
-        if (p.dispatchWidth == 2) {
-          iqValid(i) := true.B
-          iqOlder(i) := survivingIqMask | alloc0Mask
-          iqTag(i) := rob.io.allocationTag(1)
-          iqDecoded(i) := decoder.io.d(1)
-          iqPc(i) := io.fetch.packets(1).bits.pc
-          iqStoreIdx(i) := sbSlot1
-          iqOlderStores(i) := sbSnapshot1
-        }
-      }.elsewhen(iqConsumedMask(i)) {
-        iqValid(i) := false.B
-        iqOlder(i) := 0.U
-        iqOlderStores(i) := 0.U
-      }.otherwise {
-        iqOlder(i) := iqOlder(i) & survivingIqMask
-        when(sbPop) {
-          iqOlderStores(i) := iqOlderStores(i) & ~sbPopMask
-        }
-      }
+    }.otherwise {
+      iqOlder(i) := iqOlder(i) & surviving
+      when(sbPop) { iqOlderStores(i) := iqOlderStores(i) & ~sbPopMask }
     }
   }
 
-  // ---------------------------------------------------------------------------
-  // 6. 执行级、乘除法、Store Buffer 前递与 ROB 完成写回
-  // ---------------------------------------------------------------------------
-  val iqOperandAData = Wire(Vec(p.iqEntries, UInt(32.W)))
-  val iqOperandBData = Wire(Vec(p.iqEntries, UInt(32.W)))
-  for (i <- 0 until p.iqEntries) {
-    iqOperandAData(i) := iqOperandA(i).io.data
-    iqOperandBData(i) := iqOperandB(i).io.data
-  }
-
-  for (port <- 0 until p.issueWidth) {
-    execute.io.in(port) := execReq(port)
-  }
-
+  // 6. 执行。最后一个端口共享地址产生、乘除请求和 Load 请求通路。
+  execute.io.in := execReq
   val memActive = !flush && execValid(memPort)
   val memReq = execReq(memPort)
   val memOut = execute.io.out(memPort)
@@ -405,9 +309,10 @@ class Core(p: BackendConfig = BackendConfig(), storeSlots: Int = 8, posted: Bool
   val storeShift = Cat(memAddr(1, 0), 0.U(3.W))
   when(storeExecFire) {
     sbExecuted(execStoreIdx) := true.B
-    sbAddr(execStoreIdx) := memAddr
-    sbData(execStoreIdx) := (memReq.b << storeShift)(31, 0)
-    sbMask(execStoreIdx) := (storeBaseMask << memAddr(1, 0))(3, 0)
+    val store = storeBuffer(execStoreIdx)
+    store.addr := memAddr
+    store.data := (memReq.b << storeShift)(31, 0)
+    store.mask := (storeBaseMask << memAddr(1, 0))(3, 0)
   }
 
   // MulDiv 在空闲时接收来自访存/长延迟发射口的乘除请求
@@ -423,11 +328,12 @@ class Core(p: BackendConfig = BackendConfig(), storeSlots: Int = 8, posted: Bool
   forward.io.head := sbHead
   forward.io.live := execOlderStores & sbValidMask & sbExecutedMask
   forward.io.addr := memAddr
-  for (i <- 0 until storeSlots) {
-    forward.io.rows(i).addr := sbAddr(i)
-    forward.io.rows(i).data := sbData(i)
-    forward.io.rows(i).mask := sbMask(i)
+  for ((row, store) <- forward.io.rows.zip(storeBuffer)) {
+    row.addr := store.addr
+    row.data := store.data
+    row.mask := store.mask
   }
+
   io.mem.loadReq.valid := memActive && memReq.d.load
   io.mem.loadReq.bits.forwarded := forward.io.bytes
   // 单完成口时乘除单元无法停顿，让 Load 保持在 LoadQueue 中。
@@ -446,67 +352,51 @@ class Core(p: BackendConfig = BackendConfig(), storeSlots: Int = 8, posted: Bool
   loadRspFormatter.io.offset := loadOffset(loadRspIndex)
   loadRspFormatter.io.fn := loadFn(loadRspIndex)
 
-  // 将各口执行结果、MulDiv 响应和外部 Load 响应接入 ROB.complete
-  for (port <- 0 until p.issueWidth) {
-    rob.io.complete(port).valid := false.B
-    rob.io.complete(port).bits := 0.U.asTypeOf(rob.io.complete(port).bits)
-  }
+  // 7. 完成口仲裁。Load 能反压，MulDiv 只能在完成当拍写回。
+  // 普通整数口遇到乘除返回时保留原指令，等下一拍再试。
+  val mulResult = mulDiv.io.rsp
+  val loadResult = io.mem.loadRsp
+  for ((completion, port) <- rob.io.complete.zipWithIndex) {
+    val active = !flush && execValid(port)
+    val takeMul = (port == mulDivPort).B && mulResult.valid
+    completion.valid := false.B
+    completion.bits := 0.U.asTypeOf(completion.bits)
 
-  val mulDivPort = if (p.issueWidth == 3) 1 else 0
-  val execDone = Wire(Vec(p.issueWidth, Bool()))
-
-  for (port <- 0 until p.issueWidth) {
-    if (port < memPort) {
-      val portActive = !flush && execValid(port)
-      if (port == mulDivPort) {
-        when(mulDiv.io.rsp.valid) {
-          rob.io.complete(port).valid := !flush
-          rob.io.complete(port).bits.tag := mulDiv.io.rsp.bits.tag
-          rob.io.complete(port).bits.data := mulDiv.io.rsp.bits.data
-          execDone(port) := false.B
-        }.otherwise {
-          rob.io.complete(port).valid := portActive
-          rob.io.complete(port).bits := execute.io.out(port)
-          execDone(port) := true.B
-        }
-      } else {
-        rob.io.complete(port).valid := portActive
-        rob.io.complete(port).bits := execute.io.out(port)
-        execDone(port) := true.B
-      }
-    } else {
-      val mulDivBlocksMem = (p.issueWidth == 1).B && mulDiv.io.rsp.valid
-      val memCompleteBusy = io.mem.loadRsp.valid || mulDivBlocksMem
-
-      when(io.mem.loadRsp.fire) {
-        rob.io.complete(port).valid := !flush
-        rob.io.complete(port).bits.tag := io.mem.loadRsp.bits.tag
-        rob.io.complete(port).bits.data := loadRspFormatter.io.value
-      }.elsewhen(mulDivBlocksMem) {
-        rob.io.complete(port).valid := !flush
-        rob.io.complete(port).bits.tag := mulDiv.io.rsp.bits.tag
-        rob.io.complete(port).bits.data := mulDiv.io.rsp.bits.data
-      }.elsewhen(memActive && !memReq.d.load && !memReq.d.store && !memReq.d.muldiv) {
-        rob.io.complete(port).valid := true.B
-        rob.io.complete(port).bits := memOut
-      }
-
-      when(!memActive) {
-        execDone(port) := true.B
-      }.elsewhen(memReq.d.store) {
-        execDone(port) := true.B
-      }.elsewhen(memReq.d.muldiv) {
-        execDone(port) := mulDiv.io.req.ready
-      }.elsewhen(memReq.d.load) {
-        execDone(port) := io.mem.loadReq.ready
-      }.otherwise {
-        execDone(port) := !memCompleteBusy
-      }
+    when(takeMul) {
+      completion.valid := !flush
+      completion.bits.tag := mulResult.bits.tag
+      completion.bits.data := mulResult.bits.data
     }
-    execHold(port) := execValid(port) && !execDone(port)
+    if (port != memPort) {
+      when(!takeMul) {
+        completion.valid := active
+        completion.bits := execute.io.out(port)
+      }
+      execHold(port) := execValid(port) && takeMul
+    } else {
+      // 最后一口还可能执行整数指令。Load 与 MulDiv 共用完成口时 ready 保证两者互斥。
+      val d = memReq.d
+      val integer = !d.load && !d.store && !d.muldiv
+      when(loadResult.fire) {
+        completion.valid := !flush
+        completion.bits.tag := loadResult.bits.tag
+        completion.bits.data := loadRspFormatter.io.value
+      }.elsewhen(!takeMul && memActive && integer) {
+        completion.valid := true.B
+        completion.bits := memOut
+      }
+
+      // 发起 Load 或乘除后就可让出执行口，无须等其完成。Store 只写推测队列。
+      val accepted = MuxCase(!loadResult.valid && !takeMul, Seq(
+        d.store  -> true.B,
+        d.muldiv -> mulDiv.io.req.ready,
+        d.load   -> io.mem.loadReq.ready
+      ))
+      execHold(port) := memActive && !accepted
+    }
   }
 
-  // 更新执行级流水寄存器；等待的 Load 在保持期间同步剔除已提交的 Store 位
+  // 等待中的 Load 保留执行寄存器，同时剔除本拍已提交的 Store 位。
   when(flush) {
     for (port <- 0 until p.issueWidth) {
       execValid(port) := false.B
@@ -522,8 +412,8 @@ class Core(p: BackendConfig = BackendConfig(), storeSlots: Int = 8, posted: Bool
           execReq(port).tag := Mux1H(grant, iqTag)
           execReq(port).d := Mux1H(grant, iqDecoded)
           execReq(port).pc := Mux1H(grant, iqPc)
-          execReq(port).a := Mux1H(grant, iqOperandAData)
-          execReq(port).b := Mux1H(grant, iqOperandBData)
+          execReq(port).a := Mux1H(grant.asBools, iqOperandA.map(_.io.data))
+          execReq(port).b := Mux1H(grant.asBools, iqOperandB.map(_.io.data))
           if (port == memPort) {
             execStoreIdx := Mux1H(grant, iqStoreIdx)
             execOlderStores := Mux1H(grant, iqOlderStores) & ~sbPopMask
@@ -535,9 +425,7 @@ class Core(p: BackendConfig = BackendConfig(), storeSlots: Int = 8, posted: Bool
     }
   }
 
-  // ---------------------------------------------------------------------------
-  // 7. 退休级与分支预测器训练
-  // ---------------------------------------------------------------------------
+  // 8. 按序退休并训练预测器
   for (lane <- 0 until p.commitWidth) {
     val retirePort = rob.io.retire(lane)
     retirePort.ready := !halted
@@ -548,31 +436,18 @@ class Core(p: BackendConfig = BackendConfig(), storeSlots: Int = 8, posted: Bool
     rename.io.retire(lane).data := retirePort.bits.data
   }
 
-  val train0Idx = rob.io.retire(0).bits.tag.index
-  val train0Valid = rob.io.retire(0).fire && (robConditional(train0Idx) || robJalr(train0Idx))
-
+  // 预测器每拍只有一个训练口。逆序连接使较老的 lane 0 在两条分支同时退休时优先。
   io.fetch.train.valid := false.B
   io.fetch.train.bits := 0.U.asTypeOf(io.fetch.train.bits)
-
-  when(train0Valid) {
-    io.fetch.train.valid := true.B
-    io.fetch.train.bits.pc := rob.io.retire(0).bits.allocation.pc
-    io.fetch.train.bits.target := rob.io.retire(0).bits.actualNext
-    io.fetch.train.bits.taken := rob.io.retire(0).bits.taken
-    io.fetch.train.bits.conditional := robConditional(train0Idx)
-    io.fetch.train.bits.history := robHistory(train0Idx)
-  }.elsewhen(if (p.commitWidth == 2) {
-    val train1Idx = rob.io.retire(1).bits.tag.index
-    rob.io.retire(1).fire && (robConditional(train1Idx) || robJalr(train1Idx))
-  } else false.B) {
-    if (p.commitWidth == 2) {
-      val train1Idx = rob.io.retire(1).bits.tag.index
+  for (lane <- rob.io.retire.reverse) {
+    val index = lane.bits.tag.index
+    when(lane.fire && (robConditional(index) || robJalr(index))) {
       io.fetch.train.valid := true.B
-      io.fetch.train.bits.pc := rob.io.retire(1).bits.allocation.pc
-      io.fetch.train.bits.target := rob.io.retire(1).bits.actualNext
-      io.fetch.train.bits.taken := rob.io.retire(1).bits.taken
-      io.fetch.train.bits.conditional := robConditional(train1Idx)
-      io.fetch.train.bits.history := robHistory(train1Idx)
+      io.fetch.train.bits.pc := lane.bits.allocation.pc
+      io.fetch.train.bits.target := lane.bits.actualNext
+      io.fetch.train.bits.taken := lane.bits.taken
+      io.fetch.train.bits.conditional := robConditional(index)
+      io.fetch.train.bits.history := robHistory(index)
     }
   }
 }
