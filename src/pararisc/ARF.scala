@@ -40,7 +40,12 @@ class RenameRetirement(p: BackendConfig) extends RATUpdate(p) {
   * mapped 时由下游选择 ROB / 写回数据，intraGroup 时必须等待同组生产者。
   */
 class Rename(p: BackendConfig = BackendConfig()) extends Module {
-  val io = IO(new RATPorts(p, new RenameRetirement(p)) {
+  val io = IO(new Bundle {
+    val dispatch = Input(Vec(p.dispatchWidth, new RATUpdate(p)))
+    val retire = Input(Vec(p.commitWidth, new RenameRetirement(p)))
+    val rs = Input(p.sourceRegisters)
+    val sources = Output(p.sources(new RATSource(p)))
+    val flush = Input(Bool())
     val architectural = Output(p.architecturalValues)
   })
 

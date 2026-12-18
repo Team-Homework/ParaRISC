@@ -30,23 +30,22 @@ class RATSource(p: BackendConfig) extends RATMapping(p) {
   val intraGroup = Bool()
 }
 
-/** 独立 RAT 和联合 Rename 共用的端口。联合模块的退休记录还携带写回数据。 */
-class RATPorts[T <: RATUpdate](p: BackendConfig, retireType: T) extends Bundle {
-  val dispatch = Input(Vec(p.dispatchWidth, new RATUpdate(p)))
-  val retire = Input(Vec(p.commitWidth, retireType))
-  val rs = Input(p.sourceRegisters)
-  val sources = Output(p.sources(new RATSource(p))) // 每一条指令的两个操作数各会有一个返回的source，如果有操作数intraGroup = true，就代表有组内旁路，也就是知道依赖前一个的rob_tag
-                                                    // 不过就是前一个的intraGroup一定是false，这个综合的时候会被优化掉，其实无所谓
-  val flush = Input(Bool()) // 丢弃所有推测状态，例如在退休时重定向
-}
-
 /** 完整的寄存器重命名表，支持双路分派的组内旁路与退休清理。
   * 源操作数查询为组合逻辑；分派写入、退休清理和全局冲刷在上升沿生效。
   */
 class RAT(p: BackendConfig = BackendConfig()) extends Module {
-  val io = IO(new RATPorts(p, new RATUpdate(p)))
+  val io = IO(new Bundle {
+    val dispatch = Input(Vec(p.dispatchWidth, new RATUpdate(p)))
+    val retire = Input(Vec(p.commitWidth, new RATUpdate(p)))
+    val rs = Input(p.sourceRegisters)
+    val sources = Output(p.sources(new RATSource(p))) // 每一条指令的两个操作数各会有一个返回的source，如果有操作数intraGroup = true，就代表有组内旁路，也就是知道依赖前一个的rob_tag
+                                                      // 不过就是前一个的intraGroup一定是false，这个综合的时候会被优化掉，其实无所谓
+    val flush = Input(Bool()) // 丢弃所有推测状态，例如在退休时重定向
+  })
 
+  // 存储的32个寄存器的映射
   val table = Reg(Vec(32, new RATMapping(p)))
+  // 本周期是否冲刷
   val clear = reset.asBool || io.flush
 
   // 非二次幂深度会留下未使用的 index 编码，尽早暴露上游分配或退休错误。

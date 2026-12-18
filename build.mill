@@ -3,8 +3,9 @@ package build
 
 import mill._
 import mill.scalalib._
+import mill.scalalib.scalafmt.ScalafmtModule
 
-object chisel extends ScalaModule {
+object chisel extends ScalaModule with ScalafmtModule {
   def sources = Task.Sources(mill.api.BuildCtx.workspaceRoot / "src")
   def scalaVersion = "2.13.18"
   def chiselVersion = "7.7.0"
