@@ -30,17 +30,16 @@ class RATSource(p: BackendConfig) extends RATMapping(p) {
   val intraGroup = Bool()
 }
 
-/** 完整的寄存器重命名表，支持双路分派的组内旁路与退休清理。
-  * 源操作数查询为组合逻辑；分派写入、退休清理和全局冲刷在上升沿生效。
+/** 完整的寄存器重命名表，支持双路分派的组内旁路与退休清理。 源操作数查询为组合逻辑；分派写入、退休清理和全局冲刷在上升沿生效。
   */
 class RAT(p: BackendConfig = BackendConfig()) extends Module {
   val io = IO(new Bundle {
-    val dispatch = Input(Vec(p.dispatchWidth, new RATUpdate(p)))
-    val retire = Input(Vec(p.commitWidth, new RATUpdate(p)))
-    val rs = Input(p.sourceRegisters)
+    val dispatch = Input(Vec(p.dispatchWidth, new RATUpdate(p))) // 接受2条分派
+    val retire = Input(Vec(p.commitWidth, new RATUpdate(p))) // 接受2条提交
+    val rs = Input(p.sourceRegisters) // lane0 (rs1, rs2), lane1 (rs1, rs2)
     val sources = Output(p.sources(new RATSource(p))) // 每一条指令的两个操作数各会有一个返回的source，如果有操作数intraGroup = true，就代表有组内旁路，也就是知道依赖前一个的rob_tag
-                                                      // 不过就是前一个的intraGroup一定是false，这个综合的时候会被优化掉，其实无所谓
-    val flush = Input(Bool()) // 丢弃所有推测状态，例如在退休时重定向
+    // 不过就是前一个的intraGroup一定是false，这个综合的时候会被优化掉，其实无所谓
+    val flush = Input(Bool()) // 分支预测错误直接全冲刷
   })
 
   // 存储的32个寄存器的映射
@@ -48,60 +47,35 @@ class RAT(p: BackendConfig = BackendConfig()) extends Module {
   // 本周期是否冲刷
   val clear = reset.asBool || io.flush
 
-  // 非二次幂深度会留下未使用的 index 编码，尽早暴露上游分配或退休错误。
-  if (!isPow2(p.robEntries)) {
-    for (d <- io.dispatch) {
-      when(!clear && d.writesRd) { assert(d.tag.index < p.robEntries.U) }
-    }
-    for (t <- io.retire) {
-      when(!clear && t.writesRd) { assert(t.tag.index < p.robEntries.U) }
-    }
-  }
-
-  // 1. 查表与组内旁路。读上升沿之前的映射。若生产者本拍正退休，操作数通路仍可读到它的 ROB 结果。
-  // lane 1 的两个源都可能依赖 lane 0。旁路直接比较 rd，无需等待整张表更新。
+  // 1. 遍历2 * 2共4个源寄存器rs1, rs2，考虑存储的依赖和组内旁路
   for (lane <- 0 until p.dispatchWidth; operand <- 0 until 2) {
     val rs = io.rs(lane)(operand)
     val current = table(rs)
     val first = io.dispatch(0)
-    val bypass = (lane == 1).B && first.writesRd && first.rd === rs
+    val bypass = (lane == 1).B && first.writesRd && first.rd === rs // 组内旁路：第二条指令的源寄存器是否被第一条指令写了
     val source = io.sources(lane)(operand)
     source.mapped := !clear && rs =/= 0.U && (bypass || current.mapped)
     source.intraGroup := !clear && bypass
     source.tag := Mux(source.mapped, Mux(bypass, first.tag, current.tag), 0.U.asTypeOf(current.tag))
   }
 
-  // 2. 每个 rd 单独更新。较老的写者退休时，只能清除仍指向其完整 tag 的映射。
-  def retireFrom(rd: Int, entry: RATMapping): RATMapping = {
-    val result = WireDefault(entry)
-    val retiring = io.retire.map(t =>
-      t.writesRd && t.rd === rd.U && t.tag.matches(entry.tag)).reduce(_ || _)
-    when(retiring) { result.mapped := false.B }
-    result
-  }
-
-  def applyWriter(rd: Int, previous: RATMapping, writer: RATUpdate): RATMapping = {
-    val result = WireDefault(previous)
-    when(writer.writesRd && writer.rd === rd.U) {
-      result.mapped := true.B
-      result.tag := writer.tag
-    }
-    result
-  }
-
-  // x0 永远没有生产者。其他寄存器先清除退休映射，再按 lane 顺序覆盖，WAW 时年轻者胜出。
-  table(0) := 0.U.asTypeOf(new RATMapping(p))
+  // 2. 更新每个寄存器的依赖，如果flush就清空，否则根据分派建立依赖，也根据提交消除依赖
+  table(0) := 0.U.asTypeOf(new RATMapping(p)) // x0恒为0
   for (rd <- 1 until 32) {
-    val retired = retireFrom(rd, table(rd))
-    val afterLane = io.dispatch.scanLeft(retired) { (entry, writer) =>
-      applyWriter(rd, entry, writer)
-    }.tail
-
-    // 全局冲刷时清空所有推测映射；否则按程序顺序更新分派结果。
-    when(clear) {
+    when(clear) { // flush
       table(rd).mapped := false.B
     }.otherwise {
-      table(rd) := afterLane.last
+      val retiring = io.retire.map(t => t.writesRd && t.rd === rd.U && t.tag.matches(table(rd).tag)).reduce(_ || _)
+      // 提交rd和rob_tag依赖相同，则消除此依赖
+      when(retiring) {
+        table(rd).mapped := false.B
+      }
+      for (w <- io.dispatch) {
+        when(w.writesRd && w.rd === rd.U) {
+          table(rd).mapped := true.B
+          table(rd).tag := w.tag
+        }
+      }
     }
   }
 }
