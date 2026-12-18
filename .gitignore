@@ -27,3 +27,4 @@ verilog/generated/
 AGENTS.md
 docs/cpu-optimization-cr.md
 docs/review.md
+docs/rtl-clock-simulation-synthesis.md
