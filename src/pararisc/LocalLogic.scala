@@ -14,7 +14,7 @@ abstract class LocalLogic extends Module {
   ))
 }
 
-/** 单个已提交架构寄存器。x0 由 ARF 直接接零，只为 x1 至 x31 实例化。 */
+// 单个寄存器（时序逻辑），每周期监听所有提交指令，若有写此寄存器则写入
 class LocalArchWord(index: Int = 1, commitWidth: Int = 2) extends LocalLogic {
   require(index >= 1 && index < 32)
   require(Set(1, 2)(commitWidth))
@@ -26,7 +26,7 @@ class LocalArchWord(index: Int = 1, commitWidth: Int = 2) extends LocalLogic {
 
   val value = RegInit(0.U(32.W))
 
-  // 按程序顺序连接写口。两路都命中本行时，Chisel 后连接优先，保留年轻指令的值。
+  // 监听有无写入，若有两个写入者，后者会覆盖前者
   for (writer <- io.retire) {
     when(writer.writesRd && writer.rd === index.U) {
       value := writer.data
@@ -36,7 +36,7 @@ class LocalArchWord(index: Int = 1, commitWidth: Int = 2) extends LocalLogic {
   io.value := value
 }
 
-/** 将读取的 32 位整字按地址偏移对齐并完成字节/半字扩展 */
+// 组合逻辑，将输入的结果按照指令要求扩展，得到最终结果
 class LocalLoadValue extends LocalLogic {
   val io = IO(new Bundle {
     val word = Input(UInt(32.W))

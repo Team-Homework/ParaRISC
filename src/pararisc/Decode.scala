@@ -4,7 +4,7 @@ import chisel3._
 import chisel3.util._
 import scala.language.reflectiveCalls
 
-/** 指令译码后的控制信息。 */
+// decode之后的结果
 class Decoded extends Bundle {
   val rd = UInt(5.W)
   val rs1 = UInt(5.W)
@@ -27,7 +27,7 @@ class Decoded extends Bundle {
   val illegal = Bool()
 }
 
-/** 各分派口独立组合译码。是否接收指令由分派控制决定。 */
+// decoder, 输入一个inst, 输出译码之后的结果，一周期译码数和分派数一样，这里是2
 class Decoder(p: BackendConfig = BackendConfig()) extends Module {
   val io = IO(new Bundle {
     val inst = Input(Vec(p.dispatchWidth, UInt(32.W)))

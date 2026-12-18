@@ -8,9 +8,9 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
-# 分派、退休、发射、ROB 深度、代际位数、检查点、IQ 深度。
-CASES = [(2, 2, 3, 32, 8, 3, 8), (1, 1, 1, 3, 2, 1, 4),
-         (2, 1, 2, 7, 3, 2, 4), (1, 2, 3, 2, 2, 2, 4)]
+# 分派、退休、发射、ROB 深度、代际位数、IQ 深度。
+CASES = [(2, 2, 3, 32, 8, 8), (1, 1, 1, 3, 2, 4),
+         (2, 1, 2, 7, 3, 4), (1, 2, 3, 2, 2, 4)]
 MODULES = {
     "decoder": "Decoder", "execute": "Execute", "muldiv": "MulDiv",
     "issue-choice": "IssueChoice", "source-operand": "SourceOperand",
@@ -19,15 +19,15 @@ MODULES = {
 
 
 def run_case(directory, params):
-    dispatch, commit, issue, rob, gen, slots, iq = params
+    dispatch, commit, issue, rob, gen, iq = params
     options = (f"--dispatch-width {dispatch} --commit-width {commit} --issue-width {issue} "
-               f"--rob {rob} --generation-bits {gen} --checkpoints {slots} --iq-entries {iq}")
+               f"--rob {rob} --generation-bits {gen} --iq-entries {iq}")
     subprocess.run(["make", "backend", f"BUILD={directory}",
                     "BACKEND_ARGS=" + ("" if params == CASES[0] else options)], cwd=ROOT, check=True)
     expected = dict(dispatchWidth=dispatch, commitWidth=commit, issueWidth=issue,
-                    robEntries=rob, generationBits=gen, checkpoints=slots, iqEntries=iq)
+                    robEntries=rob, generationBits=gen, iqEntries=iq)
     flags = [f"-D{k}={v}" for k, v in zip(
-        ["DISPATCH", "COMMIT", "ISSUE", "ROB", "GEN_BITS", "SLOTS", "IQ"], params)]
+        ["DISPATCH", "COMMIT", "ISSUE", "ROB", "GEN_BITS", "IQ"], params)]
     libraries = []
     for name, top in MODULES.items():
         rtl = directory / "backend" / "rtl" / name

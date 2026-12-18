@@ -8,15 +8,15 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
-# 分派宽度、退休宽度、ROB 深度、generation 位数、检查点数，与 RAT 回归对齐。
-CASES = [(2, 2, 32, 8, 3), (1, 1, 7, 2, 1), (2, 1, 16, 4, 4), (1, 2, 8, 3, 2)]
+# 分派宽度、退休宽度、ROB 深度、generation 位数，与 RAT 回归对齐。
+CASES = [(2, 2, 32, 8), (1, 1, 7, 2), (2, 1, 16, 4), (1, 2, 8, 3)]
 
 
 def run_case(directory, top, params):
-    dispatch, commit, rob, generation, slots = params
+    dispatch, commit, rob, generation = params
     target = top.lower()
     args = (f"--dispatch-width {dispatch} --commit-width {commit} --rob {rob} "
-            f"--generation-bits {generation} --checkpoints {slots}")
+            f"--generation-bits {generation}")
     # 第一组直接验证 make 的默认配置。
     subprocess.run(["make", target, f"BUILD={directory}",
                     f"{target.upper()}_ARGS=" + ("" if params == CASES[0] else args)],
@@ -24,7 +24,7 @@ def run_case(directory, top, params):
     rtl = directory / target / "rtl"
     actual = json.loads((rtl / "elaboration.json").read_text())
     expected = dict(dispatchWidth=dispatch, commitWidth=commit, robEntries=rob,
-                    generationBits=generation, checkpoints=slots)
+                    generationBits=generation)
     if actual != expected:
         raise ValueError(f"Expected {expected}, got {actual}")
 

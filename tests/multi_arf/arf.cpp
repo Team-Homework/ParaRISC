@@ -29,14 +29,13 @@ struct Write {
 struct Inputs {
     Write dispatch[2], retire[2];
     std::array<unsigned, 4> rs{5, 6, 5, 0};
-    bool reset = false, flush = false, save = false, restore = false;
+    bool reset = false, flush = false;
 };
 
 struct Sim {
     Device dut;
     std::array<uint32_t, 32> arf{};
-    std::array<int, 32> producer{}, saved{};
-    bool live = false;
+    std::array<int, 32> producer{};
 
     void drive(const Inputs &in) {
         dut.reset = in.reset;
@@ -74,10 +73,6 @@ struct Sim {
         dut.io_dispatch_1_tag_generation = second.tag / ROB;
 #endif
         dut.io_flush = in.flush;
-        dut.io_save_valid = in.save;
-        dut.io_save_bits_slot = dut.io_save_bits_lane = 0;
-        dut.io_restore_valid = in.restore;
-        dut.io_restore_bits = dut.io_release = 0;
 #endif
     }
 
@@ -97,10 +92,9 @@ struct Sim {
         CHECK(dut.io_architectural_1_1 == arf[rs[3]]);
 #endif
 #if JOINT
-        CHECK(dut.io_checkpointValid == unsigned(live));
         auto source = [&](int port, bool mapped, int index, int generation, bool intra) {
             const auto &first = in.dispatch[0];
-            bool blocked = in.reset || in.flush || in.restore;
+            bool blocked = in.reset || in.flush;
             bool bypass = !blocked && port >= 2 && first.enabled() && first.rd == rs[port];
             int tag = blocked ? -1 : (bypass ? first.tag : producer[rs[port]]);
             CHECK(mapped == (tag >= 0));
@@ -125,25 +119,14 @@ struct Sim {
             if (!w.enabled()) continue;
             arf[w.rd] = w.data;
             if (producer[w.rd] == w.tag) producer[w.rd] = -1;
-            if (live && saved[w.rd] == w.tag) saved[w.rd] = -1;
         }
         if (in.reset) arf.fill(0);
         if (in.reset || in.flush) {
             producer.fill(-1);
-            live = false;
-        } else if (in.restore) {
-            CHECK(live);
-            producer = saved;
-            live = false;
         } else {
             for (int i = 0; i < DISPATCH; ++i) {
                 const auto &w = in.dispatch[i];
                 if (w.enabled()) producer[w.rd] = w.tag;
-                // 联合测试只用 lane 0 的槽 0，多层快照由 multi_rat 单独覆盖。
-                if (i == 0 && in.save) {
-                    saved = producer;
-                    live = true;
-                }
             }
         }
     }
@@ -209,19 +192,9 @@ static void directed(Sim &sim) {
         sim.step(in);
     }
 
-    // 分支保存后，错误路径覆盖 x5。恢复与较老写者退休同拍，不能复活旧 tag。
+    // 全局冲刷丢弃推测映射，但同拍合法退休仍要更新 ARF。
     in = {};
     in.dispatch[0] = a;
-    sim.step(in);
-    in.dispatch[0] = {6, 44, 1, true, true};
-    in.save = true;
-    sim.step(in);
-    in = {};
-    in.dispatch[0] = {5, 99, 2, true, true};
-    sim.step(in);
-    in = {};
-    in.restore = true;
-    in.retire[0] = a;
     sim.step(in);
     in = {};
     in.flush = true;

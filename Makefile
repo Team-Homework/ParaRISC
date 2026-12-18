@@ -96,7 +96,7 @@ help:
 	@echo 'Frontend: make frontend [FRONTEND_ARGS="--fetch-width 2 --icache-ways 1"]'
 	@echo 'Bus: make bus [BUS_ARGS="--max-outstanding 16"]'
 	@echo 'Backend: make backend [BACKEND_ARGS="--dispatch-width 2 --commit-width 2 --issue-width 3 --rob 32 --iq-entries 8"]'
-	@echo 'Rename: make rename [RENAME_ARGS="--dispatch-width 2 --commit-width 2 --rob 32 --generation-bits 8 --checkpoints 3"]'
+	@echo 'Rename: make rename [RENAME_ARGS="--dispatch-width 2 --commit-width 2 --rob 32 --generation-bits 8"]'
 	@echo 'RAT and ARF use RAT_ARGS and ARF_ARGS with the same options as Rename.'
 	@echo 'Host prerequisites: Python 3.10+, GNU Make, G++ (C++17), and binutils. No Docker required.'
 	@echo 'Configure APPIMAGE or native VERILATOR/YOSYS/ABC/STA/ASAP7_LIB in config.mk.'

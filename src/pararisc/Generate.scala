@@ -6,7 +6,7 @@ import java.nio.file.{Files, Path, Paths}
 
 /** 课程顶层与各模块共用一份生成入口，模块回归始终输出到独立目录。 */
 object Generate {
-  private val registerKeys = Set("--dispatch-width", "--commit-width", "--rob", "--generation-bits", "--checkpoints")
+  private val registerKeys = Set("--dispatch-width", "--commit-width", "--rob", "--generation-bits")
   private val backendKeys = registerKeys ++ Set("--issue-width", "--iq-entries")
   private val registerModules = Set("rat", "arf", "rename")
 
@@ -42,7 +42,6 @@ object Generate {
       commitWidth = n("--commit-width", defaults.commitWidth),
       robEntries = n("--rob", defaults.robEntries),
       generationBits = n("--generation-bits", defaults.generationBits),
-      checkpoints = n("--checkpoints", defaults.checkpoints),
       issueWidth = n("--issue-width", defaults.issueWidth),
       iqEntries = n("--iq-entries", defaults.iqEntries)
     )

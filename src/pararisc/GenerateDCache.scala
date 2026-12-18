@@ -139,7 +139,7 @@ object GenerateDCache {
     val defaults = if (system) StudentTop.dataCache else DCacheConfig()
     val backend = StudentTop.backend
     val rob = n("--rob", backend.robEntries)
-    val p = backend.copy(robEntries = rob, checkpoints = backend.checkpoints min rob,
+    val p = backend.copy(robEntries = rob,
       dispatchWidth = n("--dispatch-width", backend.dispatchWidth),
       generationBits = n("--generation-bits", backend.generationBits))
     val f = StudentTop.frontend.copy(fetchWidth = n("--fetch-width", p.dispatchWidth))

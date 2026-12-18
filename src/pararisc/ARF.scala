@@ -55,11 +55,7 @@ class Rename(p: BackendConfig = BackendConfig()) extends Module {
   rat.io.retire := io.retire
   arf.io.retire := io.retire
 
-  // 恢复只影响推测映射。即使本拍恢复，较老指令的合法退休仍要写入 ARF。
+  // 恢复只影响推测映射。即使本拍冲刷，较老指令的合法退休仍要写入 ARF。
   rat.io.dispatch := io.dispatch
-  rat.io.save := io.save
-  rat.io.restore := io.restore
-  rat.io.release := io.release
   rat.io.flush := io.flush
-  io.checkpointValid := rat.io.checkpointValid
 }

@@ -98,13 +98,8 @@ class Core(p: BackendConfig = BackendConfig(), storeSlots: Int = 8, posted: Bool
   io.mem.flush := flush
   mulDiv.io.kill := flush
 
-  // 当前在 ROB 退休点执行分支重定向，暂不启用 RAT 检查点早期恢复
+  // 在 ROB 退休点执行分支重定向并触发全局冲刷
   rename.io.flush := flush
-  rename.io.save.valid := false.B
-  rename.io.save.bits := 0.U.asTypeOf(rename.io.save.bits)
-  rename.io.restore.valid := false.B
-  rename.io.restore.bits := 0.U
-  rename.io.release := 0.U
 
   // 每个 ROB 槽位的轻量补充信息：用于分支训练和 Load 字节扩展
   val robHistory = Reg(Vec(p.robEntries, UInt(2.W)))
