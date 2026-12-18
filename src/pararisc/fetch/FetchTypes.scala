@@ -3,19 +3,19 @@ package pararisc.fetch
 import chisel3._
 import chisel3.util._
 
-class MemReq extends Bundle {
+class MemReq extends Bundle { //cache 到 bus 的请求，32 位地址、32 位数据、4 位字节掩码、读写方向
   val addr = UInt(32.W)
   val data = UInt(32.W)
-  val mask = UInt(4.W)
-  val write = Bool()
+  val mask = UInt(4.W) // 4 位字节掩码，1 表示对应字节有效
+  val write = Bool() // 读写方向，true 表示写，false 表示读
 }
 
-class MemRsp extends Bundle {
+class MemRsp extends Bundle { //bus 到 cache 的响应，32 位数据、错误标志
   val data = UInt(32.W)
   val error = Bool()
 }
 
-class MemPort extends Bundle {
+class MemPort extends Bundle { //cache 与 bus 之间的接口，包含请求和响应两个方向
   val req = Decoupled(new MemReq)
   val rsp = Flipped(Decoupled(new MemRsp))
 }

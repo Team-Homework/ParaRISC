@@ -25,3 +25,5 @@ out/
 verilog/generated/
 
 AGENTS.md
+docs/cpu-optimization-cr.md
+docs/review.md

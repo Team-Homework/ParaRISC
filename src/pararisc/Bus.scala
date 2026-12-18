@@ -1,3 +1,4 @@
+//整个 CPU 连接内部访存系统和外部内存的桥梁
 package pararisc
 
 import chisel3._
@@ -31,7 +32,7 @@ class AxiLite extends Bundle {
 }
 
 /** 每笔事务存一位，分别用于记录来源或读写方向。队尾可以有一笔尚未发出的请求。 */
-private[pararisc] class ResponseOrder(depth: Int) extends Module {
+private[pararisc] class ResponseOrder(depth: Int) extends Module {  //每个元素1bit的环形FIFO，记录请求的归属或读写方向。队尾可以有一笔尚未发出的请求。
   require(depth > 0, "maxOutstanding must be positive")
   val io = IO(new Bundle {
     val enq = Flipped(Decoupled(Bool()))
@@ -173,16 +174,16 @@ class AxiAdapter(maxOutstanding: Int = Bus.DefaultOutstanding) extends Module {
 }
 
 object Bus {
-  val DefaultOutstanding = 16
+  val DefaultOutstanding = 16  // 默认最大在途事务数，超过这个数就会阻塞上游请求
 }
 
 /** 组合入口。重定向不会取消已接受的事务，取指和访存端各自排空旧响应。 */
 class Bus(maxOutstanding: Int = Bus.DefaultOutstanding) extends Module {
   val io = IO(new Bundle {
-    val instruction = Flipped(new MemPort)
-    val data = Flipped(new MemPort)
-    val axi = new AxiLite
-    val idle = Output(Bool())
+    val instruction = Flipped(new MemPort)  //连接I-cache
+    val data = Flipped(new MemPort)   //连接D-cache
+    val axi = new AxiLite     //连接外部内存
+    val idle = Output(Bool())  //指令端口和数据端口都空闲时为真，对接core
   })
 
   val controller = Module(new MemoryController(maxOutstanding))
