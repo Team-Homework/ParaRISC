@@ -1,7 +1,6 @@
 # Bus 访存仲裁与 AXI4-Lite 适配
 
 [Bus.scala](../../src/pararisc/Bus.scala) 将取指和数据访问合并到一组 [AXI4-Lite 通道](../axi4-lite.md)。
-设计参考 `dual-issue-chisel/src/main/scala/tier3/Bus.scala`（ParaRisc `5018268`），
 内部复用本项目的 [MemPort](../../src/pararisc/fetch/FetchTypes.scala)。
 
 | 端口 | 连接对象 | 行为 |

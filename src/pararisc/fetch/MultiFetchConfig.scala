@@ -31,7 +31,7 @@ case class MultiFetchConfig(
   require(bankDepth <= (1 << 24) / (new CachedInstruction).getWidth, "sram_fakeram capacity exceeded")
 }
 
-/** 与 tier3 的取指错误编码保持一致。错误也占一个队列位置，由后端按序处理。 */
+/** 取指错误码。故障指令占一个队列位置，由后端按序处理。 */
 object FetchFault {
   val none = 0.U(4.W)
   val align = 2.U(4.W)

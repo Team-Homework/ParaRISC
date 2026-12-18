@@ -10,7 +10,7 @@ private[fetch] class BtbEntry(indexBits: Int) extends Bundle {
   val target = UInt(30.W)
 }
 
-/** 每条候选指令独立查表，共享一个分支训练口。与 tier3 一样，JAL 和条件分支
+/** 每条候选指令独立查表，共享一个分支训练口。JAL 和条件分支
   * 直接使用回填时计算的目标，只有 JALR 需要按 PC 查 BTB。
   */
 class MultiPredictor(p: MultiFetchConfig) extends Module {

@@ -57,7 +57,6 @@ RAT 没有反压端口，Core 需要先确认 ROB、IQ 和分支检查点等资�
 | `generationBits` | `--generation-bits` | 8 | 至少 1 |
 | `checkpoints` | `--checkpoints` | 3 | 1 到 ROB 深度，槽号至少 1 位 |
 
-分派、退休和检查点边界参考 `dual-issue-chisel/src/main/scala/tier3/Rename.scala` 及 `Core.scala`（ParaRisc `5018268`）。
 本实现采用 [RobTag](../../src/pararisc/Common.scala) 的 `index + generation`，并在 RAT 内记录检查点占用和年龄。
 默认 tag 为 5 + 8 位。更宽的 tag 增加快照存储和退休比较逻辑，有限代际计数回绕之前仍需排空旧事务。
 

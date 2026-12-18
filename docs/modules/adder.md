@@ -1,9 +1,6 @@
 # Adder32
 
-实现位于 `src/pararisc/Adder.scala`，对应 CPU 仓库冻结的
-`single-issue-chisel/reports/area-recovery-2026-10-21/source/Adder.scala`。
-保留接口、输出位宽、组合功能和层次保留属性，适配包名、当前 Chisel 注解 API
-及本工程排版。组内求和使用普通 `+`，等价关系见下文。
+[Adder32](../../src/pararisc/Adder.scala) 用前缀逻辑计算组间进位，组内用普通 `+` 求和。
 
 | 端口 | 方向 | 含义 |
 | --- | --- | --- |
@@ -54,7 +51,7 @@ p = ph && pl
 因此局部求和无需额外保留输出进位；其低四位结果与 `+&` 扩位后再截取相同。
 
 `Adder32` 和 `CarryPrefix` 继承 `pararisc.LocalLogic`，通过依赖内置的
-`firrtl.AttributeAnnotation` 保留 v110 的 `keep_hierarchy = 1` 属性。
+`firrtl.AttributeAnnotation` 设置 `keep_hierarchy = 1`。
 
 
 ## 调用与生成

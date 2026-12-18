@@ -5,10 +5,9 @@
 [StudentTop](../../src/pararisc/StudentTop.scala) 通过 [MemorySubsystem](../../src/pararisc/MemorySubsystem.scala)
 把前端接到 Core 和共享总线。整机默认双取指、双分派、三发射、双退休，使用 1 KiB 两路 I-Cache。
 
-设计参考 ParaRisc 的 `dual-issue-chisel/src/main/scala/tier3/Frontend.scala`（`5018268`）
-及同版本 `Core.scala` 中的 `dispatch_count`。本实现沿用奇偶分组、回填时预计算目标、
-每条指令独立预测和按数量出队的设计。数据阵列采用课程单口同步 SRAM，接口使用
-当前工程的 `MemPort`、`MultiFetchPacket` 和 `Training`，与参考电路存在时序差异。
+双取指时，I-Cache 按字地址的奇偶分成两个 bank，数据阵列使用课程单口同步 SRAM。
+回填时预先计算直接跳转目标。前端逐条预测，将结果写入 `MultiFetchPacket`，
+再按后端返回的 `popCount` 从队首移除已接收的指令。
 
 ## 先跟一对指令
 

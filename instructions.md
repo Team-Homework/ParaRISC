@@ -174,7 +174,7 @@ opcode 用十六进制，funct3/funct7 用二进制。`—` 表示该位段不�
 
 ## 4. 对应当前 Decoder
 
-实现位于 [Decode.scala](../src/pararisc/Decode.scala)，详细接口见 [Decoder 设计](decoder.md)。
+实现位于 [Decode.scala](src/pararisc/Decode.scala)，详细接口见 [Decoder 设计](docs/decoder.md)。
 下表仅列置 1 的布尔控制信号，其余默认 0；`sub` 和 `fn` 单独说明。
 所有表中合法指令的 `illegal = 0`。
 
@@ -209,4 +209,4 @@ Load/Store/JALR 的 `immB=0`：有效地址使用独立的 `A + imm` 路径。
 | `j offset` | `JAL x0, offset` |
 | `ret` | `JALR x0, 0(x1)` |
 
-执行接口见 [Execute 设计](modules/execute.md)。
+执行接口见 [Execute 设计](docs/modules/execute.md)。

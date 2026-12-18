@@ -5,7 +5,7 @@ import chisel3.util._
 import scala.language.reflectiveCalls
 
 /** 单 / 双取指前端。取指宽度由生成参数决定，后端每拍可以接收更少的指令。
-  * 参考 dual-issue-chisel 的前缀消费协议，内存侧沿用本工程的有序 MemPort。
+  * 后端从队首连续接收 popCount 条指令，内存侧通过 MemPort 按序接收响应。
   */
 class MultiFrontend(p: MultiFetchConfig = MultiFetchConfig()) extends Module {
   val io = IO(new Bundle {

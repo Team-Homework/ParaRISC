@@ -59,7 +59,7 @@ private[pararisc] class CacheMiss(d: DCacheConfig) extends Bundle {
   def locks(set: UInt, w: Int): Bool = base(log2Ceil(d.sets) - 1, 0) === set && way === w.U
 }
 
-/** 参考 tier3 的 MSHR、关键字优先和 owner FIFO。使用课程 SRAM，
+/** MSHR 跟踪缺失，回填时先请求关键字，owner FIFO 按序记录请求归属。使用课程 SRAM，
   * 命中读在握手的下一拍返回。缺失只在相应字到达时广播，LoadQueue 保存等待者。
   */
 class DCache(d: DCacheConfig = DCacheConfig(), credits: Int = Bus.DefaultOutstanding) extends Module {
