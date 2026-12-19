@@ -1,6 +1,4 @@
-# RISC-V CPU Template
-
-The local Chisel setup and toolchain check are documented in [the environment guide](docs/environment.md).
+# ParaRISC
 
 [![Target: RV32IM](https://img.shields.io/badge/target-RV32IM-283272)](https://msyksphinz-self.github.io/riscv-isadoc/)
 [![Simulator: Verilator](https://img.shields.io/badge/simulator-Verilator-4B7BE5)](https://www.veripool.org/verilator/)
@@ -9,21 +7,33 @@ The local Chisel setup and toolchain check are documented in [the environment gu
 
 [English](README-EN.md) | [简体中文](README-ZH.md)
 
-> Replace this with your own README when you start working on your CPU.
+ParaRISC is an out-of-order RV32IM processor written in Chisel. In the default configuration, the [frontend](docs/modules/multi-frontend.md) fetches up to two instructions per cycle. The [core](docs/modules/core.md) can dispatch two, issue three out of order, and retire two in order per cycle.
+The [memory subsystem](docs/modules/lsu.md) uses AXI4-Lite for external memory. Both caches are two-way set associative, with 1 KiB for instructions and 4 KiB for data.
+
+## Default configuration results
+
+On 2026-12-19, we generated RTL from Chisel revision `4665678` with the default configuration and ran synthesis and simulation locally.
+
+| Total area including SRAM | Estimated Fmax | Geometric mean IPC |
+| ---: | ---: | ---: |
+| **17,068.894 μm²** | **544.68 MHz** | **1.12122587** |
+
+- We synthesized the design with Yosys/ABC and ASAP7 standard cells using `MODE=opt` and a 2.0 ns clock target. OpenSTA estimated Fmax.
+- All 19 correctness tests passed in Verilator with a 10-cycle memory latency. IPC is the geometric mean across all six `perf_*` benchmarks.
 
 ## Getting Started
 
-Welcome to the RISC-V CPU Course (CPU 2026)! This repository provides the official framework and template for designing and evaluating an out-of-order execution (OoO) RISC-V processor. It includes a Verilator-based simulation harness with an AXI4-Lite memory slave, official correctness and performance testcases, Yosys + ASAP7 synthesis with OpenSTA timing analysis, and a unified test runner.
+### 1. Reproduce the results
 
-We strongly recommend that you **fork this repository** instead of downloading ZIP archives, so that you can easily synchronize updates to official testcases and framework tools. After forking, clone your copy to your local machine.
-
-### 1. Initialize Submodules
-
-Initialize the official testcase submodule:
+Set up JDK 21, Mill 1.1.2, and the course toolchain using the [environment guide](docs/environment.md). Run these commands from the repository root.
 
 ```sh
 git submodule update --init --recursive
+python3 tests/memory_system/run.py --full --synth --jobs 2 --testcases testcases
 ```
+
+The [test runner](tests/memory_system/run.py) generates RTL from `src/` and uses the same file list for simulation and synthesis.
+In the temporary directory it prints, see `default/perf.log` for per-benchmark IPC and `default/synth/opt/report.txt` for area and timing.
 
 ### 2. Hardware Toolchain Setup
 
@@ -69,33 +79,31 @@ Specify toolchain paths in `config.mk`:
   ASAP7_LIB = /path/to/asap7/lib
   ```
 
-### 3. Project Template
-
-We also provide a [Chisel template](https://github.com/ACMClassCourse-2025/RISC-V-CPU-2026/tree/chisel-example).
-
-
 ---
 
-## Overview
+## Project layout
 
-You may implement your CPU in **any hardware description language** (e.g., Verilog, SystemVerilog, Chisel, Assasyn). Because our evaluation infrastructure and synthesis flow consume Verilog/SystemVerilog, designs authored in higher-level HDLs must emit Verilog files prior to simulation and submission.
-
-### Directory Structure
+[`StudentTop.scala`](src/pararisc/StudentTop.scala) sets the default configuration and connects the core to the memory subsystem.
+`make rtl` runs [`Generate.scala`](src/pararisc/Generate.scala) to write `student_top.sv` and `filelist.f` to `verilog/generated/`.
 
 ```text
 .
+├── src/pararisc/               # Chisel source
+├── build.mill                  # Scala and Chisel build configuration
+├── tests/                      # Module and full-system tests
 ├── config.mk                   # Local overrides (tools, paths, flags)
 ├── Makefile                    # Unified entrypoint for build, simulation, test, and synthesis
 ├── docs/
 │   ├── axi4-lite.md            # AXI4-Lite protocol and memory conventions
 │   └── sram.md                 # SRAM interface, cost model, and supported configurations
 ├── verilog/
+│   ├── student_top.sv          # Checked-in RTL for the OJ
 │   └── filelist.f              # List of RTL source paths (relative to verilog/)
 ├── testcases/                  # Official testcases (submodule)
 │   ├── correctness_*           # Functional correctness tests
 │   └── perf_*                  # Benchmark suites for IPC evaluation
 ├── scripts/                    # Build scripts and simulation harness (Do not modify)
-└── packaging/                  # AppImage packaging and build scripts (You can remove it if you don't need)
+└── packaging/                  # AppImage packaging and build scripts
 ```
 
 ---
@@ -253,7 +261,7 @@ For detailed timing diagrams and handshake rules, refer to [`docs/axi4-lite.md`]
 | `STA` | *(Empty)* | Native OpenSTA override |
 | `ASAP7_LIB` | *(Empty)* | Directory containing the five ASAP7 `.lib` files |
 | `SIM` | *(Empty)* | Optional prebuilt simulator binary (skips RTL compilation) |
-| `FILELIST` | `verilog/filelist.f` | File list containing RTL source paths |
+| `FILELIST` | Depends on target | An explicit file list takes precedence. Plain `make` uses `verilog/filelist.f`. With Mill available, `make build` and `make synth` generate `verilog/generated/filelist.f` from source. |
 | `BUILD` | `build` | Simulator build output directory |
 | `SYNTH_OUT` | `$(BUILD)/synth` | Synthesis output root; each mode writes to its own subdirectory |
 | `MODE` | `opt` | Synthesis mode: `opt` or `diagnose` |
@@ -285,17 +293,14 @@ The compiled simulator binary will be written to `build/sim`.
 
 ### 2. Run Correctness Testcases
 
-Run the functional correctness suite:
+`correctness_pi` and `correctness_tak` exceed the default limit of one million cycles. The full run allows 20 million cycles per test and keeps memory latency at 10 cycles.
 
 ```sh
 # Run all correctness testcases
-make test
+make test MAX_CYCLES=20000000 LATENCY=10
 
 # Run a specific testcase
 make test Case=correctness_add_to_100
-
-# Run with increased cycle limit and custom memory latency
-make test MAX_CYCLES=5000000 LATENCY=10
 ```
 
 ### 3. Run Performance Benchmarks

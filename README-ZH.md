@@ -1,6 +1,4 @@
-# RISC-V CPU 模板
-
-本仓库的 Chisel 环境已配置，开发命令与环境自检见 [本地环境说明](docs/environment.md)。
+# ParaRISC
 
 [![Target: RV32IM](https://img.shields.io/badge/target-RV32IM-283272)](https://msyksphinz-self.github.io/riscv-isadoc/)
 [![Simulator: Verilator](https://img.shields.io/badge/simulator-Verilator-4B7BE5)](https://www.veripool.org/verilator/)
@@ -9,21 +7,33 @@
 
 [English](README-EN.md) | [简体中文](README-ZH.md)
 
-> 开始编写你的 CPU 时，请用你自己的 README 替换本文档。
+ParaRISC 是用 Chisel 实现的 RV32IM 乱序处理器。默认配置下，[前端](docs/modules/multi-frontend.md)每拍最多取两条指令，[乱序核](docs/modules/core.md)每拍最多分派两条、乱序发射三条、按序退休两条。
+[访存系统](docs/modules/lsu.md)通过 AXI4-Lite 访问外部内存。指令缓存和数据缓存均为两路组相联，容量分别为 1 KiB 和 4 KiB。
+
+## 默认配置实测
+
+2026-12-19 从 Chisel 源码 `4665678` 生成默认配置的 RTL，完成本地综合和仿真。
+
+| 总面积（含 SRAM） | 频率 Fmax | IPC 几何平均 |
+| ---: | ---: | ---: |
+| **17,068.894 μm²** | **544.68 MHz** | **1.12122587** |
+
+- 使用 Yosys/ABC 和 ASAP7 标准单元库综合，采用 `MODE=opt` 和 2.0 ns 目标周期。Fmax 由 OpenSTA 估算。
+- Verilator 仿真采用 10 拍内存延迟，19 项正确性测试全部通过。IPC 取全部 6 项 `perf_*` 用例的几何平均。
 
 ## 快速上手
 
-欢迎来到 RISC-V CPU 课程（CPU 2026）！本仓库提供了官方 CPU 设计框架与工程模板，供你基于此设计并实现一个支持乱序执行（Out-of-Order, OoO）的 RISC-V 处理器。框架内包含了基于 Verilator 的仿真环境、AXI4-Lite 内存从机模型、官方正确性与性能测试用例、Yosys + ASAP7 逻辑综合与 OpenSTA 时序分析流程，以及统一的测试运行器。
+### 1. 复现整机结果
 
-我们强烈建议你 **Fork 本仓库**，而非直接下载 ZIP 压缩包，以便在官方测试用例或框架更新时能够轻松同步更新。Fork 之后，将其克隆到你的本地开发环境。
-
-### 1. 初始化子模块
-
-克隆仓库后，初始化官方测试用例子模块：
+按照[本地环境说明](docs/environment.md)准备 JDK 21、Mill 1.1.2 和课程工具链，在仓库根目录运行以下命令。
 
 ```sh
 git submodule update --init --recursive
+python3 tests/memory_system/run.py --full --synth --jobs 2 --testcases testcases
 ```
+
+[整机脚本](tests/memory_system/run.py)从 `src/` 生成 RTL，用同一份文件清单构建仿真器并综合。
+在脚本打印的临时目录下，`default/perf.log` 记录逐项 IPC，`default/synth/opt/report.txt` 列出面积和时序。
 
 ### 2. 硬件工具链配置
 
@@ -71,32 +81,31 @@ docker run --rm -it -v "$PWD":/work cpu2026 bash
   ASAP7_LIB = /path/to/asap7/lib
   ```
 
-### 3. 项目模板
-
-我们也提供了 [Chisel 模板](https://github.com/ACMClassCourse-2025/RISC-V-CPU-2026/tree/chisel-example)。
-
 ---
 
-## 概述
+## 项目结构
 
-在本门课程中，你可以使用**任意硬件描述语言**来实现你的 CPU（例如 Verilog、SystemVerilog、Chisel、Assasyn 等）。由于课程评测平台与综合工具以 Verilog/SystemVerilog 为统一输入，使用高层 HDL 的同学在提交前需要将其编译输出为 Verilog 代码。
-
-### 目录结构
+[`StudentTop.scala`](src/pararisc/StudentTop.scala) 定义整机默认参数并连接乱序核和访存子系统。
+`make rtl` 调用 [`Generate.scala`](src/pararisc/Generate.scala)，将生成的 `student_top.sv` 和 `filelist.f` 写入 `verilog/generated/`。
 
 ```text
 .
+├── src/pararisc/               # Chisel 源码
+├── build.mill                  # Scala 与 Chisel 构建配置
+├── tests/                      # 模块回归与整机测试
 ├── config.mk                   # 本地配置（工具路径、测试参数等）
 ├── Makefile                    # 统一构建、仿真、测试与综合入口
 ├── docs/
 │   ├── axi4-lite.md            # AXI4-Lite 协议与内存约定详解
 │   └── sram.md                 # SRAM 接口、成本模型与支持范围
 ├── verilog/
+│   ├── student_top.sv          # OJ 提交版 RTL
 │   └── filelist.f              # RTL 源文件列表（路径相对于 verilog/ 目录）
 ├── testcases/                  # 官方测试用例（submodule）
 │   ├── correctness_*           # 功能正确性测试集
 │   └── perf_*                  # IPC 评测性能基准测试集
 ├── scripts/                    # 构建脚本与仿真驱动（请勿修改）
-└── packaging/                  # AppImage 打包与构建脚本（如果你不需要，你可以删掉它）
+└── packaging/                  # AppImage 打包与构建脚本
 ```
 
 ---
@@ -254,7 +263,7 @@ module student_top (
 | `STA` | *(空)* | 原生 OpenSTA 路径覆盖 |
 | `ASAP7_LIB` | *(空)* | 包含 5 个 ASAP7 `.lib` 文件的目录路径 |
 | `SIM` | *(空)* | 预编译模拟器路径（跳过 RTL 编译） |
-| `FILELIST` | `verilog/filelist.f` | RTL 源文件列表文件 |
+| `FILELIST` | 取决于构建入口 | 显式指定时直接使用该清单。默认 `make` 使用 `verilog/filelist.f`，有 Mill 时 `make build` 和 `make synth` 从源码生成 `verilog/generated/filelist.f` |
 | `BUILD` | `build` | 模拟器构建输出目录 |
 | `SYNTH_OUT` | `$(BUILD)/synth` | 综合产物输出根目录；每种模式写入各自的子目录 |
 | `MODE` | `opt` | 综合模式：`opt` 或 `diagnose` |
@@ -286,17 +295,14 @@ make build JOBS=8
 
 ### 2. 运行正确性测试
 
-运行全部或单个功能正确性测试：
+`correctness_pi` 和 `correctness_tak` 超过默认的 100 万拍上限。全量复测将每项上限提高到 2,000 万拍，保持内存延迟为 10 拍。
 
 ```sh
 # 运行全部正确性测试点
-make test
+make test MAX_CYCLES=20000000 LATENCY=10
 
 # 运行单个测试点
 make test Case=correctness_add_to_100
-
-# 自定义最大周期上限与内存延迟
-make test MAX_CYCLES=5000000 LATENCY=10
 ```
 
 ### 3. 运行性能基准测试
