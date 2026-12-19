@@ -28,9 +28,9 @@ void testRob() {
         // 预测本拍能退休的最大前缀。前一条被阻塞或重定向时后面的端口无效。
         bool retireValid[2]{};
         const bool ready[] = {rng() % 4 != 0, rng() % 3 != 0};
-        dut.io_retire_0_ready = ready[0];
+        dut.io_retireReady_0 = ready[0];
 #if COMMIT == 2
-        dut.io_retire_1_ready = ready[1];
+        dut.io_retireReady_1 = ready[1];
 #endif
         for (unsigned i = 0; i < COMMIT && i < queue.size(); ++i) {
             const auto &r = queue[i];
@@ -57,13 +57,13 @@ void testRob() {
             if (canAllocate[i] && requesting[i]) ++allocated;
         }
 #define ALLOC(i) \
-        dut.io_allocate_##i##_valid = requesting[i]; \
-        dut.io_allocate_##i##_bits_pc = in[i].pc; \
-        dut.io_allocate_##i##_bits_predictedNext = in[i].pc + 4; \
-        dut.io_allocate_##i##_bits_rd = in[i].rd; \
-        dut.io_allocate_##i##_bits_writesRd = in[i].writes; \
-        dut.io_allocate_##i##_bits_isControl = in[i].branch; \
-        dut.io_allocate_##i##_bits_isStore = in[i].store
+        dut.io_allocateValid_##i = requesting[i]; \
+        dut.io_allocate_##i##_pc = in[i].pc; \
+        dut.io_allocate_##i##_predictedNext = in[i].pc + 4; \
+        dut.io_allocate_##i##_rd = in[i].rd; \
+        dut.io_allocate_##i##_writesRd = in[i].writes; \
+        dut.io_allocate_##i##_isControl = in[i].branch; \
+        dut.io_allocate_##i##_isStore = in[i].store
         ALLOC(0);
 #if DISPATCH == 2
         ALLOC(1);
@@ -85,13 +85,13 @@ void testRob() {
         bool authorize = headStore && !queue.front().authorized;
         unsigned headTag = headStore ? queue.front().tag : 0;
         unsigned ack = rng() % 2 ? headTag : (headTag + ROB) % (ROB << GEN_BITS);
-        dut.io_storeAuthorize_ready = rng() % 3 != 0;
-        dut.io_storeComplete_valid = rng() % 3 != 0;
-        dut.io_storeComplete_bits_index = ack % ROB;
-        dut.io_storeComplete_bits_generation = ack / ROB;
-        if (headStore && !authorize && dut.io_storeComplete_valid && ack == headTag)
+        dut.io_storeAuthorizeReady = rng() % 3 != 0;
+        dut.io_storeCompleteValid = rng() % 3 != 0;
+        dut.io_storeComplete_index = ack % ROB;
+        dut.io_storeComplete_generation = ack / ROB;
+        if (headStore && !authorize && dut.io_storeCompleteValid && ack == headTag)
             queue.front().done = true;
-        if (authorize && dut.io_storeAuthorize_ready) {
+        if (authorize && dut.io_storeAuthorizeReady) {
             queue.front().authorized = true;
             ++stores;
         }
@@ -135,23 +135,23 @@ void testRob() {
         COMPLETE(2);
 #endif
         dut.eval();
-        CHECK(dut.io_redirect_valid == redirect);
-        if (redirect) CHECK(dut.io_redirect_bits == target);
+        CHECK(dut.io_redirectValid == redirect);
+        if (redirect) CHECK(dut.io_redirectTarget == target);
         CHECK(dut.io_results_0_0_valid == readable);
         if (readable) CHECK(dut.io_results_0_0_bits == value);
-        CHECK(dut.io_storeAuthorize_valid == authorize);
+        CHECK(dut.io_storeAuthorizeValid == authorize);
         if (authorize)
-            CHECK(dut.io_storeAuthorize_bits_generation * ROB + dut.io_storeAuthorize_bits_index == headTag);
+            CHECK(dut.io_storeAuthorize_generation * ROB + dut.io_storeAuthorize_index == headTag);
 #define CHECK_ALLOC(i) \
-        CHECK(dut.io_allocate_##i##_ready == canAllocate[i]); \
+        CHECK(dut.io_allocateReady_##i == canAllocate[i]); \
         CHECK(dut.io_allocationTag_##i##_generation * ROB + dut.io_allocationTag_##i##_index == in[i].tag)
 #define CHECK_RETIRE(i) \
-        CHECK(dut.io_retire_##i##_valid == retireValid[i]); \
+        CHECK(dut.io_retireValid_##i == retireValid[i]); \
         if (retireValid[i]) { \
-            CHECK(dut.io_retire_##i##_bits_tag_generation * ROB + dut.io_retire_##i##_bits_tag_index == queue[i].tag); \
-            CHECK(dut.io_retire_##i##_bits_allocation_pc == queue[i].pc); \
-            CHECK(dut.io_retire_##i##_bits_allocation_writesRd == queue[i].writes); \
-            CHECK(dut.io_retire_##i##_bits_data == queue[i].data); \
+            CHECK(dut.io_retire_##i##_tag_generation * ROB + dut.io_retire_##i##_tag_index == queue[i].tag); \
+            CHECK(dut.io_retire_##i##_allocation_pc == queue[i].pc); \
+            CHECK(dut.io_retire_##i##_allocation_writesRd == queue[i].writes); \
+            CHECK(dut.io_retire_##i##_data == queue[i].data); \
         }
 #define CHECK_WB(i) \
         CHECK(dut.io_writebacks_##i##_valid == write[i]); \

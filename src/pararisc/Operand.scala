@@ -51,7 +51,8 @@ class SourceOperand(p: BackendConfig = BackendConfig()) extends Module {
 /** 每个 IQ 源的寄存器。装入沿前仍服务旧指令，沿后由新装入的操作数接管。 */
 class OperandEntry(p: BackendConfig = BackendConfig()) extends Module {
   val io = IO(new Bundle {
-    val prepare = Flipped(Valid(new Operand(p)))
+    val prepareValid = Input(Bool())
+    val prepare = Input(new Operand(p))
     val writebacks = Input(p.writebacks)
     val clear = Input(Bool())
     val ready = Output(Bool())
@@ -66,8 +67,8 @@ class OperandEntry(p: BackendConfig = BackendConfig()) extends Module {
 
   when(io.clear) {
     occupied := false.B
-  }.elsewhen(io.prepare.valid) {
-    current := io.prepare.bits
+  }.elsewhen(io.prepareValid) {
+    current := io.prepare
     occupied := true.B
   }.elsewhen(occupied && !current.ready && forwarded.valid) {
     current.data := forwarded.bits

@@ -16,13 +16,16 @@ class MulDivRequest(p: BackendConfig) extends Bundle {
   */
 class MulDiv(p: BackendConfig = BackendConfig()) extends Module {
   val io = IO(new Bundle {
-    val req = Flipped(Decoupled(new MulDivRequest(p)))
-    val rsp = Valid(new Completion(p))
+    val reqValid = Input(Bool())
+    val reqReady = Output(Bool())
+    val req = Input(new MulDivRequest(p))
+    val rspValid = Output(Bool())
+    val rsp = Output(new Completion(p))
     val kill = Input(Bool())
     val activeTag = Output(new RobTag(p))
   })
 
-  // MUL 系列经过 mulSum 再返回。DIV/REM 未命中要试除 32 拍，命中直接进入 divFinish。
+  // 内部状态
   val idle :: mulSum :: mulFinish :: divide :: divFinish :: Nil = Enum(5)
   val state = RegInit(idle)
   val tag = Reg(new RobTag(p))
@@ -31,44 +34,49 @@ class MulDiv(p: BackendConfig = BackendConfig()) extends Module {
   // 恢复与完成同拍时也不能广播被撤销的结果。
   val cancel = reset.asBool || io.kill
   val finished = state === mulFinish || state === divFinish
-  io.req.ready := state === idle && !cancel
+  io.reqReady := state === idle && !cancel // 前一拍算完，这一拍发ready
   io.activeTag := tag
-  io.rsp.valid := finished && !cancel
-  io.rsp.bits.tag := tag
+  io.rspValid := finished && !cancel // 结果状态且不flush，可以输出
+  io.rsp.tag := tag
 
-  val a = io.req.bits.a
-  val b = io.req.bits.b
-  val requestFn = io.req.bits.fn
+  val reqFire = io.reqValid && io.reqReady // 在这周期握手成功
+  val a = io.req.a
+  val b = io.req.b
+  val requestFn = io.req.fn
 
   val isDivision = requestFn(2)
   val unsigned = requestFn(0) // 仅对 DIV/REM 系列有效
-  when(io.req.fire) {
-    tag := io.req.bits.tag
+  // 握手成功要存下rob_tag和fn，无论乘除法
+  when(reqFire) {
+    tag := io.req.tag
     fn := requestFn
   }
 
-  // 1. 乘法。锁存四个 16×16 无符号部分积，下一拍求和。符号只影响高半部分。
+  // 乘法
   val low = Reg(UInt(32.W))
   val high = Reg(UInt(32.W))
   val cross0 = Reg(UInt(32.W))
   val cross1 = Reg(UInt(32.W))
   val correction = Reg(UInt(32.W))
   val product = Reg(UInt(64.W))
-  when(io.req.fire && !isDivision) {
+  // 握手成功且是乘法，说明当周期是乘法第一步
+  when(reqFire && !isDivision) {
     low := a(15, 0) * b(15, 0)
     high := a(31, 16) * b(31, 16)
     cross0 := a(31, 16) * b(15, 0)
     cross1 := a(15, 0) * b(31, 16)
-    // MULH 的两个输入都有符号，MULHSU 只有 a 有符号。
+    // MULH 的两个输入都有符号，MULHSU 只有 a 有符号
     val signedA = requestFn === 1.U || requestFn === 2.U
     val signedB = requestFn === 1.U
-    correction := Mux(signedA && a(31), b, 0.U) + Mux(signedB && b(31), a, 0.U)
-    state := mulSum
+    correction := Mux(signedA && a(31), b, 0.U) + Mux(signedB && b(31), a, 0.U) // 修正项，根据a,b高位是否是1
+    state := mulSum // 下一步是将乘积相加
   }
+  // 此周期是做乘法结果相加
   when(state === mulSum) {
     product := Cat(high, low) + ((cross0 +& cross1) << 16)
     state := mulFinish
   }
+  // 做修正
   val mulData = Mux(fn === 0.U, product(31, 0), product(63, 32) - correction)
 
   // 2. 除法。试除运算始终使用绝对值。输入与输出共用相同的 32 位补码规则。
@@ -89,7 +97,7 @@ class MulDiv(p: BackendConfig = BackendConfig()) extends Module {
 
   val reuse = cached && dividendKey === a && divisorKey === b && unsignedKey === unsigned
   when(state === divFinish && !cancel) { cached := true.B }
-  when(io.req.fire && isDivision) {
+  when(reqFire && isDivision) {
     when(reuse) {
       state := divFinish
     }.otherwise {
@@ -122,7 +130,7 @@ class MulDiv(p: BackendConfig = BackendConfig()) extends Module {
   }
   val divData = Mux(fn(1), negateIf(rem, rnegative), negateIf(quotient, qnegative))
 
-  // 3. 只在结果状态广播一拍。kill 优先于上述所有状态转移。
-  io.rsp.bits.data := Mux(state === mulFinish, mulData, divData)
+  // 结果状态将结果放入completion
+  io.rsp.data := Mux(state === mulFinish, mulData, divData)
   when(finished || io.kill) { state := idle }
 }

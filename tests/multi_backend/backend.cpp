@@ -91,32 +91,32 @@ static void testMDU() {
     dut.reset = 0;
     std::mt19937 rng(815);
     auto run = [&](unsigned a, unsigned b, unsigned fn, int cancel = -1, bool reuse = false) {
-        dut.io_req_valid = 1;
-        dut.io_req_bits_a = a;
-        dut.io_req_bits_b = b;
-        dut.io_req_bits_fn = fn;
-        dut.io_req_bits_tag_index = 1;
-        dut.io_req_bits_tag_generation = 3;
+        dut.io_reqValid = 1;
+        dut.io_req_a = a;
+        dut.io_req_b = b;
+        dut.io_req_fn = fn;
+        dut.io_req_tag_index = 1;
+        dut.io_req_tag_generation = 3;
         dut.eval();
-        CHECK(dut.io_req_ready);
+        CHECK(dut.io_reqReady);
         tick(dut);
-        dut.io_req_valid = 0;
+        dut.io_reqValid = 0;
         unsigned delay = fn < 4 ? 1 : (reuse ? 0 : 32);
         for (unsigned i = 0; i <= delay; ++i) {
             dut.io_kill = int(i) == cancel;
             dut.eval();
-            CHECK(!dut.io_req_ready && dut.io_activeTag_generation == 3);
-            CHECK(dut.io_rsp_valid == (i == delay && !dut.io_kill));
-            if (dut.io_rsp_valid) {
-                CHECK(dut.io_rsp_bits_tag_index == 1 && dut.io_rsp_bits_tag_generation == 3);
-                CHECK(dut.io_rsp_bits_data == expectedMDU(a, b, fn));
+            CHECK(!dut.io_reqReady && dut.io_activeTag_generation == 3);
+            CHECK(dut.io_rspValid == (i == delay && !dut.io_kill));
+            if (dut.io_rspValid) {
+                CHECK(dut.io_rsp_tag_index == 1 && dut.io_rsp_tag_generation == 3);
+                CHECK(dut.io_rsp_data == expectedMDU(a, b, fn));
             }
             tick(dut);
             if (dut.io_kill) break;
         }
         dut.io_kill = 0;
         dut.eval();
-        CHECK(dut.io_req_ready && !dut.io_rsp_valid);
+        CHECK(dut.io_reqReady && !dut.io_rspValid);
     };
     for (unsigned fn = 0; fn < 8; ++fn) {
         for (unsigned a : {0u, 1u, 0xffffffffu, 0x80000000u, 0x7fffffffu})
@@ -175,12 +175,12 @@ static void testOperands() {
     entry.reset = 1;
     tick(entry);
     entry.reset = 0;
-    entry.io_prepare_valid = 1;
-    entry.io_prepare_bits_tag_index = 1;
-    entry.io_prepare_bits_tag_generation = 2;
-    entry.io_prepare_bits_ready = 0;
+    entry.io_prepareValid = 1;
+    entry.io_prepare_tag_index = 1;
+    entry.io_prepare_tag_generation = 2;
+    entry.io_prepare_ready = 0;
     tick(entry);
-    entry.io_prepare_valid = 0;
+    entry.io_prepareValid = 0;
     entry.io_writebacks_0_valid = 1;
     entry.io_writebacks_0_bits_tag_index = 1;
     entry.io_writebacks_0_bits_tag_generation = 1;

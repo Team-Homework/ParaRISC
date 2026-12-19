@@ -56,8 +56,7 @@ class DCacheHarness(d: DCacheConfig, maxOutstanding: Int) extends Module {
   val result = execute.io.out(0)
   // 联测直接驱动访存口，用 ROB 的实际授权模拟 Core 中的推测 Store Buffer。
   val cpu = memory.io.cpu
-  val auth = rob.io.storeAuthorize
-  val allowed = auth.valid && auth.bits.matches(op.tag)
+  val allowed = rob.io.storeAuthorizeValid && rob.io.storeAuthorize.matches(op.tag)
   val loadReq = cpu.loadReq
   val storeReq = cpu.storeReq
   loadReq.valid := io.issue.valid && decoded.load
@@ -71,7 +70,7 @@ class DCacheHarness(d: DCacheConfig, maxOutstanding: Int) extends Module {
   storeReq.bits.data := (op.b << Cat(result.addr(1,0), 0.U(3.W)))(31,0)
   storeReq.bits.mask := (Mux(decoded.fn === 0.U, 1.U(4.W),
     Mux(decoded.fn === 1.U, 3.U(4.W), 15.U(4.W))) << result.addr(1,0))(3,0)
-  auth.ready := storeReq.fire
+  rob.io.storeAuthorizeReady := storeReq.fire
   io.issue.ready := Mux(decoded.store, allowed && storeReq.ready, loadReq.ready)
   val meta = Reg(Vec(p.robEntries, new Bundle {
     val offset = UInt(2.W)
@@ -85,17 +84,24 @@ class DCacheHarness(d: DCacheConfig, maxOutstanding: Int) extends Module {
     info.next := result.actualNext
   }
 
-  rob.io.allocate(0) <> io.allocate
+  rob.io.allocateValid(0) := io.allocate.valid
+  rob.io.allocate(0) := io.allocate.bits
+  io.allocate.ready := rob.io.allocateReady(0)
   io.allocationTag := rob.io.allocationTag(0)
   rob.io.lookup := 0.U.asTypeOf(rob.io.lookup)
-  io.retire <> rob.io.retire(0)
-  rob.io.storeComplete <> cpu.storeRsp
-  io.authorize := auth.fire
+  io.retire.valid := rob.io.retireValid(0)
+  io.retire.bits := rob.io.retire(0)
+  rob.io.retireReady(0) := io.retire.ready
+  rob.io.storeCompleteValid := cpu.storeRsp.valid
+  rob.io.storeComplete := cpu.storeRsp.bits
+  io.authorize := rob.io.storeAuthorizeValid && rob.io.storeAuthorizeReady
   io.storeComplete := cpu.storeRsp
   io.fault := RegNext(memory.io.fault, 0.U.asTypeOf(memory.io.fault))
-  io.redirect := rob.io.redirect
-  memory.io.fetch.redirect <> rob.io.redirect
-  cpu.flush := rob.io.redirect.valid
+  io.redirect.valid := rob.io.redirectValid
+  io.redirect.bits := rob.io.redirectTarget
+  memory.io.fetch.redirect.valid := rob.io.redirectValid
+  memory.io.fetch.redirect.bits := rob.io.redirectTarget
+  cpu.flush := rob.io.redirectValid
 
   val load = cpu.loadRsp
   val info = meta(load.bits.tag.index)
