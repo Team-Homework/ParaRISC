@@ -47,8 +47,7 @@ class MemorySubsystem(
   io.miss := lsu.io.miss
   io.merge := lsu.io.merge
   io.fetchMiss := frontend.io.miss
-  io.idle := lsu.io.drained && lsu.io.idle && !frontend.io.miss &&
-    !io.cpu.loadReq.valid && !io.cpu.storeReq.valid
+  io.idle := lsu.io.drained && lsu.io.idle && !frontend.io.miss && !io.cpu.loadReq.valid && !io.cpu.storeReq.valid
   io.fault := lsu.io.fault
   assert(io.fetch.popCount <= f.fetchWidth.U)
 }

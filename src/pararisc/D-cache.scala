@@ -6,8 +6,8 @@ import pararisc.fetch.{MemPort, MemReq, Sram}
 import scala.language.reflectiveCalls
 
 /** 数据容量不含 tag。每路按字划分同步 1RW SRAM，缺失槽各锁住一个物理行。 */
-case class DCacheConfig(bytes: Int = 2048, ways: Int = 2, lineBytes: Int = 64,
-                        mshrs: Int = 4, loadSlots: Int = 8, storeSlots: Int = 8) {
+//MSHR（Miss Status Holding Register，缺失状态保持寄存器）是 CPU 中 Cache 用来记录尚未处理完成的 Cache Miss 请求的硬件结构。
+case class DCacheConfig(bytes: Int = 2048, ways: Int = 2, lineBytes: Int = 64, mshrs: Int = 4, loadSlots: Int = 8, storeSlots: Int = 8) {
   require(Set(1, 2, 4)(ways))
   require(bytes > 0 && isPow2(bytes) && lineBytes >= 8 && isPow2(lineBytes))
   require(mshrs >= 1 && loadSlots >= 1 && storeSlots >= 2 && isPow2(storeSlots))
