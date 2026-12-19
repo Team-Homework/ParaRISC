@@ -10,8 +10,14 @@ class MemoryFault(p: BackendConfig) extends Bundle {
   val write = Bool()
 }
 
-/** 每拍独立接收一条乱序 Load 和一条队首授权 Store，与两个整数口并行。
-  * Core 负责未退休的 Store 依赖。这里继续跟踪已授权的写，直至外存确认。
+/*
+负责：
+- Load 请求接收和返回
+- 已授权 Store 的管理
+- Store-to-Load Forwarding
+- D-Cache 访问
+- 数据访存异常检查
+- MMIO 退出控制
   */
 class LoadStoreUnit(p: BackendConfig, d: DCacheConfig, credits: Int, posted: Boolean = true) extends Module {
   val io = IO(new Bundle {

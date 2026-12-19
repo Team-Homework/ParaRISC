@@ -4,8 +4,13 @@ import chisel3._
 import chisel3.util._
 import scala.language.reflectiveCalls
 
-/** 单 / 双取指前端。取指宽度由生成参数决定，后端每拍可以接收更少的指令。
-  * 后端从队首连续接收 popCount 条指令，内存侧通过 MemPort 按序接收响应。
+/*
+负责：
+- PC 选择和推进
+- 指令缓存访问
+- 分支预测
+- 指令队列管理
+- 重定向恢复
   */
 class MultiFrontend(p: MultiFetchConfig = MultiFetchConfig()) extends Module {
   val io = IO(new Bundle {

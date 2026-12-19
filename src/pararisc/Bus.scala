@@ -6,7 +6,13 @@ import chisel3.util._
 import pararisc.fetch.{MemPort, MemReq}
 import scala.language.reflectiveCalls
 
-/** 与 CourseTop 同名、同宽的五个 AXI4-Lite 通道，方向从主机看。 */
+/** 负责：
+- I-Cache 和 D-Cache 请求仲裁
+- 记录在途请求归属
+- 将内部请求转换为 AXI4-Lite
+- 将外部响应送回对应模块 */
+
+/* 与 CourseTop 同名、同宽的五个 AXI4-Lite 通道，方向从主机看。 */
 class AxiLite extends Bundle {
   val araddr = Output(UInt(32.W))
   val arvalid = Output(Bool())
