@@ -9,7 +9,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 # 分派、退休、发射、ROB 深度、代际位数、IQ 深度。
-CASES = [(2, 2, 3, 32, 8, 8), (1, 1, 1, 3, 2, 4),
+CASES = [(2, 2, 3, 32, 8, 10), (1, 1, 1, 3, 2, 4),
          (2, 1, 2, 7, 3, 4), (1, 2, 3, 2, 2, 4)]
 MODULES = {
     "decoder": "Decoder", "execute": "Execute", "muldiv": "MulDiv",

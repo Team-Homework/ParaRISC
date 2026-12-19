@@ -10,7 +10,7 @@ case class BackendConfig(
     robEntries: Int = 32, // ROB大小
     generationBits: Int = 8, // ROB 每格 generation上限
     issueWidth: Int = 3, // 一周期发射多少条指令
-    iqEntries: Int = 8 // Issue Queue大小
+    iqEntries: Int = 10 // Issue Queue大小
 ) {
   require(Set(1, 2)(dispatchWidth), "dispatchWidth must be 1 or 2")
   require(Set(1, 2)(commitWidth), "commitWidth must be 1 or 2")

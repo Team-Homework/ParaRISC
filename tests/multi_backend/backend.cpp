@@ -225,9 +225,12 @@ static void testIssue() {
         }
         dut.io_older_0 = older[0]; dut.io_older_1 = older[1];
         dut.io_older_2 = older[2]; dut.io_older_3 = older[3];
-#if IQ == 8
+#if IQ >= 8
         dut.io_older_4 = older[4]; dut.io_older_5 = older[5];
         dut.io_older_6 = older[6]; dut.io_older_7 = older[7];
+#endif
+#if IQ >= 10
+        dut.io_older_8 = older[8]; dut.io_older_9 = older[9];
 #endif
         unsigned ready = rng() & mask;
         dut.io_ready = ready;
