@@ -4,7 +4,7 @@ import chisel3._
 import chisel3.util._
 import scala.language.reflectiveCalls
 
-/** 组合相邻两段的进位产生与传播信号。 */
+// 合并(gl, pl)与(gh, ph)
 class CarryPrefix extends LocalLogic {
   val io = IO(new Bundle {
     val gh = Input(Bool())
@@ -20,8 +20,9 @@ class CarryPrefix extends LocalLogic {
   io.p := io.ph && io.pl
 }
 
-/** 每次调用独立实例化一个前缀加法器。 */
+// 加法器
 object Adder32 {
+  // 构造函数
   def apply(a: UInt, b: UInt, cin: Bool = false.B): UInt = {
     val adder = Module(new Adder32)
     adder.io.a := a
@@ -40,16 +41,16 @@ class Adder32 extends LocalLogic {
     val sum = Output(UInt(32.W))
   })
 
-  // p 表示传递进位，g 表示产生进位。
+  // p 表示传递进位，g 表示产生进位
   val propagate = io.a ^ io.b
   val generate = io.a & io.b
 
-  // 本组能否传递进位。
+  // 4位一组，每组能否传递进位，只有每一位都能传递这一组才能传递进位
   val groupP = (0 until 8).map { k =>
     propagate(4 * k + 3, 4 * k).andR
   }
 
-  // 本组能否自行产生进位。
+  // 4位一组，每组能否自行产生进位，只有某位能产生进位然后其高位均能传递进位此组才能产生进位
   val groupG = (0 until 8).map { k =>
     val p = propagate(4 * k + 3, 4 * k)
     val g = generate(4 * k + 3, 4 * k)
@@ -60,10 +61,10 @@ class Adder32 extends LocalLogic {
       (p(3) && p(2) && p(1) && g(0))
   }
 
-  // 距离依次为 1、2、4 组，累计低位各组的 G、P。
-  var prefix = groupG.zip(groupP)
+  // 对每组G,P做"前缀和"，步长倍增
+  var prefix = groupG.zip(groupP) // prefix = [(G0, P0), (G1, P1), (G2, P2), ..., (G7, P7)]
   for (level <- 0 until 3) {
-    val distance = 1 << level
+    val distance = 1 << level // 合并两个长度distance * 4的组
     val previous = prefix
 
     prefix = (0 until 8).map { k =>
@@ -81,12 +82,12 @@ class Adder32 extends LocalLogic {
     }
   }
 
-  // 计算每组的输入进位。
+  // 加入低位输入计算每一组是否有进位，得到k + 1组的低位输入，最低位可能有输入是由于有负数
   val carry = Seq(io.cin) ++ (0 until 7).map { k =>
     prefix(k)._1 || (prefix(k)._2 && io.cin)
   }
 
-  // 各组求和后，从高位到低位拼接。
+  // 各组求和后，从高位到低位拼接
   io.sum := Cat((0 until 8).reverse.map { k =>
     (io.a(4 * k + 3, 4 * k) + io.b(4 * k + 3, 4 * k) + carry(k).asUInt)(3, 0)
   })
