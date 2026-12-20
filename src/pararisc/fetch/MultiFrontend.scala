@@ -4,20 +4,17 @@ import chisel3._
 import chisel3.util._
 import scala.language.reflectiveCalls
 
-/*
-负责：
-- PC 选择和推进
-- 指令缓存访问
-- 分支预测
-- 指令队列管理
-- 重定向恢复
+/** I-Cache 返回指令后，各 lane 并行预测，按程序顺序将可接收的指令写入 FetchQueue。
+  * 本拍入队的最后一条指令给出下一次查找地址，后端重定向优先。
   */
 class MultiFrontend(p: MultiFetchConfig = MultiFetchConfig()) extends Module {
   val io = IO(new Bundle {
     val out = Output(Vec(p.fetchWidth, Valid(new MultiFetchPacket)))
     val popCount = Input(UInt(p.countBits.W))
+
     val redirect = Flipped(Valid(UInt(32.W)))
     val train = Flipped(Valid(new Training))
+
     val mem = new MemPort
     val stop = Input(Bool())
     val idle = Output(Bool())
@@ -27,9 +24,12 @@ class MultiFrontend(p: MultiFetchConfig = MultiFetchConfig()) extends Module {
   val cache = Module(new MultiFetchCache(p))
   val predictor = Module(new MultiPredictor(p))
   val queue = Module(new FetchQueue(p))
+
   io.mem <> cache.io.mem
   io.idle := cache.io.idle
   io.miss := cache.io.miss
+
+  // 误预测分支退休时可以同时训练和重定向。冲刷队列不影响本拍的训练。
   predictor.io.train <> io.train
   queue.io.flush := io.redirect.valid
   queue.io.popCount := io.popCount
@@ -39,6 +39,7 @@ class MultiFrontend(p: MultiFetchConfig = MultiFetchConfig()) extends Module {
   val pc = cache.io.pc
   val blocked = RegInit(false.B)
   val active = !reset.asBool && !io.stop && !io.redirect.valid && !blocked
+
   val misaligned = pc(1, 0).orR
   val outOfRange = pc(31, 28).orR
   val badAddress = misaligned || outOfRange
@@ -49,8 +50,10 @@ class MultiFrontend(p: MultiFetchConfig = MultiFetchConfig()) extends Module {
   for ((packet, lane) <- packets.zipWithIndex) {
     val word = cache.io.words(lane).bits
     val lanePc = pc + (4 * lane).U
+
     predictor.io.pc(lane) := lanePc
     predictor.io.words(lane) := word
+
     val failed = badAddress || word.error
     packet.pc := lanePc
     packet.inst := Mux(failed, 0.U, word.inst)
@@ -66,17 +69,23 @@ class MultiFrontend(p: MultiFetchConfig = MultiFetchConfig()) extends Module {
   // 3. 只能接收连续前缀。前一条没有入队、发生故障或预测跳转都会截断本组。
   val accepted = Wire(Vec(p.fetchWidth, Bool()))
   val sequential = Wire(Vec(p.fetchWidth, Bool()))
+
   for ((packet, lane) <- packets.zipWithIndex) {
     val enabled = if (lane == 0) active else sequential(lane - 1)
     val available = badAddress || cache.io.words(lane).valid
+
+    // accepted 表示本条实际入队。只有 sequential 为真，下一条才有资格入队。
     accepted(lane) := enabled && queue.io.space > lane.U && available
     sequential(lane) := accepted(lane) && packet.fault === FetchFault.none && !predictor.io.taken(lane)
   }
+
   queue.io.pushCount := PopCount(accepted)
 
-  // 4. 最后一条入队的指令决定下一次选址。整组停顿时重读 PC，重定向始终优先。
+  // 4. 从高编号 lane 开始找最后一条入队指令。整组停顿时重读当前 PC。
+  // 例如 lane 0 顺序执行、lane 1 预测跳转。若本拍只能入队一条，下次仍取 PC + 4 处的 lane 1 指令。
   val advancing = accepted.head // 连续前缀非空时一定包含 lane 0
   val last = PriorityMux(accepted.reverse, packets.reverse)
+
   cache.io.lookupPc := MuxCase(pc, Seq(
     io.redirect.valid -> io.redirect.bits,
     advancing -> last.next
