@@ -13,7 +13,7 @@ import scala.language.reflectiveCalls
 - 将外部响应送回对应模块 */
 
 /* 与 CourseTop 同名、同宽的五个 AXI4-Lite 通道，方向从主机看。 */
-class AxiLite extends Bundle {
+class AxiLite extends Bundle { //定义外部 AXI 接口
   val araddr = Output(UInt(32.W))
   val arvalid = Output(Bool())
   val arready = Input(Bool())
@@ -38,7 +38,7 @@ class AxiLite extends Bundle {
 }
 
 /** 每笔事务存一位，分别用于记录来源或读写方向。队尾可以有一笔尚未发出的请求。 */
-private[pararisc] class ResponseOrder(depth: Int) extends Module {  //每个元素1bit的环形FIFO，记录请求的归属或读写方向。队尾可以有一笔尚未发出的请求。
+private[pararisc] class ResponseOrder(depth: Int) extends Module {  //每个元素1bit的 环形FIFO ，记录请求的归属或读写方向。队尾可以有一笔尚未发出的请求。
   require(depth > 0, "maxOutstanding must be positive")
   val io = IO(new Bundle {
     val enq = Flipped(Decoupled(Bool()))
@@ -67,7 +67,7 @@ private[pararisc] class ResponseOrder(depth: Int) extends Module {  //每个元�
 }
 
 /** I-Cache、D-Cache 各提供一个有序 MemPort。每拍最多接收一个请求。 */
-class MemoryController(maxOutstanding: Int = Bus.DefaultOutstanding) extends Module {
+class MemoryController(maxOutstanding: Int = Bus.DefaultOutstanding) extends Module { //opt:轮流仲裁 Round-Robin 可以防止饥饿
   val io = IO(new Bundle {
     val instruction = Flipped(new MemPort)
     val data = Flipped(new MemPort)
