@@ -10,6 +10,7 @@
 | [双取指下从双发射到三发射](issue-width.md) | `23b503a` | +1.98% | +3.88% | +6.06% | 保留默认三发射 |
 | [D-cache 从阻塞读到 4 项 MSHR](dcache-mshr.md) | `257e785` | +13.53% | +1.46% | +3.99% | 保留 4 项 MSHR |
 | [普通 RAM 写从等 B 响应到入队即退休](posted-store.md) | `6b7ee68` | +150.73% | +0.65% | +0.59% | 保留 Posted Store |
+| [分支预测从 Local 1 到高位 Gshare 2](branch-prediction.md) | `76b4c9a` | +0.42% | −0.29% | −1.26% | 保留为候选，默认仍用 Local 1 |
 
 ## 追加实验
 
